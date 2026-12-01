@@ -113,4 +113,7 @@ def renyi_entropy(rho: np.ndarray, alpha: float) -> float:
     if alpha == float("inf"):
         return -np.log2(eigs.max())
 
-    return np.log2(pow(eigs, alpha).sum()) / (1 - alpha)
+    # Factoring out the largest eigenvalue keeps the power sum from underflowing to zero.
+    largest = eigs.max()
+    scaled_power_sum = np.sum((eigs / largest) ** alpha)
+    return alpha / (1 - alpha) * np.log2(largest) + np.log2(scaled_power_sum) / (1 - alpha)
