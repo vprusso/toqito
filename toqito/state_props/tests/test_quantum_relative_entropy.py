@@ -232,3 +232,30 @@ def test_quantum_relative_entropy_constant_cvxpy_still_works():
     result = quantum_relative_entropy(cvxpy.Constant(mat_x), cvxpy.Constant(mat_y))
     assert np.isfinite(result)
     assert result > 0
+
+
+@pytest.mark.parametrize("small_eigenvalue", [1e-8, 1e-10, 1e-12])
+def test_quantum_relative_entropy_small_positive_eigenvalue(small_eigenvalue):
+    """A full-rank reference state has finite relative entropy."""
+    rho = np.diag([1.0, 0.0])
+    sigma = np.diag([small_eigenvalue, 1 - small_eigenvalue])
+    np.testing.assert_allclose(quantum_relative_entropy(rho, sigma), -np.log(small_eigenvalue))
+
+
+@pytest.mark.parametrize("scale", [1e-12, 1e-10, 1e10])
+def test_quantum_relative_entropy_scaling(scale):
+    """Scaling both PSD operators scales their relative entropy."""
+    rho = np.diag([0.7, 0.3])
+    sigma = np.diag([0.4, 0.6])
+    expected = scale * np.sum(np.diag(rho) * np.log(np.diag(rho) / np.diag(sigma)))
+    np.testing.assert_allclose(quantum_relative_entropy(scale * rho, scale * sigma), expected, rtol=1e-10, atol=0)
+
+
+@pytest.mark.parametrize("scale", [1e-12, 1.0, 1e12])
+def test_quantum_relative_entropy_scaled_singular_support(scale):
+    """Relative rank tolerances still reject genuinely incompatible supports."""
+    unitary, _ = np.linalg.qr(np.random.default_rng(4).normal(size=(3, 3)))
+    rho = scale * np.outer(unitary[:, 0], unitary[:, 0])
+    sigma = scale * np.outer(unitary[:, 1], unitary[:, 1])
+    with pytest.raises(ValueError, match=r"im\(X\)"):
+        quantum_relative_entropy(rho, sigma)
