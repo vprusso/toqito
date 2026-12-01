@@ -83,10 +83,11 @@ def is_k_incoherent(mat: np.ndarray, k: int, rtol: float = 1e-05, atol: float = 
     elif k == 2:
         return False
 
-    # [@johnston2022absolutely] (8): Check if the purity trace(mat mat^dagger) <= 1/(d - 1) (for k > 2). For a
-    # Hermitian density matrix this equals trace(mat^2); using the conjugate transpose keeps it correct (and real)
-    # for complex inputs.
-    if k > 2 and np.real(np.trace(mat @ mat.conj().T)) <= 1 / (d - 1):
+    # [@johnston2022absolutely] (8): Check if the normalized purity trace(mat mat^dagger) <= trace(mat)^2 / (d - 1)
+    # (for k > 2). Scaling by trace(mat)^2 preserves invariance under positive scaling of unnormalized PSD inputs;
+    # using the conjugate transpose keeps it correct (and real) for complex inputs.
+    trace_val = np.real(np.trace(mat))
+    if k > 2 and trace_val > 0 and np.real(np.trace(mat @ mat.conj().T)) <= (trace_val**2) / (d - 1):
         return True
 
     # Hierarchical recursion: for k >= 2 check incoherence for k-1.

@@ -247,3 +247,10 @@ def test_is_k_incoherent_solver_returns_none(monkeypatch):
     # This 4x4 matrix reaches the SDP fallback; with the guard it must not raise.
     mat = np.array([[0.35, 0.30, 0.0, 0.0], [0.30, 0.25, 0.0, 0.0], [0.0, 0.0, 0.25, 0.05], [0.0, 0.0, 0.05, 0.15]])
     assert is_k_incoherent(mat, 3) is False
+
+
+@pytest.mark.parametrize("scale", [0.1, 0.5, 2.0])
+def test_is_k_incoherent_positive_scaling(scale):
+    """Positive scaling must not change k-incoherence via the purity bound."""
+    rho = np.full((4, 4), 0.25)
+    assert is_k_incoherent(scale * rho, 3) is False
