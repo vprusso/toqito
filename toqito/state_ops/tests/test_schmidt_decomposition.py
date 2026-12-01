@@ -178,3 +178,13 @@ def test_operator_schmidt_decomposition_scalar_dim(dim):
     calculated = schmidt_decomposition(rho, dim)
     for calc, exp in zip(calculated, expected):
         np.testing.assert_allclose(calc, exp)
+
+
+@pytest.mark.parametrize("dim", [None, 2, [2, 2]])
+def test_schmidt_decomposition_row_vector(dim):
+    """A row vector has the same Schmidt decomposition as a column vector."""
+    vec = np.array([[1, 0, 0, 1j]]) / np.sqrt(2)
+    singular_vals, left, right = schmidt_decomposition(vec, dim)
+    reconstructed = sum(singular_vals[i, 0] * np.kron(left[:, i], right[:, i]) for i in range(len(singular_vals)))
+    np.testing.assert_allclose(singular_vals.ravel(), [1 / np.sqrt(2)] * 2)
+    np.testing.assert_allclose(reconstructed, vec.ravel())
