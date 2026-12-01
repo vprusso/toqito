@@ -62,3 +62,20 @@ def test_renyi_entropy_computes_spectrum_once(monkeypatch, alpha):
     renyi_entropy(RHO_TEST, alpha)
 
     assert calls == 1
+
+
+@pytest.mark.parametrize("alpha", [100.0, 1000.0, 10000.0, 1e100])
+@pytest.mark.parametrize("rank", [2, 4])
+def test_renyi_entropy_large_order_uniform_spectrum(alpha, rank):
+    """A uniform state has log2(rank) entropy at every order, including large ones."""
+    rho = np.diag([1 / rank] * rank + [0.0])
+    with np.errstate(divide="raise", invalid="raise"):
+        np.testing.assert_allclose(renyi_entropy(rho, alpha), np.log2(rank))
+
+
+def test_renyi_entropy_large_order_nonuniform_spectrum():
+    """Large finite orders approach min-entropy without underflowing the spectrum."""
+    alpha = 10000
+    expected = alpha / (1 - alpha) * np.log2(0.8)
+    with np.errstate(divide="raise", invalid="raise"):
+        np.testing.assert_allclose(renyi_entropy(RHO_TEST, alpha), expected)
