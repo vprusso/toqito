@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from toqito.channel_ops import apply_channel
+from toqito.channel_ops import apply_channel, choi_to_kraus, kraus_to_choi, partial_channel
 from toqito.matrices import pauli
-from toqito.perms import swap_operator
+from toqito.perms import swap, swap_operator
 
 kraus_1 = np.array([[1, 5], [1, 0], [0, 2]])
 kraus_2 = np.array([[0, 1], [2, 3], [4, 5]])
@@ -59,3 +59,128 @@ def test_apply_channel_invalid_input():
     """Invalid input for apply map."""
     with pytest.raises(ValueError):
         apply_channel(np.array([[1, 2], [3, 4]]), 2)
+
+
+@pytest.mark.parametrize("empty_kraus", [[], [[]], [[], []]])
+def test_apply_channel_empty_kraus_raises(empty_kraus):
+    """Empty or empty-nested Kraus lists raise ValueError."""
+    with pytest.raises(ValueError, match="cannot be empty"):
+        apply_channel(np.eye(2), empty_kraus)
+
+
+@pytest.mark.parametrize(
+    "bad_mat",
+    [
+        np.ones((2, 5)),
+        np.ones((3, 3)),
+        np.ones((5, 3)),
+        np.ones((3,)),
+        np.ones((1, 3, 5)),
+    ],
+)
+def test_apply_channel_incompatible_shape_raises(bad_mat):
+    """Row, column, transposed, and non-2D shape mismatches raise ValueError."""
+    a_op = np.ones((2, 3))
+    b_op = np.ones((4, 5))
+    with pytest.raises(ValueError, match=r"incompatible.*\(3, 5\)"):
+        apply_channel(bad_mat, [[a_op, b_op]])
+
+
+def test_apply_channel_malformed_kraus_arrays_raise():
+    """Ragged Kraus shapes and non-2D Kraus arrays raise ValueError."""
+    with pytest.raises(ValueError):
+        apply_channel(np.eye(2), [np.ones((2, 2)), np.ones((2, 3))])
+    with pytest.raises(ValueError, match="2D matrices"):
+        apply_channel(np.eye(2), [np.array([1.0, 2.0])])
+
+
+def test_apply_channel_array_like_list_input():
+    """Nested Python list `mat` remains accepted on the Kraus path."""
+    res = apply_channel([[1.0, 2.0], [3.0, 4.0]], [np.eye(2)])
+    np.testing.assert_allclose(res, np.array([[1.0, 2.0], [3.0, 4.0]]), rtol=1e-12, atol=1e-12)
+
+
+def test_apply_channel_rectangular_kraus_transpose_parity():
+    """Paired Kraus representation of rectangular transpose matches Choi application."""
+    x_mat = np.array([[0, 1], [2, 3], [4, 5]], dtype=float)
+    choi_t = swap_operator([2, 3])
+    kraus_t = choi_to_kraus(choi_t, dim=[[3, 2], [2, 3]])
+
+    res_kraus = apply_channel(x_mat, kraus_t)
+    res_choi = apply_channel(x_mat, choi_t)
+
+    assert res_kraus.shape == (2, 3)
+    np.testing.assert_allclose(res_kraus, x_mat.T, rtol=1e-12, atol=1e-12)
+    np.testing.assert_allclose(res_kraus, res_choi, rtol=1e-12, atol=1e-12)
+
+
+def test_apply_channel_rectangular_complex_asymmetric_kraus():
+    """Complex paired Kraus map with distinct dimensions matches explicit sum and Choi parity."""
+    rng = np.random.default_rng(42)
+    x_mat = rng.normal(size=(3, 5)) + 1j * rng.normal(size=(3, 5))
+    kraus_pairs = [
+        [
+            rng.normal(size=(2, 3)) + 1j * rng.normal(size=(2, 3)),
+            rng.normal(size=(4, 5)) + 1j * rng.normal(size=(4, 5)),
+        ]
+        for _ in range(6)
+    ]
+
+    expected = sum(a_op @ x_mat @ b_op.conj().T for a_op, b_op in kraus_pairs)
+    result = apply_channel(x_mat, kraus_pairs)
+    choi_sys1 = kraus_to_choi(kraus_pairs, sys=1)
+    result_choi = apply_channel(x_mat, choi_sys1)
+
+    assert result.shape == (2, 4)
+    np.testing.assert_allclose(result, expected, rtol=1e-12, atol=1e-12)
+    np.testing.assert_allclose(result, result_choi, rtol=1e-12, atol=1e-12)
+
+    choi_sys0 = kraus_to_choi(kraus_pairs, sys=0)
+    expected_sys0 = swap(choi_sys1, dim=[[3, 2], [5, 4]])
+    assert choi_sys0.shape == (6, 20)
+    np.testing.assert_allclose(choi_sys0, expected_sys0, rtol=1e-12, atol=1e-12)
+
+
+def test_apply_channel_single_pair_and_rectangular_cp_kraus():
+    """Single asymmetric pair (including singleton dim) and rectangular CP Kraus maps match oracle."""
+    rng = np.random.default_rng(7)
+    a_op = rng.normal(size=(1, 3)) + 1j * rng.normal(size=(1, 3))
+    b_op = rng.normal(size=(2, 4)) + 1j * rng.normal(size=(2, 4))
+    x_mat = rng.normal(size=(3, 4)) + 1j * rng.normal(size=(3, 4))
+
+    res_single = apply_channel(x_mat, [[a_op, b_op]])
+    assert res_single.shape == (1, 2)
+    np.testing.assert_allclose(res_single, a_op @ x_mat @ b_op.conj().T, rtol=1e-12, atol=1e-12)
+
+    v_op = np.array([[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]])
+    rho = np.array([[0.7, 0.2j], [-0.2j, 0.3]])
+    expected_cp = v_op @ rho @ v_op.conj().T
+    for wrapped in ([v_op], [[v_op]]):
+        res_cp = apply_channel(rho, wrapped)
+        assert res_cp.shape == (3, 3)
+        np.testing.assert_allclose(res_cp, expected_cp, rtol=1e-12, atol=1e-12)
+
+
+def test_apply_channel_rectangular_kraus_partial_channel_and_kraus_to_choi_sys0():
+    """Downstream partial_channel (sys=0 and sys=1) and kraus_to_choi(sys=0) work on rectangular Kraus."""
+    choi_t = swap_operator([2, 3])
+    kraus_t = choi_to_kraus(choi_t, dim=[[3, 2], [2, 3]])
+
+    x_mat = np.array([[0, 1], [2, 3], [4, 5]], dtype=float)
+    rho_sys1 = np.kron(np.eye(2), x_mat)
+    res_partial_1 = partial_channel(rho_sys1, kraus_t, sys=1, dim=[[2, 3], [2, 2]])
+    expected_partial_1 = partial_channel(rho_sys1, choi_t, sys=1, dim=[[2, 3], [2, 2]])
+    assert res_partial_1.shape == (4, 6)
+    np.testing.assert_allclose(res_partial_1, expected_partial_1, rtol=1e-12, atol=1e-12)
+
+    rho_sys0 = np.kron(x_mat, np.eye(2))
+    res_partial_0 = partial_channel(rho_sys0, kraus_t, sys=0, dim=[[3, 2], [2, 2]])
+    expected_partial_0 = partial_channel(rho_sys0, choi_t, sys=0, dim=[[3, 2], [2, 2]])
+    assert res_partial_0.shape == (4, 6)
+    np.testing.assert_allclose(res_partial_0, expected_partial_0, rtol=1e-12, atol=1e-12)
+
+    choi_sys0 = kraus_to_choi(kraus_t, sys=0)
+    choi_sys1 = kraus_to_choi(kraus_t, sys=1)
+    expected_sys0 = swap(choi_sys1, dim=[[3, 2], [2, 3]])
+    assert choi_sys0.shape == (6, 6)
+    np.testing.assert_allclose(choi_sys0, expected_sys0, rtol=1e-12, atol=1e-12)
