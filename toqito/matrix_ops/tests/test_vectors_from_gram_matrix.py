@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from toqito.matrix_ops import vectors_from_gram_matrix
+from toqito.matrix_ops import vectors_from_gram_matrix, vectors_to_gram_matrix
 
 
 @pytest.mark.parametrize(
@@ -33,8 +33,8 @@ def test_vectors_from_gram_matrix(gram, expected_result):
 )
 def test_vectors_from_gram_matrix_reconstructs(gram):
     """The returned vectors reconstruct a positive-definite Gram matrix."""
-    mat = np.array(vectors_from_gram_matrix(gram))
-    np.testing.assert_allclose(mat @ mat.conj().T, gram, atol=1e-8)
+    vectors = vectors_from_gram_matrix(gram)
+    np.testing.assert_allclose(vectors_to_gram_matrix(vectors), gram, atol=1e-8)
 
 
 @pytest.mark.parametrize(
@@ -42,6 +42,8 @@ def test_vectors_from_gram_matrix_reconstructs(gram):
     [
         # Rank-deficient (PSD but not PD) real Gram matrix: Cholesky fails, eigendecomposition fallback is used.
         np.array([[1, 1], [1, 1]], dtype=float),
+        # Rank-deficient complex Gram matrix.
+        np.array([[1, 1j], [-1j, 1]], dtype=complex),
         # Singular trine Gram matrix (eigenvalues 0, 3/2, 3/2).
         np.array([[1, -1 / 2, -1 / 2], [-1 / 2, 1, -1 / 2], [-1 / 2, -1 / 2, 1]], dtype=complex),
     ],
@@ -50,8 +52,7 @@ def test_vectors_from_gram_matrix_not_psd(gram):
     """Vectors from a non-positive-definite (but PSD) Gram matrix reconstruct that matrix."""
     with pytest.warns(UserWarning):
         vectors = vectors_from_gram_matrix(gram)
-    mat = np.array(vectors)
-    np.testing.assert_allclose(mat @ mat.conj().T, gram, atol=1e-8)
+    np.testing.assert_allclose(vectors_to_gram_matrix(vectors), gram, atol=1e-8)
 
 
 @pytest.mark.parametrize(
