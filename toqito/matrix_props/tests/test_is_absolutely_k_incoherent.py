@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from toqito.matrix_props import is_absolutely_k_incoherent
+from toqito.rand import random_unitary
 
 
 @pytest.mark.parametrize(
@@ -119,3 +120,19 @@ def test_is_absolutely_k_incoherent_k_outside_two_and_n_minus_one():
     """A peaked spectrum with k outside {2, n-1} falls through to the final `return False`."""
     rho = np.diag([0.9, 0.05, 0.03, 0.01, 0.01])
     assert is_absolutely_k_incoherent(rho, 3) is False
+
+
+def test_frobenius_bound_is_inclusive():
+    """Theorem 7 is an inclusive bound; ||rho||_F^2 = 1/(n - 1) exactly must count, despite rounding."""
+    # ||rho||_F^2 = 1/4 + 3/36 = 1/3 = 1/(n - 1), and lmax = 1/2 > 1/(n - k + 1), so only Theorem 7 applies.
+    mat = np.diag([1 / 2, 1 / 6, 1 / 6, 1 / 6])
+    assert is_absolutely_k_incoherent(mat, 2)
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_largest_eigenvalue_bound_is_unitarily_invariant(seed):
+    """Absolute k-incoherence depends only on the spectrum, so a rotated boundary state must still pass Theorem 5."""
+    # n = 5, k = 3: lmax = 1/3 = 1/(n - k + 1) exactly.
+    mat = np.diag([1 / 3, 1 / 6, 1 / 6, 1 / 6, 1 / 6])
+    unitary = random_unitary(5, seed=seed)
+    assert is_absolutely_k_incoherent(unitary @ mat @ unitary.conj().T, 3)
