@@ -29,3 +29,15 @@ def test_sk_norm_maximally_entangled_state_with_none_dim(n, k, expected_result):
     v_vec = max_entangled(n)
     res = sk_vector_norm(v_vec, k=k, dim=None)
     assert np.isclose(res, expected_result, atol=0.01)
+
+
+@pytest.mark.parametrize("k", [1, 2])
+def test_sk_norm_vector_shapes(k):
+    """1-D, row and column vectors have the same S(k)-norm."""
+    vec = np.array([3, 1j, -1, 2, 0, 1, 1, -2j, 1]) / np.sqrt(22)
+    singular_vals = np.linalg.svd(vec.reshape(3, 3), compute_uv=False)
+    expected = np.sqrt(np.sum(singular_vals[:k] ** 2))
+
+    for shaped in (vec, vec.reshape(-1, 1), vec.reshape(1, -1)):
+        np.testing.assert_allclose(sk_vector_norm(shaped, k, 3), expected)
+        np.testing.assert_allclose(sk_vector_norm(shaped, k), expected)
