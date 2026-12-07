@@ -435,8 +435,8 @@ def _reconstruct_povm_pure(vectors: list[np.ndarray], q: np.ndarray, dim: int) -
     """
     n = len(vectors)
 
-    # Stack states into Psi = [psi_1 ... psi_n].
-    psi = np.hstack(vectors)  # shape (dim, n)
+    # Stack states into Psi = [psi_1 ... psi_n]. Reshape first so 1-D vectors become columns.
+    psi = np.hstack([np.reshape(vector, (-1, 1)) for vector in vectors])  # shape (dim, n)
 
     # Gram matrix and its (pseudo-)inverse for numerical stability.
     gram_np = psi.conj().T @ psi
