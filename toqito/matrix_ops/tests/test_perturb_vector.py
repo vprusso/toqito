@@ -64,3 +64,26 @@ def test_zero_perturbation(vectors):
     perturbed_vectors = perturb_vectors(vectors, eps=0.0)
     for i in range(len(vectors)):
         assert np.allclose(vectors[i], perturbed_vectors[i]), f"Vector {i} does not match."
+
+
+@pytest.mark.parametrize("shape", [(4,), (4, 1), (1, 4)])
+def test_vector_shape_and_independent_noise(shape, monkeypatch):
+    """Flat, column and row vectors receive one independent draw per element."""
+    vector = np.array([1.0, 0.0, 0.0, 1.0]).reshape(shape) / np.sqrt(2)
+    monkeypatch.setattr(np.random, "randn", np.random.RandomState(4).randn)
+    noise = np.random.RandomState(4).normal(size=4).reshape(shape)
+    expected = vector + 0.1 * noise
+    expected /= np.linalg.norm(expected)
+
+    actual = perturb_vectors([vector], eps=0.1)
+
+    assert actual.shape == (1, *shape)
+    np.testing.assert_allclose(actual[0], expected)
+    np.testing.assert_allclose(np.linalg.norm(actual[0]), 1)
+
+
+@pytest.mark.parametrize("shape", [(4, 1), (1, 4)])
+def test_zero_perturbation_preserves_vector_shape(shape):
+    """Zero perturbation leaves shaped vectors unchanged, without normalization."""
+    vector = np.arange(4.0).reshape(shape)
+    np.testing.assert_array_equal(perturb_vectors([vector], eps=0), [vector])

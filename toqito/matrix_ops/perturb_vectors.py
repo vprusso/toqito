@@ -10,7 +10,7 @@ def perturb_vectors(vectors: list[np.ndarray], eps: float = 0.1) -> np.ndarray:
     """Perturb the vectors by adding a small random number to each element.
 
     Args:
-        vectors: List of vectors to perturb.
+        vectors: List of flat, column or row vectors to perturb.
         eps: Amount by which to perturb vectors.
 
     Returns:
@@ -32,7 +32,7 @@ def perturb_vectors(vectors: list[np.ndarray], eps: float = 0.1) -> np.ndarray:
         if eps == 0:
             perturbed_vectors.append(v)
         else:
-            perturbed_vectors.append(v + np.random.randn(v.shape[0]) * eps)
+            perturbed_vectors.append(v + np.random.randn(*v.shape) * eps)
 
             # Normalize the vectors after perturbing them.
             perturbed_vectors[i] = perturbed_vectors[i] / np.linalg.norm(perturbed_vectors[i])
