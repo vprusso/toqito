@@ -3,6 +3,7 @@
 import numpy as np
 
 from toqito.channel_ops import choi_to_kraus
+from toqito.channel_props._kraus_format import minimal_kraus, normalize_kraus
 from toqito.matrix_props import is_unitary as is_unitary_matrix
 
 
@@ -80,6 +81,11 @@ def is_unitary(phi: np.ndarray | list[list[np.ndarray]]) -> bool:
             # if we fail to obtain a Kraus representation then input/output spaces might be
             # non squares or their dimensions are not equal. Hence the channel is not unitary.
             return False
+    elif phi:
+        left, right, _ = normalize_kraus(phi)
+        if np.array_equal(left, right):
+            # The Kraus operators may include zero or repeated ones, so compare a minimal representation.
+            phi = minimal_kraus(left)
 
     # If there is a unique Kraus operator and it's a unitary matrix then the channel is unitary.
     if len(phi) != 1:

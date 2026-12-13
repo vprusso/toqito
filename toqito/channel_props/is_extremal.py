@@ -4,6 +4,7 @@ import numpy as np
 from numpy.linalg import matrix_rank
 
 from toqito.channel_ops.choi_to_kraus import choi_to_kraus
+from toqito.channel_props._kraus_format import minimal_kraus
 
 
 def is_extremal(phi: np.ndarray | list[np.ndarray | list[np.ndarray]], tol: float = 1e-9) -> bool:
@@ -75,6 +76,10 @@ def is_extremal(phi: np.ndarray | list[np.ndarray | list[np.ndarray]], tol: floa
             raise ValueError("Channel must be a list (or nested list) of Kraus operators.")
     else:
         raise ValueError("Channel must be a list of Kraus operators or a Choi matrix.")
+
+    # Theorem 2.31 assumes linearly independent Kraus operators, so drop zero and repeated ones.
+    if kraus_ops:
+        kraus_ops = minimal_kraus(kraus_ops, tol)
 
     # Check that we have at least one Kraus operator.
     if not kraus_ops:

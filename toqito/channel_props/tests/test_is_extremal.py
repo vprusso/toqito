@@ -5,6 +5,7 @@ import pytest
 
 from toqito.channel_ops.kraus_to_choi import kraus_to_choi
 from toqito.channel_props.is_extremal import is_extremal
+from toqito.channels import amplitude_damping
 from toqito.perms import swap_operator
 
 
@@ -17,14 +18,14 @@ from toqito.perms import swap_operator
         ([np.array([[0, 1], [1, 0]])], True),
         # Nested list representation.
         ([[np.array([[0, 1], [1, 0]])]], True),
-        # --- Non-extremal channels ---
-        # Flat list representation: two identical Kraus operators.
+        # --- Non-minimal Kraus representations of extremal channels ---
+        # Flat list representation: the identity channel written with two identical Kraus operators.
         (
             [
                 np.sqrt(0.5) * np.array([[1, 0], [0, 1]]),
                 np.sqrt(0.5) * np.array([[1, 0], [0, 1]]),
             ],
-            False,
+            True,
         ),
         # Nested list representation of the above.
         (
@@ -32,8 +33,10 @@ from toqito.perms import swap_operator
                 [np.sqrt(0.5) * np.array([[1, 0], [0, 1]])],
                 [np.sqrt(0.5) * np.array([[1, 0], [0, 1]])],
             ],
-            False,
+            True,
         ),
+        # Amplitude damping, whose Kraus list holds two zero operators when prob=1.
+        (amplitude_damping(0.3, return_kraus_ops=True), True),
         # --- Choi matrix input ---
         (kraus_to_choi([np.array([[0, 1], [1, 0]])]), True),
         # --- Example from Watrous (Example 2.33) ---
