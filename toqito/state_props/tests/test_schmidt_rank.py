@@ -102,3 +102,13 @@ def test_operator_schmidt_rank_unequal_dimensions(vec, dims, expected_result):
     """Operator Schmidt rank is correct when the two subsystems have different dimensions."""
     rho = vec @ vec.conj().T
     assert schmidt_rank(rho, dims) == expected_result
+
+
+def test_schmidt_rank_operator_rectangular_subsystems():
+    """Operator Schmidt rank when the row and column dimensions of a subsystem differ."""
+    rng = np.random.default_rng(1)
+    dim = [[2, 3], [3, 2]]
+    a_1, a_2 = rng.random((2, 3)), rng.random((2, 3))
+    b_1, b_2 = rng.random((3, 2)), rng.random((3, 2))
+    np.testing.assert_equal(schmidt_rank(np.kron(a_1, b_1), dim), 1)
+    np.testing.assert_equal(schmidt_rank(np.kron(a_1, b_1) + np.kron(a_2, b_2), dim), 2)

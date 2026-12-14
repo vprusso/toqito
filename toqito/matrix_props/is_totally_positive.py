@@ -18,8 +18,8 @@ def is_totally_positive(
 
     Args:
         mat: Matrix to check.
-        rtol: Relative tolerance applied (against the largest matrix entry) when testing entries
-            for negativity. Defaults to ``0.0``, so by default only ``atol`` is used.
+        rtol: Relative tolerance applied (against the largest matrix entry) when testing whether
+            entries are positive. Defaults to ``0.0``, so by default only ``atol`` is used.
         atol: Absolute tolerance parameter (default 1e-06).
         sub_sizes: List of sizes of submatrices to consider. Default is all sizes up to `min(mat.shape)`.
 
@@ -103,8 +103,8 @@ def is_totally_positive(
 
     dims = mat.shape
 
-    # Entries are flagged as negative when they fall below the combined relative/absolute threshold.
-    neg_thresh = atol + rtol * np.abs(mat).max()
+    # Entries must be above the combined relative/absolute threshold to count as positive.
+    thresh = atol + rtol * np.abs(mat).max()
 
     if sub_sizes is None:
         sub_sizes = range(1, min(dims) + 1)
@@ -112,8 +112,7 @@ def is_totally_positive(
     for j in sub_sizes:
         # Handle 1x1 determinants separately.
         if j == 1:
-            r, _ = np.where(np.minimum(np.real(mat), -np.abs(np.imag(mat))) < -neg_thresh)
-            if r.size > 0:
+            if np.any(np.real(mat) < thresh) or np.any(np.abs(np.imag(mat)) > thresh):
                 return False
 
         # Handle larger determinants.

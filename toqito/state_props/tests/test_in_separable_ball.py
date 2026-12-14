@@ -18,6 +18,9 @@ random_u_mat = random_unitary(4)
         (random_u_mat @ np.diag(np.array([1.01, 1, 0.99, 0])) / 3 @ random_u_mat.conj().T, False),
         # Test for case when trace of matrix is less than the largest dim."""
         (np.zeros((4, 4)), False),
+        # Eigenvalues given as a column or a row vector.
+        (np.array([[1], [1], [1], [0]]) / 3, True),
+        (np.array([[1, 1, 1, 0]]) / 3, True),
         # Test eigenvalues of matrix not in separable ball returns False.
         (
             np.linalg.eigvalsh(random_u_mat @ np.diag(np.array([1.01, 1, 0.99, 0])) / 3 @ random_u_mat.conj().T),

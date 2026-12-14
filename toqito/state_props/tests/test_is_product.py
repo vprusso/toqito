@@ -46,3 +46,11 @@ def test_is_product_multipartite_entangled_subfactor():
     state = np.kron(bell_12, np.array([1, 0]))
     ipv, _ = is_product(state, [2, 2, 2])
     assert not np.all(ipv)
+
+
+def test_is_product_operator_rectangular_subsystems():
+    """A tensor product of rectangular operators is product."""
+    rng = np.random.default_rng(1)
+    rho = np.kron(rng.random((2, 3)), rng.random((3, 2)))
+    ipv, _ = is_product(rho, [[2, 3], [3, 2]])
+    assert np.all(ipv)
