@@ -1,9 +1,7 @@
 """Permutation operator is a unitary operator that permutes subsystems."""
 
 import numpy as np
-import scipy as sp
-
-from toqito.perms import permute_systems
+from scipy import sparse
 
 
 def permutation_operator(
@@ -11,14 +9,14 @@ def permutation_operator(
     perm: list[int],
     inv_perm: bool = False,
     is_sparse: bool = False,
-) -> np.ndarray:
+) -> np.ndarray | sparse.csr_array:
     r"""Produce a unitary operator that permutes subsystems.
 
     Generates a unitary operator that permutes the order of subsystems according to the permutation vector `perm`,
     where the \(i^{th}\) subsystem has dimension `dim[i]`.
 
     If `inv_perm` = True, it implements the inverse permutation of `perm`. The permutation operator return
-    is full is `is_sparse` is `False` and sparse if `is_sparse` is `True`.
+    is full if `is_sparse` is `False` and sparse if `is_sparse` is `True`.
 
     Args:
         dim: The dimensions of the subsystems to be permuted.
@@ -26,8 +24,11 @@ def permutation_operator(
         inv_perm: Boolean dictating if `perm` is inverse or not.
         is_sparse: Boolean indicating if return is sparse or not.
 
+    Raises:
+        ValueError: If `perm` is not a permutation of the subsystem indices.
+
     Returns:
-        Permutation operator of dimension `dim`.
+        Permutation operator of dimension `dim`, as a `scipy.sparse.csr_array` if `is_sparse` is `True`.
 
     Examples:
         The permutation operator obtained with dimension \(d = 2\) is equivalent to the standard swap operator on two
@@ -54,14 +55,16 @@ def permutation_operator(
 
     """
     # Allow the user to enter a single number for `dim`.
-    if isinstance(dim, int):
-        dim_arr = np.array([dim] * np.ones(max(perm) + 1))
-    elif isinstance(dim, list):
-        dim_arr = np.array(dim)
-    else:
-        dim_arr = dim
+    dims = np.full(max(perm) + 1, int(dim)) if np.ndim(dim) == 0 else np.asarray(dim, dtype=int).ravel()
+    if sorted(perm) != list(range(len(dims))):
+        raise ValueError("InvalidPerm: `perm` must be a permutation vector.")
 
-    mat = sp.sparse.identity(int(np.prod(dim_arr))) if is_sparse else np.identity(int(np.prod(dim_arr)))
-    # Swap the rows of the identity matrix appropriately.
-
-    return permute_systems(mat, perm, dim_arr, True, inv_perm)
+    # Row i of the operator is row cols[i] of the identity. Permuting the subsystems of the list of row indices gives
+    # cols, in the same way that `permute_systems` permutes the rows of a matrix.
+    num = int(np.prod(dims))
+    cols = np.arange(num).reshape(dims).transpose(np.argsort(perm) if inv_perm else perm).ravel()
+    if is_sparse:
+        return sparse.csr_array((np.ones(num), (np.arange(num), cols)), shape=(num, num))
+    mat = np.zeros((num, num))
+    mat[np.arange(num), cols] = 1
+    return mat
