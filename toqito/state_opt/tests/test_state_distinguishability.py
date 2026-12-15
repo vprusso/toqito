@@ -306,3 +306,23 @@ def test_two_state_closed_form_independent_of_primal_dual():
     val_primal, _ = state_distinguishability(vectors, primal_dual="primal")
     val_dual, _ = state_distinguishability(vectors, primal_dual="dual")
     assert abs(val_primal - val_dual) <= 1e-9
+
+
+def test_unambiguous_density_matrices_single_and_partial_kernel():
+    """Cover single-state and partial-kernel density-matrix unambiguous discrimination."""
+    rho_0 = to_density_matrix(e_0)
+    val_single_p, meas_single = state_distinguishability([rho_0], strategy="unambiguous", primal_dual="primal")
+    val_single_d, _ = state_distinguishability([rho_0], strategy="unambiguous", primal_dual="dual")
+    np.testing.assert_allclose(val_single_p, 1.0, atol=1e-6)
+    np.testing.assert_allclose(val_single_d, 1.0, atol=1e-6)
+    np.testing.assert_allclose(np.trace(meas_single[1] @ rho_0), 1.0, atol=1e-6)
+    np.testing.assert_allclose(sum(meas_single), np.eye(2), atol=1e-6)
+
+    # State 0 has trivial common kernel (ker(I/2) = {0}), while state 1 has ker(|0><0|) = span(|1>).
+    dms = [rho_0, np.eye(2, dtype=complex) / 2]
+    val_p, meas_p = state_distinguishability(dms, strategy="unambiguous", primal_dual="primal")
+    val_d, _ = state_distinguishability(dms, strategy="unambiguous", primal_dual="dual")
+    np.testing.assert_allclose(val_p, 0.25, atol=1e-6)
+    np.testing.assert_allclose(val_d, 0.25, atol=1e-6)
+    np.testing.assert_allclose(meas_p[1], np.zeros((2, 2)), atol=1e-6)
+    np.testing.assert_allclose(sum(meas_p), np.eye(2), atol=1e-6)
