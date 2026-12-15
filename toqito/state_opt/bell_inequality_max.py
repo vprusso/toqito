@@ -8,6 +8,7 @@ from itertools import combinations
 import cvxpy as cp
 import numpy as np
 
+from toqito._deterministic import max_deterministic_value
 from toqito._sdp import solve_sdp
 from toqito.matrix_ops import partial_transpose
 from toqito.perms import permutation_operator, swap
@@ -160,125 +161,7 @@ def bell_inequality_max(
             )
 
     if mtype_low == "classical":
-        current_oa, current_ob, current_ma, current_mb = oa, ob, ma, mb
-
-        if current_oa == 2 and current_ob == 2:
-            expected_fc_shape = (ma + 1, mb + 1)
-            expected_cg_shape = (ma * (oa - 1) + 1, mb * (ob - 1) + 1)
-            expected_fp_shape = (oa, ob, ma, mb)
-
-            try:
-                if notation_low == "fc":
-                    if coefficients.shape != expected_fc_shape:
-                        raise ValueError(
-                            f"FC coefficient shape {coefficients.shape} incompatible "
-                            f"with desc={desc} (expected {expected_fc_shape})."
-                        )
-                    M = coefficients
-                elif notation_low == "fp":
-                    if coefficients.shape != expected_fp_shape:
-                        raise ValueError(
-                            f"FP coefficient shape {coefficients.shape} incompatible "
-                            f"with desc={desc} (expected {expected_fp_shape})."
-                        )
-                    M = _fp_to_fc(coefficients, behavior=False)
-                else:  # notation_low == "cg"
-                    if coefficients.shape != expected_cg_shape:
-                        raise ValueError(
-                            f"CG coefficient shape {coefficients.shape} incompatible "
-                            f"with desc={desc} (expected {expected_cg_shape})."
-                        )
-                    M = _cg_to_fc(coefficients, behavior=False)
-            except ValueError as e:
-                raise ValueError(f"Notation conversion failed for binary scenario: {e}") from e
-
-            if current_ma == 0 or current_mb == 0:
-                if current_ma == 0:
-                    bmax = M[0, 0] + np.sum(np.abs(M[0, 1:]))
-                else:  # current_mb == 0
-                    bmax = M[0, 0] + np.sum(np.abs(M[1:, 0]))
-                return float(bmax)
-
-            if current_ma < current_mb:
-                M = M.T
-                current_ma, current_mb = mb, ma
-
-            b_marginal = M[0, 1:]
-            a_marginal = M[1:, 0]
-            correlations = M[1:, 1:]
-            bmax = -np.inf
-
-            num_bob_strategies = 1 << current_mb
-            for b_idx in range(num_bob_strategies):
-                b_digits = _integer_digits(b_idx, 2, current_mb)
-                b_vec = 1 - 2 * b_digits
-                temp_bmax = b_marginal @ b_vec + np.sum(np.abs(a_marginal + correlations @ b_vec))
-                bmax = max(bmax, temp_bmax)
-
-            bmax += M[0, 0]
-
-        else:
-            if notation_low == "fc":
-                raise ValueError(
-                    "Notation conversion failed for non-binary scenario: "
-                    "'fc' notation is only supported for binary outputs (oa=2, ob=2)."
-                )
-
-            expected_cg_shape = (ma * (oa - 1) + 1, mb * (ob - 1) + 1)
-            expected_fp_shape = (oa, ob, ma, mb)
-
-            if current_ma == 0 or current_mb == 0:
-                return 0.0
-
-            try:
-                if notation_low == "fp":
-                    if coefficients.shape != expected_fp_shape:
-                        raise ValueError(
-                            f"FP coefficient shape {coefficients.shape} incompatible "
-                            f"with desc={desc} (expected {expected_fp_shape})."
-                        )
-                    M_fp = coefficients
-                elif notation_low == "cg":
-                    if coefficients.shape != expected_cg_shape:
-                        raise ValueError(
-                            f"CG coefficient shape {coefficients.shape} incompatible "
-                            f"with desc={desc} (expected {expected_cg_shape})."
-                        )
-                    M_fp = _cg_to_fp(coefficients, desc, behavior=False)
-            except ValueError as e:
-                raise ValueError(f"Notation conversion failed for non-binary scenario: {e}") from e
-
-            num_a_strats = current_oa**current_ma
-            num_b_strats = current_ob**current_mb
-
-            if num_a_strats < num_b_strats:
-                M_fp = np.transpose(M_fp, (1, 0, 3, 2))
-                current_oa, current_ob = ob, oa
-                current_ma, current_mb = mb, ma
-
-            M_perm = np.transpose(M_fp, (0, 2, 1, 3))
-
-            bob_dim_size = current_ob * current_mb
-            alice_dim_size = current_oa * current_ma
-            M_reshaped = M_perm.reshape(alice_dim_size, bob_dim_size)
-
-            bmax = -np.inf
-            num_bob_strategies = current_ob**current_mb
-            bob_offset = current_ob * np.arange(current_mb)
-
-            for b_idx in range(num_bob_strategies):
-                b_digits = _integer_digits(b_idx, current_ob, current_mb)
-                bob_indices_for_sum = b_digits + bob_offset
-
-                Ma = np.sum(M_reshaped[:, bob_indices_for_sum], axis=1)
-
-                Ma_reshaped = Ma.reshape(current_oa, current_ma)
-                max_a_for_x = np.max(Ma_reshaped, axis=0)
-
-                temp_bmax = np.sum(max_a_for_x)
-                bmax = max(bmax, temp_bmax)
-
-        return float(bmax)
+        return _classical_max(coefficients, desc, notation_low)
 
     raise ValueError(f"Invalid mtype: {mtype}. Must be 'classical', 'quantum', or 'nosignal'.")
 
@@ -304,6 +187,55 @@ def _coefficients_to_cg(coefficients: np.ndarray, desc: list[int], notation: str
             f"Coefficient shape {M.shape} incompatible with desc={desc} and CG notation (expected {cg_dim})."
         )
     return M
+
+
+def _classical_max(coefficients: np.ndarray, desc: list[int], notation: str) -> float:
+    r"""Return the largest value of a Bell functional over local strategies.
+
+    Local strategies are mixtures of deterministic ones, so the maximum is attained by a deterministic strategy, which
+    answers each question \(x\) of Alice with an output \(f(x)\) and each question \(y\) of Bob with an output
+    \(g(y)\). In every notation the value of such a strategy is
+    \(c + \sum_x \alpha(f(x), x) + \sum_y \beta(g(y), y) + \sum_{x, y} W(f(x), g(y), x, y)\) for a constant \(c\),
+    marginal coefficients \(\alpha\) and \(\beta\), and joint coefficients \(W\) read off ``coefficients``.
+    """
+    oa, ob, ma, mb = desc
+    scenario = "binary" if oa == 2 and ob == 2 else "non-binary"
+    if notation == "fc" and scenario == "non-binary":
+        raise ValueError(
+            "Notation conversion failed for non-binary scenario: "
+            "'fc' notation is only supported for binary outputs (oa=2, ob=2)."
+        )
+    expected_shape = {"fc": (ma + 1, mb + 1), "fp": (oa, ob, ma, mb), "cg": ((oa - 1) * ma + 1, (ob - 1) * mb + 1)}
+    if coefficients.shape != expected_shape[notation]:
+        raise ValueError(
+            f"Notation conversion failed for {scenario} scenario: {notation.upper()} coefficient shape "
+            f"{coefficients.shape} incompatible with desc={desc} (expected {expected_shape[notation]})."
+        )
+
+    if notation == "fp":
+        const, alice, bob, joint = 0.0, np.zeros((oa, ma)), np.zeros((ob, mb)), coefficients
+    elif notation == "fc":
+        # Output 0 is the outcome +1 and output 1 the outcome -1 of each party's observable.
+        sign = np.array([1.0, -1.0])
+        const = coefficients[0, 0]
+        alice, bob = np.outer(sign, coefficients[1:, 0]), np.outer(sign, coefficients[0, 1:])
+        joint = sign[:, np.newaxis, np.newaxis, np.newaxis] * sign[:, np.newaxis, np.newaxis] * coefficients[1:, 1:]
+    else:
+        # Row 1 + a + x (oa - 1) and column 1 + b + y (ob - 1) hold the outputs a < oa - 1 and b < ob - 1, and the last
+        # output of each party has coefficient zero.
+        const = coefficients[0, 0]
+        alice, bob, joint = np.zeros((oa, ma)), np.zeros((ob, mb)), np.zeros((oa, ob, ma, mb))
+        alice[:-1] = coefficients[1:, 0].reshape(ma, oa - 1).T
+        bob[:-1] = coefficients[0, 1:].reshape(mb, ob - 1).T
+        joint[:-1, :-1] = coefficients[1:, 1:].reshape(ma, oa - 1, mb, ob - 1).transpose(1, 3, 0, 2)
+
+    if ma == 0 or mb == 0:
+        # There are no joint terms, and each question of the other party is answered on its own.
+        return float(const + alice.max(axis=0).sum() + bob.max(axis=0).sum())
+    # Spreading the constant and marginal terms evenly over the question pairs leaves the value of every deterministic
+    # strategy unchanged.
+    weights = joint + alice[:, np.newaxis, :, np.newaxis] / mb + bob[:, np.newaxis, :] / ma + const / (ma * mb)
+    return max_deterministic_value(weights)[0]
 
 
 def bell_inequality_max_qubits(
@@ -447,16 +379,6 @@ def bell_inequality_max_qubits(
             constraints.append(pt_matrix >> 0)
 
     return solve_sdp(cp.Problem(objective, constraints), solver_name, {"verbose": False})
-
-
-def _integer_digits(number: int, base: int, digits: int) -> np.ndarray:
-    """Convert an integer to a fixed-length array of its digits in a given base."""
-    dits = np.zeros(digits, dtype=int)
-    temp_number = number
-    for i in range(digits):
-        dits[digits - 1 - i] = temp_number % base
-        temp_number //= base
-    return dits
 
 
 def _cg_row_index(a: int, x: int, oa: int) -> int:
