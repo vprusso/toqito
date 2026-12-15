@@ -4,9 +4,10 @@ import cvxpy
 import numpy as np
 from scipy.special import xlogy
 
+from toqito._deterministic import STRATEGY_CHUNK_BYTES, deterministic_strategies
 from toqito._sdp import solve_sdp
 from toqito.nonlocal_games._common import Assemblage, nonsignaling_cone, validate_game
-from toqito.nonlocal_games.nonlocal_game import _STRATEGY_CHUNK_BYTES, QuantumStrategy, _deterministic_strategies
+from toqito.nonlocal_games.nonlocal_game import QuantumStrategy
 from toqito.state_opt.npa_hierarchy import npa_constraints
 
 # Dinkelbach's method stops once no deterministic strategy beats the current ratio by more than this.
@@ -164,11 +165,11 @@ class PostSelectionGame:
         # Axes (a, x, b, y): a strategy of the enumerated player is gathered along the first two.
         win, keep = win.transpose(0, 2, 1, 3), keep.transpose(0, 2, 1, 3)
         num_strategies = alice_out**alice_in
-        chunk = max(1, _STRATEGY_CHUNK_BYTES // (2 * win.itemsize * alice_in * bob_out * bob_in))
+        chunk = max(1, STRATEGY_CHUNK_BYTES // (2 * win.itemsize * alice_in * bob_out * bob_in))
         questions = np.arange(alice_in)
         value, alice_outputs, bob_outputs = float("-inf"), None, None
         for start in range(0, num_strategies, chunk):
-            strategies = _deterministic_strategies(alice_out, alice_in, start, min(start + chunk, num_strategies))
+            strategies = deterministic_strategies(alice_out, alice_in, start, min(start + chunk, num_strategies))
             # wins[s, b, y] = sum_x win[strategies[s, x], x, b, y] is the game left to the other player.
             wins = win[strategies, questions].sum(axis=1)
             keeps = keep[strategies, questions].sum(axis=1)

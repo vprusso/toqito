@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import cvxpy
 import numpy as np
 
+from toqito._deterministic import max_deterministic_value
 from toqito._sdp import solve_sdp
 from toqito.nonlocal_games._common import (
     AnswerEventConstraint,
@@ -18,16 +19,6 @@ from toqito.nonlocal_games.binary_constraint_system_game import (
     _parity_system_from_truth_tables,
     check_perfect_commuting_strategy,
 )
-
-# The classical value enumerates one player's deterministic strategies in chunks whose gathered predicate values
-# occupy at most this many bytes, so the peak memory does not grow with the number of strategies.
-_STRATEGY_CHUNK_BYTES = 2**24
-
-
-def _deterministic_strategies(num_out: int, num_in: int, start: int, stop: int) -> np.ndarray:
-    """Return strategies ``start`` to ``stop - 1`` as rows, numbered in lexicographic order of their answer tuples."""
-    index = np.arange(start, stop)[:, np.newaxis]
-    return (index // num_out ** np.arange(num_in - 1, -1, -1)) % num_out
 
 
 @dataclass(frozen=True)
@@ -207,40 +198,9 @@ class NonlocalGame:
             The classical value, followed by the optimal strategy when `return_strategy` is True.
 
         """
-        A_out, B_out, A_in, B_in = self.pred_mat.shape
-        pm = self.pred_mat * self.prob_mat
-
-        # Enumerate the smaller of the two deterministic-strategy spaces.
-        swapped = A_out**A_in < B_out**B_in
-        if swapped:
-            pm = pm.transpose((1, 0, 3, 2))
-            A_out, B_out, A_in, B_in = pm.shape
-
-        # Reorder axes to (A_out, A_in, B_out, B_in).
-        pm = pm.transpose((0, 2, 1, 3))
-
-        # Each deterministic strategy for Bob assigns an output b(y) to every question y. For a fixed Bob strategy,
-        # Alice independently picks the best output a for each question x, so the winning probability is
-        # sum_x max_a sum_y pm[a, x, b(y), y]. The classical value is the maximum over all of Bob's strategies,
-        # which are enumerated in chunks to bound the memory of the gathered array.
-        num_strategies = B_out**B_in
-        chunk = max(1, _STRATEGY_CHUNK_BYTES // (pm.itemsize * A_out * A_in * B_in))
-        value, best_per_question, bob_outputs = float("-inf"), None, None
-        for start in range(0, num_strategies, chunk):
-            strategies = _deterministic_strategies(B_out, B_in, start, min(start + chunk, num_strategies))
-            # gathered[a, x, s, y] = pm[a, x, strategies[s, y], y]
-            gathered = pm[:, :, strategies, np.arange(B_in)]  # (A_out, A_in, chunk, B_in)
-            per_question = gathered.sum(axis=-1)  # (A_out, A_in, chunk)
-            per_strategy = per_question.max(axis=0).sum(axis=0)  # (chunk,)
-            best = int(per_strategy.argmax())
-            if per_strategy[best] > value:
-                value = float(per_strategy[best])
-                best_per_question, bob_outputs = per_question[:, :, best], strategies[best]
+        value, alice_outputs, bob_outputs = max_deterministic_value(self.pred_mat * self.prob_mat)
         if not return_strategy:
             return value
-        alice_outputs = best_per_question.argmax(axis=0)
-        if swapped:
-            alice_outputs, bob_outputs = bob_outputs, alice_outputs
         return value, (alice_outputs, bob_outputs)
 
     def classical_strategy_value(self, alice_outputs: np.ndarray, bob_outputs: np.ndarray) -> float:

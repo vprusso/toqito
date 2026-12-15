@@ -219,7 +219,7 @@ class TestClassicalValue:
         """Enumerating one strategy at a time gives the same value."""
         game = random_game(np.random.default_rng(5), 3, 2, 3, 2)
         expected, strategy = game.classical_value(return_strategy=True)
-        with mock.patch("toqito.nonlocal_games.post_selection_game._STRATEGY_CHUNK_BYTES", 1):
+        with mock.patch("toqito.nonlocal_games.post_selection_game.STRATEGY_CHUNK_BYTES", 1):
             value, chunked_strategy = game.classical_value(return_strategy=True)
         assert value == pytest.approx(expected)
         assert game.classical_strategy_value(*chunked_strategy) == pytest.approx(expected)
