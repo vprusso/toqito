@@ -107,6 +107,32 @@ def test_state_exclusion_unambiguous(vectors, probs, solver, primal_dual, expect
     assert abs(val - expected_result) <= 1e-3
 
 
+def _random_complex_states(seed, num, dim):
+    """Return ``num`` normalized complex column vectors of dimension ``dim``."""
+    rng = np.random.default_rng(seed)
+    vecs = rng.normal(size=(num, dim)) + 1j * rng.normal(size=(num, dim))
+    return [(vec / np.linalg.norm(vec)).reshape(-1, 1) for vec in vecs]
+
+
+@pytest.mark.parametrize("primal_dual", primal_duals)
+def test_state_exclusion_unambiguous_complex_states(primal_dual):
+    """Complex states, whose density matrices are Hermitian only up to rounding, reach the optimal value."""
+    # The optimum 0.25291 comes from an independent solve with each measurement restricted to the kernel of its state.
+    val, _ = state_exclusion(
+        vectors=_random_complex_states(0, 3, 2), strategy="unambiguous", primal_dual=primal_dual, abs_ipm_opt_tol=1e-5
+    )
+    assert abs(val - 0.25291) <= 1e-3
+
+
+def test_state_exclusion_ppt_unambiguous_complex_states():
+    """The PPT unambiguous primal accepts complex states and agrees with the dual."""
+    vectors = _random_complex_states(5, 4, 4)
+    kwargs = {"strategy": "unambiguous", "measurement": "ppt", "subsystems": [0], "dimensions": [2, 2]}
+    primal, _ = state_exclusion(vectors=vectors, primal_dual="primal", abs_ipm_opt_tol=1e-5, **kwargs)
+    dual, _ = state_exclusion(vectors=vectors, primal_dual="dual", abs_ipm_opt_tol=1e-5, **kwargs)
+    assert abs(primal - dual) <= 1e-4
+
+
 @pytest.mark.parametrize(
     "vectors, probs, solver, primal_dual",
     [

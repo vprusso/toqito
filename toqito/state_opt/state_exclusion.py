@@ -438,6 +438,17 @@ def _ppt_min_error_dual(
     return solution.value, measurements
 
 
+def _hermitian_density_matrix(state: np.ndarray) -> np.ndarray:
+    """Return the density matrix of ``state`` with entries (i, j) and (j, i) exactly conjugate.
+
+    The outer product of a complex vector, like most numerically computed density matrices, is Hermitian only up to
+    rounding. picos then treats the inner product with a Hermitian variable as complex, which rejects the unambiguous
+    objective and gives each orthogonality constraint a spurious imaginary part.
+    """
+    rho = to_density_matrix(state)
+    return (rho + rho.conj().T) / 2
+
+
 def _unambiguous_primal(
     vectors: list[np.ndarray],
     dim: int,
@@ -458,7 +469,7 @@ def _unambiguous_primal(
     problem.add_list_of_constraints([meas >> 0 for meas in measurements])
     problem.add_constraint(inconclusive_measurement >> 0)
 
-    unnormalized_dms = [p * to_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
+    unnormalized_dms = [p * _hermitian_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
     sums_of_unnormalized_dms = picos.sum(unnormalized_dms)
 
     problem.add_list_of_constraints(m | rho == 0 for (m, rho) in zip(measurements, unnormalized_dms))
@@ -494,7 +505,7 @@ def _ppt_unambiguous_primal(
         picos.partial_transpose(inconclusive_measurement, subsystems=subsystems, dimensions=dimensions) >> 0
     )
 
-    unnormalized_dms = [p * to_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
+    unnormalized_dms = [p * _hermitian_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
     sum_of_unnormalized_dms = picos.sum(unnormalized_dms)
 
     problem.add_list_of_constraints(m | rho == 0 for (m, rho) in zip(measurements, unnormalized_dms))
