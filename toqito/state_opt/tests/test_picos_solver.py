@@ -3,7 +3,7 @@
 from unittest.mock import Mock, call
 
 import numpy as np
-import picos
+import picos  # type: ignore[import-untyped]  # PICOS has no typing metadata.
 import pytest
 
 from toqito.state_opt import state_distinguishability, state_exclusion
