@@ -81,7 +81,7 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
 
         rho = np.identity(dim**n_var)
         for i in range(1, n_fac):
-            rho -= alpha[i - 1] * permutation_operator(dim, perms[i], False, True)
+            rho -= alpha[i - 1] * permutation_operator(dim, perms[i])
         rho = rho / np.trace(rho)
         return rho
 
@@ -91,6 +91,6 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
         if not -1 <= alpha <= 1:
             raise ValueError("InvalidAlpha: For a bipartite Werner state, `alpha` must be in the interval [-1, 1].")
         n_fac = 2
-        return (np.identity(dim**2) - alpha * swap_operator(dim, True)) / (dim * (dim - alpha))
+        return (np.identity(dim**2) - alpha * swap_operator(dim)) / (dim * (dim - alpha))
 
     raise ValueError("Alpha must be either a real number or a list of floats.")

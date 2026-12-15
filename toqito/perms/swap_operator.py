@@ -3,10 +3,10 @@
 import numpy as np
 from scipy import sparse
 
-from toqito.perms import swap
+from toqito.perms.permutation_operator import permutation_operator
 
 
-def swap_operator(dim: list[int] | int, is_sparse: bool = False) -> np.ndarray:
+def swap_operator(dim: list[int] | int, is_sparse: bool = False) -> np.ndarray | sparse.csr_array:
     r"""Produce a unitary operator that swaps two subsystems.
 
     Provides the unitary operator that swaps two copies of `dim`-dimensional space. If the two subsystems are not
@@ -17,7 +17,7 @@ def swap_operator(dim: list[int] | int, is_sparse: bool = False) -> np.ndarray:
         is_sparse: Sparse if `True` and non-sparse if `False`.
 
     Returns:
-        The swap operator of dimension `dim`.
+        The swap operator of dimension `dim`, as a `scipy.sparse.csr_array` if `is_sparse` is `True`.
 
     Examples:
         The \(2\)-dimensional swap operator is given by the following matrix
@@ -52,9 +52,6 @@ def swap_operator(dim: list[int] | int, is_sparse: bool = False) -> np.ndarray:
 
     """
     # Allow the user to enter a single number for dimension.
-    if isinstance(dim, int):
-        dim = np.array([dim, dim])
-
-    mat = sparse.identity(int(np.prod(dim))) if is_sparse else np.identity(int(np.prod(dim)))
-    # Swap the rows of the identity appropriately.
-    return swap(rho=mat, sys=[1, 2], dim=dim, row_only=True)
+    if np.ndim(dim) == 0:
+        dim = [dim, dim]
+    return permutation_operator(dim, [1, 0], False, is_sparse)
