@@ -221,9 +221,9 @@ def state_distinguishability(
         ```
 
         !!! Note
-            If you encounter a `ZeroDivisionError` or an `ArithmeticError` when using cvxopt as a solver (which is the
-            default), you might want to set the `abs_ipm_opt_tol` option to a lower value (the default being `1e-8`) or
-            to set the `cvxopt_kktsolver` option to `ldl`.
+            If cvxopt's default KKT solver raises an `ArithmeticError` (including `ZeroDivisionError`), the problem
+            is retried once with `cvxopt_kktsolver="ldl"`. A supplied `cvxopt_kktsolver` is never overridden.
+            If the problem still fails, consider relaxing `abs_ipm_opt_tol` (the default is `1e-8`).
 
             See https://gitlab.com/picos-api/picos/-/issues/341
 
@@ -286,6 +286,17 @@ def state_distinguishability(
         return _unambiguous_primal(vectors=vectors, dim=dim, probs=probs, solver=solver, **kwargs)
 
     return _unambiguous_dual(vectors=vectors, probs=probs, solver=solver, **kwargs)
+
+
+def _solve_problem(problem: picos.Problem, solver: str, **kwargs: Any) -> picos.Solution:
+    """Retry cvxopt's default KKT factorization with LDL after an arithmetic failure."""
+    try:
+        return problem.solve(solver=solver, **kwargs)
+    except ArithmeticError:
+        if solver != "cvxopt" or "cvxopt_kktsolver" in kwargs:
+            raise
+        # PICOS retries ValueError, but cvxopt can raise ArithmeticError from Cholesky too.
+        return problem.solve(solver=solver, cvxopt_kktsolver="ldl", **kwargs)
 
 
 def _validate_ppt_params(dim: int, subsystems: list[int] | None, dimensions: list[int] | None) -> None:
@@ -378,7 +389,7 @@ def _min_error_primal(
     dms = [to_density_matrix(vector) for vector in vectors]
 
     problem.set_objective(sense, np.real(picos.sum([(probs[i] * dms[i] | measurements[i]) for i in range(n)])))
-    solution = problem.solve(solver=solver, **kwargs)
+    solution = _solve_problem(problem, solver, **kwargs)
     return solution.value, measurements
 
 
@@ -412,7 +423,7 @@ def _min_error_dual(
             [y_var << probs[i] * to_density_matrix(vector) for i, vector in enumerate(vectors)]
         )
         problem.set_objective("max", picos.trace(y_var))
-    solution = problem.solve(solver=solver, primals=None, **kwargs)
+    solution = _solve_problem(problem, solver, primals=None, **kwargs)
 
     measurements = [problem.get_constraint(k).dual for k in range(n)]
 
@@ -588,7 +599,7 @@ def _unambiguous_primal(
     problem.add_constraint(gram - picos.diag(success_probabilities) >> 0)
     problem.set_objective("max", np.array(probs) | success_probabilities)
 
-    solution = problem.solve(solver=solver, **kwargs)
+    solution = _solve_problem(problem, solver, **kwargs)
     value = float(solution.value)
 
     # Extract numeric q_i.
@@ -630,7 +641,7 @@ def _unambiguous_dual(
 
     problem.set_objective("min", picos.trace(gram * lagrangian_variable_big_z).real)
 
-    problem.solve(solver=solver, **kwargs)
+    _solve_problem(problem, solver, **kwargs)
 
     return float(problem.value), (lagrangian_variable_big_z,)
 
@@ -676,7 +687,7 @@ def _ppt_primal(
                     problem.add_constraint(probs[j] * dms[j] | measurements[i] == 0)
 
     problem.set_objective("max", np.real(picos.sum([probs[i] * (dms[i] | measurements[i]) for i in range(n)])))
-    solution = problem.solve(solver=solver, **kwargs)
+    solution = _solve_problem(problem, solver, **kwargs)
 
     return solution.value, measurements
 
@@ -714,7 +725,7 @@ def _ppt_dual(
     problem.add_list_of_constraints([q_var >> 0 for q_var in q_vars])
 
     problem.set_objective("min", picos.trace(y_var))
-    solution = problem.solve(solver=solver, **kwargs)
+    solution = _solve_problem(problem, solver, **kwargs)
 
     measurements = [problem.get_constraint(k).dual for k in range(len(vectors))]
     return solution.value, measurements
