@@ -839,6 +839,10 @@ def test_moment_matrix_complex_dim1_and_null_vectors():
     assert len(cons1) == 1
 
     words_dim2 = [(IDENTITY_SYMBOL,), (A00_test,), (B00_test,)]
+    mat2_real, _, cons2_real = _moment_matrix(words_dim2, referee_dim=2, complex_entries=False)
+    assert mat2_real.shape == (6, 6)
+    assert len(cons2_real) == 1
+
     null_vecs = np.zeros((6, 1))
     null_vecs[0, 0] = 1.0
     mat2, _, cons2 = _moment_matrix(words_dim2, referee_dim=2, complex_entries=True, null_vectors=null_vecs)
