@@ -1,11 +1,12 @@
 """Test antisymmetric_projection."""
 
 import math
+from itertools import permutations
 
 import numpy as np
 import pytest
 
-from toqito.perms import antisymmetric_projection
+from toqito.perms import antisymmetric_projection, perm_sign, permutation_operator
 
 
 @pytest.mark.parametrize(
@@ -52,3 +53,13 @@ def test_antisymmetric_projection_partial(dim, p_param):
     np.testing.assert_allclose(basis @ basis.conj().T, full, atol=1e-8)
     # The number of basis vectors equals the antisymmetric subspace dimension.
     assert basis.shape[1] == math.comb(dim, p_param)
+
+
+@pytest.mark.parametrize("dim, p_param", [(2, 2), (3, 2), (3, 3), (4, 3), (4, 4), (5, 3)])
+def test_antisymmetric_projection_matches_signed_permutation_average(dim, p_param):
+    """The projection equals the signed average of the permutation operators."""
+    expected = sum(
+        perm_sign(np.array(perm) + 1) * permutation_operator(dim, list(perm)) for perm in permutations(range(p_param))
+    )
+    expected /= math.factorial(p_param)
+    np.testing.assert_allclose(antisymmetric_projection(dim, p_param), expected, atol=1e-12)
