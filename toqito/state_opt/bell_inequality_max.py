@@ -145,7 +145,7 @@ def bell_inequality_max(
         constraints = [p_cg[0, 0] == 1]
         if mtype_low == "nosignal":
             # Every full probability is non-negative; the no-signaling conditions are built into the CG notation.
-            constraints += [expr >= -tol for expr in _cg_to_fp_cp(p_cg, desc)]
+            constraints.append(_cg_to_fp_map(oa, ma) @ p_cg @ _cg_to_fp_map(ob, mb).T >= -tol)
         else:
             try:
                 constraints += bell_npa_constraints(p_cg, desc, k)
@@ -469,59 +469,22 @@ def _cg_col_index(b: int, y: int, ob: int) -> int:
     return 1 + b + y * (ob - 1)
 
 
-def _cg_to_fp_cp(p_cg_var: cp.Variable, desc: list[int]) -> list[cp.Expression]:
-    """Generate cp expressions for full probabilities from a CG variable."""
-    oa, ob, ia, ib = desc
-    fp_expressions = []
+def _cg_to_fp_map(num_out: int, num_in: int) -> np.ndarray:
+    r"""Return the matrix that turns one party's Collins-Gisin coordinates into its full probabilities.
 
-    for x in range(ia):
-        for y in range(ib):
-            if oa > 1 and ob > 1:
-                for a in range(oa - 1):
-                    for b in range(ob - 1):
-                        row_idx = _cg_row_index(a, x, oa)
-                        col_idx = _cg_col_index(b, y, ob)
-                        fp_expressions.append(p_cg_var[row_idx, col_idx])
-
-            if oa > 1:
-                for a in range(oa - 1):
-                    row_idx = _cg_row_index(a, x, oa)
-                    cg_a_marg = p_cg_var[row_idx, 0]
-                    sum_b = 0
-                    if ob > 1:
-                        sum_b = cp.sum([p_cg_var[row_idx, _cg_col_index(b_prime, y, ob)] for b_prime in range(ob - 1)])
-                    fp_expressions.append(cg_a_marg - sum_b)
-
-            if ob > 1:
-                for b in range(ob - 1):
-                    col_idx = _cg_col_index(b, y, ob)
-                    cg_b_marg = p_cg_var[0, col_idx]
-                    sum_a = 0
-                    if oa > 1:
-                        sum_a = cp.sum([p_cg_var[_cg_row_index(a_prime, x, oa), col_idx] for a_prime in range(oa - 1)])
-                    fp_expressions.append(cg_b_marg - sum_a)
-
-            sum_a_marg = 0
-            if oa > 1:
-                sum_a_marg = cp.sum([p_cg_var[_cg_row_index(a, x, oa), 0] for a in range(oa - 1)])
-
-            sum_b_marg = 0
-            if ob > 1:
-                sum_b_marg = cp.sum([p_cg_var[0, _cg_col_index(b, y, ob)] for b in range(ob - 1)])
-
-            sum_ab_joint = 0
-            if oa > 1 and ob > 1:
-                sum_ab_joint = cp.sum(
-                    [
-                        p_cg_var[_cg_row_index(a, x, oa), _cg_col_index(b, y, ob)]
-                        for a in range(oa - 1)
-                        for b in range(ob - 1)
-                    ]
-                )
-
-            fp_expressions.append(p_cg_var[0, 0] - sum_a_marg - sum_b_marg + sum_ab_joint)
-
-    return fp_expressions
+    The coordinates are the entries \(1, p(a|x)\) for \(a <\) ``num_out - 1`` that index a row of the Collins-Gisin
+    matrix for Alice or a column for Bob. Row ``x * num_out + a`` of the result expresses \(p(a|x)\) in them, as
+    \(p(a|x)\) itself for every output but the last and as \(1 - \sum_{a'} p(a'|x)\) for the last one. Applying the
+    matrices of both parties on either side of a Collins-Gisin behavior gives every full probability
+    \(p(a, b|x, y)\) at once.
+    """
+    rows = np.zeros((num_in, num_out, (num_out - 1) * num_in + 1))
+    for x in range(num_in):
+        cols = 1 + x * (num_out - 1) + np.arange(num_out - 1)
+        rows[x, np.arange(num_out - 1), cols] = 1
+        rows[x, num_out - 1, 0] = 1
+        rows[x, num_out - 1, cols] = -1
+    return rows.reshape(num_in * num_out, (num_out - 1) * num_in + 1)
 
 
 def _cg_to_fc(cg_mat: np.ndarray, behavior: bool = False) -> np.ndarray:
