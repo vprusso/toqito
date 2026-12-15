@@ -517,7 +517,7 @@ def _reconstruct_povm_mixed(vectors: list[np.ndarray], q: np.ndarray, dim: int, 
     success_vars = [measurements[i] | vectors[i] for i in range(n)]
     problem.set_objective("max", picos.sum(success_vars))
 
-    _ = problem.solve(solver="cvxopt")
+    _solve_problem(problem, "cvxopt")
 
     # Extract measurement operators
     measurements_np = [np.array(m.value, dtype=np.complex128) for m in measurements]

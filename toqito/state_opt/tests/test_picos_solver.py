@@ -7,7 +7,7 @@ import picos
 import pytest
 
 from toqito.state_opt import state_distinguishability, state_exclusion
-from toqito.state_opt.state_distinguishability import _solve_problem
+from toqito.state_opt.state_distinguishability import _reconstruct_povm_mixed, _solve_problem
 
 
 def test_successful_solve_preserves_options():
@@ -86,3 +86,25 @@ def test_complex_ensemble_primal_recovers_and_matches_dual(optimize):
     povm = [np.asarray(measurement.value) for measurement in measurements]
     assert np.allclose(sum(povm), np.eye(8), atol=1e-7)
     assert all(np.linalg.eigvalsh(measurement).min() >= -1e-7 for measurement in povm)
+
+
+def test_mixed_povm_reconstruction_retries_arithmetic_failure(monkeypatch):
+    """Reconstruction also recovers from a default cvxopt factorization failure."""
+    original_solve = picos.Problem.solve
+    attempts = []
+
+    def solve(problem, **options):
+        attempts.append(options)
+        if len(attempts) == 1:
+            raise ArithmeticError("initial reconstruction factorization failed")
+        return original_solve(problem, **options)
+
+    monkeypatch.setattr(picos.Problem, "solve", solve)
+    vectors = [np.diag([1.0, 0.0]), np.diag([0.0, 1.0])]
+    measurements = _reconstruct_povm_mixed(vectors, np.ones(2), 2, np.eye(2))
+    assert attempts == [{"solver": "cvxopt"}, {"solver": "cvxopt", "cvxopt_kktsolver": "ldl"}]
+    assert len(measurements) == 3
+    assert np.allclose(sum(measurements), np.eye(2), atol=1e-7)
+    assert all(np.linalg.eigvalsh(measurement).min() >= -1e-7 for measurement in measurements)
+    assert np.isclose(np.trace(measurements[1] @ vectors[0]), 1, atol=1e-7)
+    assert np.isclose(np.trace(measurements[2] @ vectors[1]), 1, atol=1e-7)
