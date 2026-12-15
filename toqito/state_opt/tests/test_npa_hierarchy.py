@@ -829,3 +829,18 @@ def test_independent_rows_keeps_original_rows_of_full_rank():
     kept = _independent_rows(matrix).toarray()
     assert kept.tolist() == [[1, -1, 0, 0], [0, 1, -1, 0], [0, 0, 1, 1]]
     assert np.linalg.matrix_rank(kept) == np.linalg.matrix_rank(matrix.toarray())
+
+
+def test_moment_matrix_complex_dim1_and_null_vectors():
+    """Cover complex dim=1, empty zero word, and complex null_vectors branches in _moment_matrix."""
+    words_with_empty = [(IDENTITY_SYMBOL,), (A00_test,), (B00_test,), ()]
+    mat1, _, cons1 = _moment_matrix(words_with_empty, referee_dim=1, complex_entries=True)
+    assert mat1.shape == (4, 4)
+    assert len(cons1) == 1
+
+    words_dim2 = [(IDENTITY_SYMBOL,), (A00_test,), (B00_test,)]
+    null_vecs = np.zeros((6, 1))
+    null_vecs[0, 0] = 1.0
+    mat2, _, cons2 = _moment_matrix(words_dim2, referee_dim=2, complex_entries=True, null_vectors=null_vecs)
+    assert mat2.shape == (6, 6)
+    assert len(cons2) == 3
