@@ -78,7 +78,7 @@ def _is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None
         dim = np.array(dim)
 
     # Allow the user to enter a single number for dim.
-    if isinstance(dim, float):
+    if isinstance(dim, (int, float, np.integer, np.floating)):
         num_sys = 1
     else:
         num_sys = len(dim)
@@ -132,6 +132,11 @@ def _operator_is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | No
 
     if isinstance(dim, list):
         dim = np.array(dim)
+
+    # Allow the user to enter a single number for `dim` if `rho` is square.
+    if isinstance(dim, (int, float, np.integer, np.floating)):
+        dim = np.array([dim, len(rho) / dim])
+        dim[1] = np.round(dim[1])
 
     num_sys = len(dim)
 
