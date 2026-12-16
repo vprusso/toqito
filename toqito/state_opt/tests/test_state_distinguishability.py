@@ -168,6 +168,21 @@ def test_unambiguous_dual_matches_primal_for_complex_states():
     np.testing.assert_allclose(primal, dual, atol=1e-5)
 
 
+def test_unambiguous_primal_accepts_1d_vectors():
+    """The unambiguous primal accepts 1-D state vectors, as the other strategies do."""
+    v0 = np.array([1.0, 0.0])
+    v1 = np.array([1.0, 1.0j]) / np.sqrt(2)
+    val, measurements = state_distinguishability([v0, v1], strategy="unambiguous", primal_dual="primal")
+    col_val, col_measurements = state_distinguishability(
+        [v0.reshape(-1, 1), v1.reshape(-1, 1)], strategy="unambiguous", primal_dual="primal"
+    )
+    np.testing.assert_allclose(val, 1 - 1 / np.sqrt(2), atol=1e-5)
+    np.testing.assert_allclose(val, col_val, atol=1e-8)
+    for m, col_m in zip(measurements, col_measurements):
+        np.testing.assert_allclose(m, col_m, atol=1e-8)
+    np.testing.assert_allclose(sum(measurements), np.eye(2), atol=1e-6)
+
+
 # |00> and |01> differ only on the second qubit, so measuring it distinguishes them
 # perfectly. The optimal POVM is a pair of product projectors, which is its own partial
 # transpose, so the PPT constraint is not binding and the value is exactly 1.
