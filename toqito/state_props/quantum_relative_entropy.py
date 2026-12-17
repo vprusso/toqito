@@ -113,7 +113,6 @@ def quantum_relative_entropy(
         return quantum_relative_entropy(mat_x, np.asarray(y_val))
 
     if isinstance(mat_x, np.ndarray) and isinstance(mat_y, np.ndarray):
-        tol = 1e-9
         if not is_hermitian(mat_x):
             raise ValueError("mat_x must be a Hermitian matrix")
         if not is_hermitian(mat_y):
@@ -128,13 +127,16 @@ def quantum_relative_entropy(
         with _silence_singular_logm_warning():
             eig_x, vec_x = np.linalg.eigh(mat_x)
             eig_y, vec_y = np.linalg.eigh(mat_y)
+            # Rank tolerances must scale with each operator, including unnormalized inputs.
+            tol_x = mat_x.shape[0] * np.finfo(eig_x.dtype).eps * np.max(np.abs(eig_x))
+            tol_y = mat_y.shape[0] * np.finfo(eig_y.dtype).eps * np.max(np.abs(eig_y))
             overlaps = vec_x.conj().T @ vec_y
             u = eig_x @ (np.abs(overlaps) ** 2)
 
-            if np.any(u[eig_y <= tol] > tol):
+            if np.any(u[eig_y <= tol_y] > tol_x):
                 raise ValueError("D(X||Y) is infinity because im(X) is not contained in im(Y)")
-            r1 = np.sum(eig_x[eig_x > tol] * np.log(eig_x[eig_x > tol]))
-            r2 = np.sum(u[eig_y > tol] * np.log(eig_y[eig_y > tol]))
+            r1 = np.sum(eig_x[eig_x > tol_x] * np.log(eig_x[eig_x > tol_x]))
+            r2 = np.sum(u[eig_y > tol_y] * np.log(eig_y[eig_y > tol_y]))
             return float(r1 - r2)
 
     _reject_nonconstant_cvxpy(mat_x, mat_y)
