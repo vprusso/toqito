@@ -103,13 +103,7 @@ def has_symmetric_inner_extension(
     traced_a_times_identity = _vec_kron_identity(dim_x, dim_y) @ extension.partial_trace_map(list(range(1, level + 1)))
 
     if ppt:
-        jacobi_degree = dim_y - 2
-        if jacobi_degree <= 0:
-            eta = 1.0
-        else:
-            roots, _weights = roots_jacobi(jacobi_degree, level % 2, math.floor(level / 2) + 1)
-            eta = float(np.min(1.0 - roots))
-        eta *= dim_y / (2 * (dim_y - 1))
+        eta = _ppt_inner_eta(dim_y, level)
         image_map = (1.0 - eta) * traced_ab + (eta / dim_y) * traced_a_times_identity
     else:
         image_map = (level * traced_ab + traced_a_times_identity) / (level + dim_y)
@@ -122,3 +116,14 @@ def has_symmetric_inner_extension(
     problem.solve(solver=cvxpy.SCS, eps_abs=tol, eps_rel=tol, max_iters=100_000, verbose=False)
 
     return problem.status in {"optimal", "optimal_inaccurate"}
+
+
+def _ppt_inner_eta(dim_y: int, level: int) -> float:
+    """Return the mixing weight eta of the PPT inner extension (Navascues, Owari, Plenio 2009).
+
+    eta is set by the largest root of the Jacobi polynomial P_n^(alpha, beta) of degree
+    n = floor(level / 2) + 1 with alpha = dim_y - 2 and beta = level mod 2. QETLAB's ``jacobi_poly``
+    takes (alpha, beta, n), while scipy's ``roots_jacobi`` takes (n, alpha, beta).
+    """
+    roots, _weights = roots_jacobi(math.floor(level / 2) + 1, dim_y - 2, level % 2)
+    return float(np.min(1.0 - roots)) * dim_y / (2 * (dim_y - 1))
