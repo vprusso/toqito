@@ -9,7 +9,7 @@ def schmidt_decomposition(
     r"""Compute the Schmidt decomposition of a bipartite vector [@wikipediaschmidt].
 
     Args:
-        rho: A bipartite quantum state to compute the Schmidt decomposition of.
+        rho: A bipartite state vector (flat, row, or column) or an operator.
         dim: An array consisting of the dimensions of the subsystems (default gives subsystems
                 equal dimensions).
         k_param: How many terms of the Schmidt decomposition should be computed (default is 0).
@@ -63,13 +63,13 @@ def schmidt_decomposition(
             return _operator_schmidt_decomposition(rho, dim, k_param)
 
     if dim is None:
-        dim = np.round(np.sqrt(len(rho)))
+        dim = np.round(np.sqrt(rho.size))
     if isinstance(dim, list):
         dim = np.array(dim)
 
     # Allow the user to enter a single number for `dim`.
     if isinstance(dim, (int, float, np.integer, np.floating)):
-        dim = np.array([dim, len(rho) / dim])
+        dim = np.array([dim, rho.size / dim])
         dim[1] = np.round(dim[1])
 
     # Otherwise, use lots of Schmidt coefficients.
