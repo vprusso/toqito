@@ -467,9 +467,7 @@ def _solve_unambiguous_primal(
     bases = [_kernel_basis(dm) for dm in unnormalized_dms]
     active = [(i, basis) for i, basis in enumerate(bases) if basis.shape[1] > 0]
     if not active:
-        povms = [np.zeros((dim, dim), dtype=np.complex128) for _ in range(n)] + [
-            np.eye(dim, dtype=np.complex128)
-        ]
+        povms = [np.zeros((dim, dim), dtype=np.complex128) for _ in range(n)] + [np.eye(dim, dtype=np.complex128)]
         return float(np.real(np.trace(sum_dms))), povms
 
     problem = picos.Problem()
@@ -481,16 +479,14 @@ def _solve_unambiguous_primal(
         meas_expr = picos.Constant(basis) * x_var * picos.Constant(basis.conj().T)
         embedded[i] = meas_expr
         if subsystems is not None and dimensions is not None:
-            problem.add_constraint(
-                picos.partial_transpose(meas_expr, subsystems=subsystems, dimensions=dimensions) >> 0
-            )
+            pt_meas = picos.partial_transpose(meas_expr, subsystems=subsystems, dimensions=dimensions)
+            problem.add_constraint(pt_meas >> 0)
 
     inconclusive = picos.I(dim) - picos.sum(list(embedded.values()))
     problem.add_constraint(inconclusive >> 0)
     if subsystems is not None and dimensions is not None:
-        problem.add_constraint(
-            picos.partial_transpose(inconclusive, subsystems=subsystems, dimensions=dimensions) >> 0
-        )
+        pt_inc = picos.partial_transpose(inconclusive, subsystems=subsystems, dimensions=dimensions)
+        problem.add_constraint(pt_inc >> 0)
 
     problem.set_objective("min", picos.trace(picos.Constant(sum_dms) * inconclusive))
     solution = problem.solve(solver=solver, **kwargs)
@@ -519,13 +515,7 @@ def _unambiguous_primal(
     """
     if probs is None:
         probs = [1 / len(vectors)] * len(vectors)
-    return _solve_unambiguous_primal(
-        vectors=vectors,
-        dim=dim,
-        probs=probs,
-        solver=solver,
-        **kwargs,
-    )
+    return _solve_unambiguous_primal(vectors=vectors, dim=dim, probs=probs, solver=solver, **kwargs)
 
 
 def _ppt_unambiguous_primal(
