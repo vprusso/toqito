@@ -142,7 +142,7 @@ def _operator_is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | No
 
     op_1 = rho.reshape(int(np.prod(np.prod(dim))), 1)
     perm = swap(np.array(list(range(2 * num_sys))), [1, 2], [2, num_sys])
-    perm_dim = np.concatenate((dim[1, :].astype(int), dim[0, :].astype(int)))
+    perm_dim = np.concatenate((dim[0, :].astype(int), dim[1, :].astype(int)))
     op_3 = permute_systems(op_1, perm, perm_dim).reshape(-1, 1)
 
     return is_product(op_3, np.prod(dim, axis=0).astype(int))
