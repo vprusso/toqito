@@ -438,35 +438,84 @@ def _ppt_min_error_dual(
     return solution.value, measurements
 
 
+def _kernel_basis(matrix: np.ndarray, tol: float = 1e-10) -> np.ndarray:
+    """Return an orthonormal basis for the null space of a Hermitian matrix."""
+    dm = np.asarray(matrix, dtype=np.complex128)
+    herm = 0.5 * (dm + dm.conj().T)
+    eigvals, eigvecs = np.linalg.eigh(herm)
+    max_eig = float(np.max(np.abs(eigvals)))
+    if max_eig == 0.0:
+        return np.asarray(eigvecs, dtype=np.complex128)
+    return np.asarray(eigvecs[:, eigvals <= tol * max_eig], dtype=np.complex128)
+
+
+def _solve_unambiguous_primal(
+    vectors: list[np.ndarray],
+    dim: int,
+    probs: list[float],
+    solver: str = "cvxopt",
+    subsystems: list[int] | None = None,
+    dimensions: list[int] | None = None,
+    **kwargs: Any,
+) -> tuple[float, list[np.ndarray]]:
+    """Solve unambiguous state exclusion primal SDP on per-state kernel subspaces."""
+    n = len(vectors)
+    unnormalized_dms = [p * to_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
+    sum_dms = sum(unnormalized_dms, np.zeros((dim, dim), dtype=np.complex128))
+    sum_dms = 0.5 * (sum_dms + sum_dms.conj().T)
+
+    bases = [_kernel_basis(dm) for dm in unnormalized_dms]
+    active = [(i, basis) for i, basis in enumerate(bases) if basis.shape[1] > 0]
+    if not active:
+        povms = [np.zeros((dim, dim), dtype=np.complex128) for _ in range(n)] + [np.eye(dim, dtype=np.complex128)]
+        return float(np.real(np.trace(sum_dms))), povms
+
+    problem = picos.Problem()
+    embedded: dict[int, Any] = {}
+    for i, basis in active:
+        k = basis.shape[1]
+        x_var = picos.HermitianVariable(f"X[{i}]", (k, k))
+        problem.add_constraint(x_var >> 0)
+        meas_expr = picos.Constant(basis) * x_var * picos.Constant(basis.conj().T)
+        embedded[i] = meas_expr
+        if subsystems is not None and dimensions is not None:
+            pt_meas = picos.partial_transpose(meas_expr, subsystems=subsystems, dimensions=dimensions)
+            problem.add_constraint(pt_meas >> 0)
+
+    inconclusive = picos.I(dim) - picos.sum(list(embedded.values()))
+    problem.add_constraint(inconclusive >> 0)
+    if subsystems is not None and dimensions is not None:
+        pt_inc = picos.partial_transpose(inconclusive, subsystems=subsystems, dimensions=dimensions)
+        problem.add_constraint(pt_inc >> 0)
+
+    problem.set_objective("min", picos.trace(picos.Constant(sum_dms) * inconclusive))
+    solution = problem.solve(solver=solver, **kwargs)
+
+    conclusive_measurements = [
+        np.reshape(embedded[i].np, (dim, dim)) if i in embedded else np.zeros((dim, dim), dtype=np.complex128)
+        for i in range(n)
+    ]
+    inconclusive_value = np.eye(dim, dtype=np.complex128) - sum(
+        conclusive_measurements, np.zeros((dim, dim), dtype=np.complex128)
+    )
+    return float(np.real(solution.value)), conclusive_measurements + [inconclusive_value]
+
+
 def _unambiguous_primal(
     vectors: list[np.ndarray],
     dim: int,
     probs: list[float] | None = None,
     solver: str = "cvxopt",
     **kwargs,
-) -> tuple[float, list[picos.HermitianVariable]]:
+) -> tuple[float, list[np.ndarray]]:
     """Solve the primal problem for unambiguous quantum state exclusion SDP.
 
     Implemented according to Equation (33) of [@bandyopadhyay2014conclusive].
 
     """
-    n = len(vectors)
-    problem = picos.Problem()
-    measurements = [picos.HermitianVariable(f"M[{i}]", (dim, dim)) for i in range(n)]
-    inconclusive_measurement = picos.I(dim) - picos.sum(measurements)
-
-    problem.add_list_of_constraints([meas >> 0 for meas in measurements])
-    problem.add_constraint(inconclusive_measurement >> 0)
-
-    unnormalized_dms = [p * to_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
-    sums_of_unnormalized_dms = picos.sum(unnormalized_dms)
-
-    problem.add_list_of_constraints(m | rho == 0 for (m, rho) in zip(measurements, unnormalized_dms))
-
-    problem.set_objective("min", picos.trace(sums_of_unnormalized_dms * inconclusive_measurement))
-    solution = problem.solve(solver=solver, **kwargs)
-
-    return solution.value, measurements + [inconclusive_measurement]
+    if probs is None:
+        probs = [1 / len(vectors)] * len(vectors)
+    return _solve_unambiguous_primal(vectors=vectors, dim=dim, probs=probs, solver=solver, **kwargs)
 
 
 def _ppt_unambiguous_primal(
@@ -477,32 +526,19 @@ def _ppt_unambiguous_primal(
     probs: list[float] | None = None,
     solver: str = "cvxopt",
     **kwargs,
-) -> tuple[float, list[picos.HermitianVariable]]:
+) -> tuple[float, list[np.ndarray]]:
     """Solve the primal problem for unambiguous quantum state exclusion SDP with PPT constraints."""
-    n = len(vectors)
-    problem = picos.Problem()
-    measurements = [picos.HermitianVariable(f"M[{i}]", (dim, dim)) for i in range(n)]
-    # The inconclusive POVM element is determined by completeness once the conclusive elements are chosen.
-    inconclusive_measurement = picos.I(dim) - picos.sum(measurements)
-
-    problem.add_list_of_constraints([meas >> 0 for meas in measurements])
-    problem.add_list_of_constraints(
-        [picos.partial_transpose(meas, subsystems=subsystems, dimensions=dimensions) >> 0 for meas in measurements]
+    if probs is None:
+        probs = [1 / len(vectors)] * len(vectors)
+    return _solve_unambiguous_primal(
+        vectors=vectors,
+        dim=dim,
+        probs=probs,
+        solver=solver,
+        subsystems=subsystems,
+        dimensions=dimensions,
+        **kwargs,
     )
-    problem.add_constraint(inconclusive_measurement >> 0)
-    problem.add_constraint(
-        picos.partial_transpose(inconclusive_measurement, subsystems=subsystems, dimensions=dimensions) >> 0
-    )
-
-    unnormalized_dms = [p * to_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
-    sum_of_unnormalized_dms = picos.sum(unnormalized_dms)
-
-    problem.add_list_of_constraints(m | rho == 0 for (m, rho) in zip(measurements, unnormalized_dms))
-
-    problem.set_objective("min", picos.trace(sum_of_unnormalized_dms * inconclusive_measurement))
-    solution = problem.solve(solver=solver, **kwargs)
-
-    return solution.value, measurements + [inconclusive_measurement]
 
 
 def _unambiguous_dual(
