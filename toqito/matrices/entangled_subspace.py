@@ -73,6 +73,11 @@ def entangled_subspace(
             f"Maximum dimension is ({d_a} - {r}) * ({d_b} - {r}) = {max_dim}."
         )
 
+    # The diagonals below are laid out in a d_b x d_a matrix that is flattened
+    # row by row, which gives a vector in B ⊗ A order (QETLAB flattens
+    # column-major instead). Swap the labels so the output is in A ⊗ B order.
+    d_a, d_b = d_b, d_a
+
     m = min(d_a, d_b)
     prod_dim = d_a * d_b
 
