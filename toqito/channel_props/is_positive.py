@@ -10,6 +10,7 @@ def is_positive(
     phi: np.ndarray | list[list[np.ndarray]],
     rtol: float = 1e-05,
     atol: float = 1e-08,
+    dim: int | list[int] | np.ndarray | None = None,
 ) -> bool:
     r"""Determine whether the given channel is positive.
 
@@ -40,6 +41,8 @@ def is_positive(
         phi: The channel provided as either a Choi matrix or a list of Kraus operators.
         rtol: The relative tolerance parameter (default 1e-05).
         atol: The absolute tolerance parameter (default 1e-08).
+        dim: The input and output dimensions `[d_in, d_out]` of a Choi matrix. If `None`, they are read
+            from the Kraus operators, or assumed equal for a Choi matrix.
 
     Returns:
         True if the channel is positive, and False otherwise.
@@ -71,9 +74,12 @@ def is_positive(
     # If the variable `phi` is provided as a list, we assume this is a list
     # of Kraus operators.
     if isinstance(phi, list):
+        # Kraus operators map C^{d_in} to C^{d_out}, so take the dimensions from their shape.
+        first_op = phi[0][0] if isinstance(phi[0], list) else phi[0]
+        dim = [first_op.shape[1], first_op.shape[0]]
         phi = kraus_to_choi(phi)
     # A positive map is Hermiticity preserving, so its Choi matrix must be Hermitian.
     if not is_hermitian(phi, rtol=rtol, atol=atol):
         return False
     # The map is positive iff its Choi matrix is block positive (1-block positive).
-    return is_block_positive(phi, k=1, rtol=rtol)
+    return is_block_positive(phi, k=1, dim=dim, rtol=rtol)
