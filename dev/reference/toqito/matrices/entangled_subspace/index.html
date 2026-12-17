@@ -61,13 +61,13 @@
     
       <link rel="stylesheet" href="../../../../assets/extra.css">
     
-      <link rel="stylesheet" href="../../../../sg_gallery-dataframe.css">
-    
       <link rel="stylesheet" href="../../../../sg_gallery.css">
     
-      <link rel="stylesheet" href="../../../../sg_gallery-rendered-html.css">
-    
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
+    
+      <link rel="stylesheet" href="../../../../sg_gallery-dataframe.css">
+    
+      <link rel="stylesheet" href="../../../../sg_gallery-rendered-html.css">
     
     <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -11240,7 +11240,12 @@ will have Schmidt rank at least <code>r + 1</code>.</p>
 <span class="normal"><a href="#__codelineno-0-113">113</a></span>
 <span class="normal"><a href="#__codelineno-0-114">114</a></span>
 <span class="normal"><a href="#__codelineno-0-115">115</a></span>
-<span class="normal"><a href="#__codelineno-0-116">116</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">entangled_subspace</span><span class="p">(</span>
+<span class="normal"><a href="#__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#__codelineno-0-120">120</a></span>
+<span class="normal"><a href="#__codelineno-0-121">121</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">entangled_subspace</span><span class="p">(</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8"></a>    <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9"></a>    <span class="n">local_dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10"></a>    <span class="n">r</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
@@ -11309,47 +11314,52 @@ will have Schmidt rank at least <code>r + 1</code>.</p>
 <a id="__codelineno-0-73" name="__codelineno-0-73"></a>            <span class="sa">f</span><span class="s2">&quot;Maximum dimension is (</span><span class="si">{</span><span class="n">d_a</span><span class="si">}</span><span class="s2"> - </span><span class="si">{</span><span class="n">r</span><span class="si">}</span><span class="s2">) * (</span><span class="si">{</span><span class="n">d_b</span><span class="si">}</span><span class="s2"> - </span><span class="si">{</span><span class="n">r</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">max_dim</span><span class="si">}</span><span class="s2">.&quot;</span>
 <a id="__codelineno-0-74" name="__codelineno-0-74"></a>        <span class="p">)</span>
 <a id="__codelineno-0-75" name="__codelineno-0-75"></a>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a>    <span class="n">m</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">d_a</span><span class="p">,</span> <span class="n">d_b</span><span class="p">)</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a>    <span class="n">prod_dim</span> <span class="o">=</span> <span class="n">d_a</span> <span class="o">*</span> <span class="n">d_b</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a>    <span class="c1"># Vandermonde matrix: V[i, k] = (i+1)^k</span>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a>    <span class="n">V</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fliplr</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">vander</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)))</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a>
-<a id="__codelineno-0-82" name="__codelineno-0-82"></a>    <span class="n">k_grid</span><span class="p">,</span> <span class="n">j_grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a>        <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">m</span> <span class="o">-</span> <span class="n">r</span><span class="p">),</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a>        <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">r</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">d_b</span><span class="p">,</span> <span class="n">d_a</span> <span class="o">-</span> <span class="n">r</span><span class="p">),</span>
-<a id="__codelineno-0-85" name="__codelineno-0-85"></a>        <span class="n">indexing</span><span class="o">=</span><span class="s2">&quot;ij&quot;</span><span class="p">,</span>
-<a id="__codelineno-0-86" name="__codelineno-0-86"></a>    <span class="p">)</span>
-<a id="__codelineno-0-87" name="__codelineno-0-87"></a>    <span class="n">k_values</span> <span class="o">=</span> <span class="n">k_grid</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="n">j_values</span> <span class="o">=</span> <span class="n">j_grid</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="n">diag_lens</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
-<a id="__codelineno-0-91" name="__codelineno-0-91"></a>        <span class="n">j_values</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">,</span>
-<a id="__codelineno-0-92" name="__codelineno-0-92"></a>        <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">d_b</span><span class="p">,</span> <span class="n">d_a</span> <span class="o">-</span> <span class="n">j_values</span><span class="p">),</span>
-<a id="__codelineno-0-93" name="__codelineno-0-93"></a>        <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">d_b</span> <span class="o">+</span> <span class="n">j_values</span><span class="p">,</span> <span class="n">d_a</span><span class="p">),</span>
-<a id="__codelineno-0-94" name="__codelineno-0-94"></a>    <span class="p">)</span>
-<a id="__codelineno-0-95" name="__codelineno-0-95"></a>    <span class="n">valid</span> <span class="o">=</span> <span class="n">k_values</span> <span class="o">&lt;</span> <span class="n">diag_lens</span> <span class="o">-</span> <span class="n">r</span>
-<a id="__codelineno-0-96" name="__codelineno-0-96"></a>    <span class="n">k_values</span> <span class="o">=</span> <span class="n">k_values</span><span class="p">[</span><span class="n">valid</span><span class="p">][:</span><span class="n">dim</span><span class="p">]</span>
-<a id="__codelineno-0-97" name="__codelineno-0-97"></a>    <span class="n">j_values</span> <span class="o">=</span> <span class="n">j_values</span><span class="p">[</span><span class="n">valid</span><span class="p">][:</span><span class="n">dim</span><span class="p">]</span>
-<a id="__codelineno-0-98" name="__codelineno-0-98"></a>    <span class="n">diag_lens</span> <span class="o">=</span> <span class="n">diag_lens</span><span class="p">[</span><span class="n">valid</span><span class="p">][:</span><span class="n">dim</span><span class="p">]</span>
-<a id="__codelineno-0-99" name="__codelineno-0-99"></a>
-<a id="__codelineno-0-100" name="__codelineno-0-100"></a>    <span class="n">diag_positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
-<a id="__codelineno-0-101" name="__codelineno-0-101"></a>    <span class="n">position_grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">diag_positions</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">k_values</span><span class="p">),</span> <span class="n">m</span><span class="p">))</span>
-<a id="__codelineno-0-102" name="__codelineno-0-102"></a>    <span class="n">entry_mask</span> <span class="o">=</span> <span class="n">position_grid</span> <span class="o">&lt;</span> <span class="n">diag_lens</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
-<a id="__codelineno-0-103" name="__codelineno-0-103"></a>    <span class="n">row_offsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">j_values</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">j_values</span><span class="p">,</span> <span class="o">-</span><span class="n">j_values</span> <span class="o">*</span> <span class="n">d_a</span><span class="p">)</span>
-<a id="__codelineno-0-104" name="__codelineno-0-104"></a>    <span class="n">row_indices</span> <span class="o">=</span> <span class="n">position_grid</span> <span class="o">*</span> <span class="p">(</span><span class="n">d_a</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">row_offsets</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
-<a id="__codelineno-0-105" name="__codelineno-0-105"></a>    <span class="n">column_indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span>
-<a id="__codelineno-0-106" name="__codelineno-0-106"></a>        <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">k_values</span><span class="p">))[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">],</span>
-<a id="__codelineno-0-107" name="__codelineno-0-107"></a>        <span class="n">row_indices</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
-<a id="__codelineno-0-108" name="__codelineno-0-108"></a>    <span class="p">)</span>
-<a id="__codelineno-0-109" name="__codelineno-0-109"></a>    <span class="n">values</span> <span class="o">=</span> <span class="n">V</span><span class="p">[</span><span class="n">position_grid</span><span class="p">,</span> <span class="n">k_values</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]]</span>
-<a id="__codelineno-0-110" name="__codelineno-0-110"></a>
-<a id="__codelineno-0-111" name="__codelineno-0-111"></a>    <span class="n">E</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">prod_dim</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">k_values</span><span class="p">)))</span>
-<a id="__codelineno-0-112" name="__codelineno-0-112"></a>    <span class="n">E</span><span class="p">[</span><span class="n">row_indices</span><span class="p">[</span><span class="n">entry_mask</span><span class="p">],</span> <span class="n">column_indices</span><span class="p">[</span><span class="n">entry_mask</span><span class="p">]]</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">entry_mask</span><span class="p">]</span>
-<a id="__codelineno-0-113" name="__codelineno-0-113"></a>
-<a id="__codelineno-0-114" name="__codelineno-0-114"></a>    <span class="c1"># Orthonormalize via QR.</span>
-<a id="__codelineno-0-115" name="__codelineno-0-115"></a>    <span class="n">Q</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">qr</span><span class="p">(</span><span class="n">E</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;economic&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-116" name="__codelineno-0-116"></a>    <span class="k">return</span> <span class="n">Q</span>
+<a id="__codelineno-0-76" name="__codelineno-0-76"></a>    <span class="c1"># The diagonals below are laid out in a d_b x d_a matrix that is flattened</span>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a>    <span class="c1"># row by row, which gives a vector in B ⊗ A order (QETLAB flattens</span>
+<a id="__codelineno-0-78" name="__codelineno-0-78"></a>    <span class="c1"># column-major instead). Swap the labels so the output is in A ⊗ B order.</span>
+<a id="__codelineno-0-79" name="__codelineno-0-79"></a>    <span class="n">d_a</span><span class="p">,</span> <span class="n">d_b</span> <span class="o">=</span> <span class="n">d_b</span><span class="p">,</span> <span class="n">d_a</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80"></a>
+<a id="__codelineno-0-81" name="__codelineno-0-81"></a>    <span class="n">m</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">d_a</span><span class="p">,</span> <span class="n">d_b</span><span class="p">)</span>
+<a id="__codelineno-0-82" name="__codelineno-0-82"></a>    <span class="n">prod_dim</span> <span class="o">=</span> <span class="n">d_a</span> <span class="o">*</span> <span class="n">d_b</span>
+<a id="__codelineno-0-83" name="__codelineno-0-83"></a>
+<a id="__codelineno-0-84" name="__codelineno-0-84"></a>    <span class="c1"># Vandermonde matrix: V[i, k] = (i+1)^k</span>
+<a id="__codelineno-0-85" name="__codelineno-0-85"></a>    <span class="n">V</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fliplr</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">vander</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)))</span>
+<a id="__codelineno-0-86" name="__codelineno-0-86"></a>
+<a id="__codelineno-0-87" name="__codelineno-0-87"></a>    <span class="n">k_grid</span><span class="p">,</span> <span class="n">j_grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span>
+<a id="__codelineno-0-88" name="__codelineno-0-88"></a>        <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">m</span> <span class="o">-</span> <span class="n">r</span><span class="p">),</span>
+<a id="__codelineno-0-89" name="__codelineno-0-89"></a>        <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">r</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">d_b</span><span class="p">,</span> <span class="n">d_a</span> <span class="o">-</span> <span class="n">r</span><span class="p">),</span>
+<a id="__codelineno-0-90" name="__codelineno-0-90"></a>        <span class="n">indexing</span><span class="o">=</span><span class="s2">&quot;ij&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-91" name="__codelineno-0-91"></a>    <span class="p">)</span>
+<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="n">k_values</span> <span class="o">=</span> <span class="n">k_grid</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<a id="__codelineno-0-93" name="__codelineno-0-93"></a>    <span class="n">j_values</span> <span class="o">=</span> <span class="n">j_grid</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<a id="__codelineno-0-94" name="__codelineno-0-94"></a>
+<a id="__codelineno-0-95" name="__codelineno-0-95"></a>    <span class="n">diag_lens</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+<a id="__codelineno-0-96" name="__codelineno-0-96"></a>        <span class="n">j_values</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-0-97" name="__codelineno-0-97"></a>        <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">d_b</span><span class="p">,</span> <span class="n">d_a</span> <span class="o">-</span> <span class="n">j_values</span><span class="p">),</span>
+<a id="__codelineno-0-98" name="__codelineno-0-98"></a>        <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">d_b</span> <span class="o">+</span> <span class="n">j_values</span><span class="p">,</span> <span class="n">d_a</span><span class="p">),</span>
+<a id="__codelineno-0-99" name="__codelineno-0-99"></a>    <span class="p">)</span>
+<a id="__codelineno-0-100" name="__codelineno-0-100"></a>    <span class="n">valid</span> <span class="o">=</span> <span class="n">k_values</span> <span class="o">&lt;</span> <span class="n">diag_lens</span> <span class="o">-</span> <span class="n">r</span>
+<a id="__codelineno-0-101" name="__codelineno-0-101"></a>    <span class="n">k_values</span> <span class="o">=</span> <span class="n">k_values</span><span class="p">[</span><span class="n">valid</span><span class="p">][:</span><span class="n">dim</span><span class="p">]</span>
+<a id="__codelineno-0-102" name="__codelineno-0-102"></a>    <span class="n">j_values</span> <span class="o">=</span> <span class="n">j_values</span><span class="p">[</span><span class="n">valid</span><span class="p">][:</span><span class="n">dim</span><span class="p">]</span>
+<a id="__codelineno-0-103" name="__codelineno-0-103"></a>    <span class="n">diag_lens</span> <span class="o">=</span> <span class="n">diag_lens</span><span class="p">[</span><span class="n">valid</span><span class="p">][:</span><span class="n">dim</span><span class="p">]</span>
+<a id="__codelineno-0-104" name="__codelineno-0-104"></a>
+<a id="__codelineno-0-105" name="__codelineno-0-105"></a>    <span class="n">diag_positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+<a id="__codelineno-0-106" name="__codelineno-0-106"></a>    <span class="n">position_grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">diag_positions</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">k_values</span><span class="p">),</span> <span class="n">m</span><span class="p">))</span>
+<a id="__codelineno-0-107" name="__codelineno-0-107"></a>    <span class="n">entry_mask</span> <span class="o">=</span> <span class="n">position_grid</span> <span class="o">&lt;</span> <span class="n">diag_lens</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
+<a id="__codelineno-0-108" name="__codelineno-0-108"></a>    <span class="n">row_offsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">j_values</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">j_values</span><span class="p">,</span> <span class="o">-</span><span class="n">j_values</span> <span class="o">*</span> <span class="n">d_a</span><span class="p">)</span>
+<a id="__codelineno-0-109" name="__codelineno-0-109"></a>    <span class="n">row_indices</span> <span class="o">=</span> <span class="n">position_grid</span> <span class="o">*</span> <span class="p">(</span><span class="n">d_a</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">row_offsets</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
+<a id="__codelineno-0-110" name="__codelineno-0-110"></a>    <span class="n">column_indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span>
+<a id="__codelineno-0-111" name="__codelineno-0-111"></a>        <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">k_values</span><span class="p">))[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">],</span>
+<a id="__codelineno-0-112" name="__codelineno-0-112"></a>        <span class="n">row_indices</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
+<a id="__codelineno-0-113" name="__codelineno-0-113"></a>    <span class="p">)</span>
+<a id="__codelineno-0-114" name="__codelineno-0-114"></a>    <span class="n">values</span> <span class="o">=</span> <span class="n">V</span><span class="p">[</span><span class="n">position_grid</span><span class="p">,</span> <span class="n">k_values</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]]</span>
+<a id="__codelineno-0-115" name="__codelineno-0-115"></a>
+<a id="__codelineno-0-116" name="__codelineno-0-116"></a>    <span class="n">E</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">prod_dim</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">k_values</span><span class="p">)))</span>
+<a id="__codelineno-0-117" name="__codelineno-0-117"></a>    <span class="n">E</span><span class="p">[</span><span class="n">row_indices</span><span class="p">[</span><span class="n">entry_mask</span><span class="p">],</span> <span class="n">column_indices</span><span class="p">[</span><span class="n">entry_mask</span><span class="p">]]</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">entry_mask</span><span class="p">]</span>
+<a id="__codelineno-0-118" name="__codelineno-0-118"></a>
+<a id="__codelineno-0-119" name="__codelineno-0-119"></a>    <span class="c1"># Orthonormalize via QR.</span>
+<a id="__codelineno-0-120" name="__codelineno-0-120"></a>    <span class="n">Q</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">qr</span><span class="p">(</span><span class="n">E</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;economic&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-121" name="__codelineno-0-121"></a>    <span class="k">return</span> <span class="n">Q</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
