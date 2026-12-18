@@ -48,7 +48,8 @@ def brauer(dim: int, p_val: int) -> np.ndarray:
     # The Brauer states are computed from perfect matchings of the complete graph. So compute all
     # perfect matchings first.
     phi = tensor(max_entangled(dim, False, False), p_val)
-    matchings = perfect_matchings(2 * p_val)
+    # perfect_matchings(2) returns a 1-D array, so make it 2-D for p_val = 1.
+    matchings = np.atleast_2d(perfect_matchings(2 * p_val))
     num_matchings = matchings.shape[0]
     state = np.zeros((dim ** (2 * p_val), num_matchings))
 
