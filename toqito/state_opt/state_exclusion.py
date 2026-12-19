@@ -457,7 +457,7 @@ def _solve_unambiguous_primal(
     subsystems: list[int] | None = None,
     dimensions: list[int] | None = None,
     **kwargs: Any,
-) -> tuple[float, list[np.ndarray]]:
+) -> tuple[float, list[Any]]:
     """Solve unambiguous state exclusion primal SDP on per-state kernel subspaces."""
     n = len(vectors)
     unnormalized_dms = [p * to_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
@@ -466,9 +466,9 @@ def _solve_unambiguous_primal(
 
     bases = [_kernel_basis(dm) for dm in unnormalized_dms]
     active = [(i, basis) for i, basis in enumerate(bases) if basis.shape[1] > 0]
+    zero_expr = picos.Constant(np.zeros((dim, dim), dtype=np.complex128))
     if not active:
-        povms = [np.zeros((dim, dim), dtype=np.complex128) for _ in range(n)] + [np.eye(dim, dtype=np.complex128)]
-        return float(np.real(np.trace(sum_dms))), povms
+        return float(np.real(np.trace(sum_dms))), [zero_expr for _ in range(n)] + [picos.I(dim)]
 
     problem = picos.Problem()
     embedded: dict[int, Any] = {}
@@ -488,17 +488,11 @@ def _solve_unambiguous_primal(
         pt_inc = picos.partial_transpose(inconclusive, subsystems=subsystems, dimensions=dimensions)
         problem.add_constraint(pt_inc >> 0)
 
-    problem.set_objective("min", picos.trace(picos.Constant(sum_dms) * inconclusive))
+    problem.set_objective("min", picos.trace(picos.Constant(sum_dms) * inconclusive).real)
     solution = problem.solve(solver=solver, **kwargs)
 
-    conclusive_measurements = [
-        np.reshape(embedded[i].np, (dim, dim)) if i in embedded else np.zeros((dim, dim), dtype=np.complex128)
-        for i in range(n)
-    ]
-    inconclusive_value = np.eye(dim, dtype=np.complex128) - sum(
-        conclusive_measurements, np.zeros((dim, dim), dtype=np.complex128)
-    )
-    return float(np.real(solution.value)), conclusive_measurements + [inconclusive_value]
+    conclusive_measurements = [embedded.get(i, zero_expr) for i in range(n)]
+    return float(np.real(solution.value)), conclusive_measurements + [inconclusive]
 
 
 def _unambiguous_primal(
@@ -507,7 +501,7 @@ def _unambiguous_primal(
     probs: list[float] | None = None,
     solver: str = "cvxopt",
     **kwargs,
-) -> tuple[float, list[np.ndarray]]:
+) -> tuple[float, list[Any]]:
     """Solve the primal problem for unambiguous quantum state exclusion SDP.
 
     Implemented according to Equation (33) of [@bandyopadhyay2014conclusive].
@@ -526,7 +520,7 @@ def _ppt_unambiguous_primal(
     probs: list[float] | None = None,
     solver: str = "cvxopt",
     **kwargs,
-) -> tuple[float, list[np.ndarray]]:
+) -> tuple[float, list[Any]]:
     """Solve the primal problem for unambiguous quantum state exclusion SDP with PPT constraints."""
     if probs is None:
         probs = [1 / len(vectors)] * len(vectors)
