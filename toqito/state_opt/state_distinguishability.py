@@ -221,9 +221,10 @@ def state_distinguishability(
         ```
 
         !!! Note
-            If cvxopt's default KKT solver raises an `ArithmeticError` (including `ZeroDivisionError`), the problem
-            is retried once with `cvxopt_kktsolver="ldl"`. A supplied `cvxopt_kktsolver` is never overridden.
-            If the problem still fails, consider relaxing `abs_ipm_opt_tol` (the default is `1e-8`).
+            If the Cholesky factorization in cvxopt's default KKT solver fails with an `ArithmeticError`, the problem
+            is retried once with `cvxopt_kktsolver="ldl"`. A supplied `cvxopt_kktsolver` is never overridden. If you
+            encounter a `ZeroDivisionError`, or the retry also fails, you might want to set the `abs_ipm_opt_tol`
+            option to a lower value (the default being `1e-8`).
 
             See https://gitlab.com/picos-api/picos/-/issues/341
 
@@ -289,13 +290,15 @@ def state_distinguishability(
 
 
 def _solve_problem(problem: picos.Problem, solver: str, **kwargs: Any) -> picos.Solution:
-    """Retry cvxopt's default KKT factorization with LDL after an arithmetic failure."""
+    """Retry cvxopt's default KKT factorization with LDL after a factorization failure."""
     try:
         return problem.solve(solver=solver, **kwargs)
-    except ArithmeticError:
-        if solver != "cvxopt" or "cvxopt_kktsolver" in kwargs:
+    except ArithmeticError as error:
+        # PICOS retries a ValueError with LDL, but cvxopt reports a failed Cholesky factorization of the KKT system
+        # as an ArithmeticError. A ZeroDivisionError comes from the interior-point step instead: LDL does not fix it,
+        # and on some inputs the LDL solve runs for many minutes before returning an inaccurate value.
+        if isinstance(error, ZeroDivisionError) or solver != "cvxopt" or "cvxopt_kktsolver" in kwargs:
             raise
-        # PICOS retries ValueError, but cvxopt can raise ArithmeticError from Cholesky too.
         return problem.solve(solver=solver, cvxopt_kktsolver="ldl", **kwargs)
 
 

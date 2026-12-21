@@ -20,12 +20,11 @@ def test_successful_solve_preserves_options():
     assert options == {"max_iterations": 5, "primals": None}
 
 
-@pytest.mark.parametrize("error", [ArithmeticError("factorization"), ZeroDivisionError()])
-def test_default_cvxopt_retries_arithmetic_failure(error):
-    """An arithmetic failure retries once without discarding caller options."""
+def test_default_cvxopt_retries_arithmetic_failure():
+    """A factorization failure retries once without discarding caller options."""
     result = object()
     problem = Mock(spec=picos.Problem)
-    problem.solve.side_effect = [error, result]
+    problem.solve.side_effect = [ArithmeticError("factorization"), result]
     assert _solve_problem(problem, "cvxopt", primals=None, max_iterations=5) is result
     assert problem.solve.call_args_list == [
         call(solver="cvxopt", primals=None, max_iterations=5),
@@ -49,12 +48,13 @@ def test_explicit_kkt_solver_is_not_overridden(options):
     "solver,error",
     [
         ("scs", ArithmeticError("other solver")),
+        ("cvxopt", ZeroDivisionError("interior-point step")),
         ("cvxopt", ValueError("invalid option")),
         ("cvxopt", RuntimeError("failed solve")),
     ],
 )
 def test_unrelated_failures_propagate(solver, error):
-    """Other solvers and non-arithmetic failures are not silently retried."""
+    """Other solvers, division by zero and non-arithmetic failures are not silently retried."""
     problem = Mock(spec=picos.Problem)
     problem.solve.side_effect = error
     with pytest.raises(type(error)) as caught:

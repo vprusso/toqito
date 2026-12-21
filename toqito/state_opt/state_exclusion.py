@@ -255,9 +255,10 @@ def state_exclusion(
         ```
 
         !!! Note
-            If cvxopt's default KKT solver raises an `ArithmeticError` (including `ZeroDivisionError`), the problem
-            is retried once with `cvxopt_kktsolver="ldl"`. A supplied `cvxopt_kktsolver` is never overridden.
-            If the problem still fails, consider relaxing `abs_ipm_opt_tol` (the default is `1e-8`).
+            If the Cholesky factorization in cvxopt's default KKT solver fails with an `ArithmeticError`, the problem
+            is retried once with `cvxopt_kktsolver="ldl"`. A supplied `cvxopt_kktsolver` is never overridden. If you
+            encounter a `ZeroDivisionError`, or the retry also fails, you might want to set the `abs_ipm_opt_tol`
+            option to a lower value (the default being `1e-8`).
 
             See https://gitlab.com/picos-api/picos/-/issues/341
 
