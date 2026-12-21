@@ -108,7 +108,9 @@ def is_unextendible_product_basis(vecs: list[np.ndarray], dims: list[int]) -> tu
                 if null_basis is None:
                     # For the i-th party, acquire the matrix.
                     mat = np.stack([vecs_split[col][i] for col in part_ordered[i]])
-                    null_basis = null_space(mat)
+                    # `null_space(mat)` solves sum_k v_k x_k = 0, which is orthogonality to the conjugate
+                    # of each factor v. Conjugate first so that <v|x> = 0 for complex factors too.
+                    null_basis = null_space(mat.conj())
                     null_space_cache[cache_key] = null_basis
                 # If null space is empty then break.
                 if null_basis.shape[1] == 0:
