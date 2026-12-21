@@ -23,7 +23,7 @@ def sk_vector_norm(rho: np.ndarray, k: int = 1, dim: int | list[int] | None = No
     This function was adapted from QETLAB [@qetlablink].
 
     Args:
-        rho: A vector.
+        rho: A vector (1-D, row or column).
         k: An int.
         dim: The dimension of the two sub-systems. By default it's assumed to be equal.
 
@@ -45,6 +45,9 @@ def sk_vector_norm(rho: np.ndarray, k: int = 1, dim: int | list[int] | None = No
         ```
 
     """
+    # Work with a column vector so that 1-D and row vectors are handled the same way; the length of a
+    # row vector is not `rho.shape[0]`.
+    rho = np.reshape(rho, (-1, 1))
     dim_xy = rho.shape[0]
 
     # Set default dimension if none was provided.
