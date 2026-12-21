@@ -68,3 +68,31 @@ def test_unextendible_product_basis_unequal_dims_basis_vectors():
     res, witness = is_unextendible_product_basis(vecs[:-1], [2, 3])
     assert res is False
     np.testing.assert_allclose(np.abs(np.ravel(witness)), np.ravel(vecs[-1]), atol=1e-10)
+
+
+def test_unextendible_product_basis_complex_witness_orthogonal():
+    """The witness is orthogonal to complex inputs under the Hermitian inner product."""
+    y_vec = np.array([1, 1j]) / np.sqrt(2)
+    vecs = [np.kron([1, 0], y_vec), np.kron([0, 1], y_vec)]
+    res, witness = is_unextendible_product_basis(vecs, [2, 2])
+    assert res is False
+    for vec in vecs:
+        np.testing.assert_allclose(np.vdot(vec, np.ravel(witness)), 0, atol=1e-10)
+
+
+@pytest.mark.parametrize("dims", [[2, 3], [3, 4], [2, 2, 3]])
+def test_unextendible_product_basis_random_complex_witness(dims):
+    """Sum(d_i - 1) generic complex product vectors are extendible, and the witness is orthogonal to each."""
+    rng = np.random.default_rng(sum(dims))
+    num_vecs = sum(dim - 1 for dim in dims)
+    vecs = []
+    for _ in range(num_vecs):
+        factors = [rng.normal(size=dim) + 1j * rng.normal(size=dim) for dim in dims]
+        vecs.append(tensor([factor / np.linalg.norm(factor) for factor in factors]))
+    res, witness = is_unextendible_product_basis(vecs, dims)
+    assert res is False
+    witness = np.ravel(witness)
+    assert is_product(witness, dims)[0]
+    np.testing.assert_allclose(np.linalg.norm(witness), 1, atol=1e-10)
+    for vec in vecs:
+        np.testing.assert_allclose(np.vdot(vec, witness), 0, atol=1e-10)
