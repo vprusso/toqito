@@ -271,6 +271,16 @@ def test_classical_binary_mb0_cg():
     assert bim.bell_inequality_max(coeffs_cg, desc_mb0, "cg", "classical") == pytest.approx(1.0, abs=ATOL)
 
 
+@pytest.mark.parametrize("desc", [[2, 2, 2, 2], [3, 2, 2, 3], [1, 3, 2, 2], [4, 3, 3, 1]])
+def test_cg_to_fp_map_matches_behavior_conversion(desc):
+    """The per-party maps reproduce every full probability of a Collins-Gisin behavior."""
+    oa, ob, ma, mb = desc
+    behavior = np.random.default_rng(3).normal(size=((oa - 1) * ma + 1, (ob - 1) * mb + 1))
+    expected = bim._cg_to_fp(behavior, desc, behavior=True)  # Axes (a, b, x, y).
+    full = bim._cg_to_fp_map(oa, ma) @ behavior @ bim._cg_to_fp_map(ob, mb).T  # Rows (x, a), columns (y, b).
+    np.testing.assert_allclose(full, expected.transpose(2, 0, 3, 1).reshape(ma * oa, mb * ob), atol=1e-12)
+
+
 @pytest.mark.skipif(cvxpy.CLARABEL not in cvxpy.installed_solvers(), reason="SCS solver not installed.")
 def test_nosignal_oa1():
     """Test no-signalling calculation when Alice has only one output (oa=1)."""
