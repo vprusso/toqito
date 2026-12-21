@@ -294,3 +294,54 @@ def test_two_state_exclusion_orthogonal_is_perfect():
     e_0, e_1 = standard_basis(2)
     val, _ = state_exclusion([e_0, e_1], probs=[0.5, 0.5], strategy="min_error")
     assert abs(val) <= 1e-9
+
+
+def test_state_exclusion_unambiguous_primal_default_tolerance():
+    """Unambiguous primal exclusion solves [|0>, |+>] with default cvxopt tolerance."""
+    vectors = [np.array([[1.0], [0.0]]), np.array([[1.0], [1.0]]) / np.sqrt(2)]
+    val, measurements = state_exclusion(vectors, strategy="unambiguous", primal_dual="primal")
+    assert val == pytest.approx(1 / np.sqrt(2), abs=1e-6)
+    assert len(measurements) == 3
+    assert np.allclose(sum(measurements), np.eye(2), atol=1e-6)
+    for meas, vec in zip(measurements[:2], vectors):
+        assert np.allclose(np.asarray(meas) @ to_density_matrix(vec), 0, atol=1e-6)
+    for meas in measurements:
+        assert np.min(np.linalg.eigvalsh(np.asarray(meas))) >= -1e-7
+
+
+def test_state_exclusion_unambiguous_primal_full_rank_states():
+    """Full-rank states yield inconclusive POVM only and exclusion error 1."""
+    states = [0.5 * np.eye(2), 0.5 * np.eye(2)]
+    val, measurements = state_exclusion(states, strategy="unambiguous", primal_dual="primal")
+    assert val == pytest.approx(1.0, abs=1e-6)
+    assert len(measurements) == 3
+    assert np.allclose(measurements[0], np.zeros((2, 2)), atol=1e-8)
+    assert np.allclose(measurements[1], np.zeros((2, 2)), atol=1e-8)
+    assert np.allclose(measurements[2], np.eye(2), atol=1e-8)
+
+
+def test_state_exclusion_unambiguous_primal_kernel_dim_at_least_two():
+    """Unambiguous primal exclusion handles kernel subspaces of dimension >= 2 and matches dual."""
+    rng = np.random.default_rng(3)
+    states = [v / np.linalg.norm(v) for v in rng.normal(size=(4, 3, 1))]
+    primal_val, measurements = state_exclusion(states, strategy="unambiguous", primal_dual="primal")
+    dual_val, _ = state_exclusion(states, strategy="unambiguous", primal_dual="dual")
+    assert primal_val == pytest.approx(dual_val, abs=1e-5)
+    assert len(measurements) == len(states) + 1
+    assert hasattr(measurements[0], "value")
+    assert hasattr(measurements[-1], "value")
+    assert np.allclose(sum(measurements), np.eye(3), atol=1e-6)
+    for meas, state in zip(measurements[:-1], states):
+        assert np.allclose(np.asarray(meas) @ to_density_matrix(state), 0, atol=1e-6)
+    for meas in measurements:
+        assert np.min(np.linalg.eigvalsh(np.asarray(meas))) >= -1e-7
+
+
+def test_state_exclusion_unambiguous_primal_mixed_full_rank_and_subspace():
+    """Mix of full-rank state and rank-deficient state preserves picos expressions and orthogonality."""
+    states = [0.5 * np.eye(2), to_density_matrix(np.array([[1.0], [0.0]]))]
+    val, measurements = state_exclusion(states, strategy="unambiguous", primal_dual="primal")
+    dual_val, _ = state_exclusion(states, strategy="unambiguous", primal_dual="dual")
+    assert val == pytest.approx(dual_val, abs=1e-6)
+    assert np.allclose(measurements[0], np.zeros((2, 2)), atol=1e-8)
+    assert np.allclose(sum(measurements), np.eye(2), atol=1e-6)
