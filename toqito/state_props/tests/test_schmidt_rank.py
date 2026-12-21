@@ -104,6 +104,13 @@ def test_operator_schmidt_rank_unequal_dimensions(vec, dims, expected_result):
     assert schmidt_rank(rho, dims) == expected_result
 
 
+@pytest.mark.parametrize("dim", [None, 2, [2, 2]])
+def test_schmidt_rank_row_vector(dim):
+    """The shape of a state vector does not change its Schmidt rank."""
+    vec = np.array([[1, 0, 0, 1j]]) / np.sqrt(2)
+    assert schmidt_rank(vec, dim) == 2
+
+
 def test_schmidt_rank_operator_rectangular_subsystems():
     """Operator Schmidt rank when the row and column dimensions of a subsystem differ."""
     rng = np.random.default_rng(1)

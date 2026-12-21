@@ -49,7 +49,7 @@ def test_matsumoto_fidelity_orthogonal_singular_states():
     rho = e_0 @ e_0.conj().T
     sigma = e_1 @ e_1.conj().T
 
-    np.testing.assert_allclose(matsumoto_fidelity(rho, sigma), 0, atol=1e-4)
+    np.testing.assert_allclose(matsumoto_fidelity(rho, sigma), 0, atol=1e-10)
 
 
 def test_matsumoto_fidelity_noncommuting_singular_supports():
@@ -57,13 +57,13 @@ def test_matsumoto_fidelity_noncommuting_singular_supports():
 
     Their supports intersect only at the origin, so the matrix geometric mean is zero and the
     Matsumoto fidelity is zero. The closed-form pseudoinverse expression instead returns
-    ``1/sqrt(2)`` here, so this exercises the exact SDP fallback for both-singular inputs.
+    ``1/sqrt(2)`` here, so this exercises the support reduction for both-singular inputs.
     """
     plus = (e_0 + e_1) / np.sqrt(2)
     rho = e_0 @ e_0.conj().T
     sigma = plus @ plus.conj().T
 
-    np.testing.assert_allclose(matsumoto_fidelity(rho, sigma), 0, atol=1e-3)
+    np.testing.assert_allclose(matsumoto_fidelity(rho, sigma), 0, atol=1e-10)
 
 
 def test_matsumoto_fidelity_rank_deficient_matches_limit():
@@ -72,7 +72,25 @@ def test_matsumoto_fidelity_rank_deficient_matches_limit():
     rho = (basis(3, 0) @ basis(3, 0).conj().T + basis(3, 1) @ basis(3, 1).conj().T) / 2
     sigma = (basis(3, 0) @ basis(3, 0).conj().T + v @ v.conj().T) / 2
 
-    np.testing.assert_allclose(matsumoto_fidelity(rho, sigma), 0.5, atol=1e-3)
+    np.testing.assert_allclose(matsumoto_fidelity(rho, sigma), 0.5, atol=1e-10)
+
+
+def test_matsumoto_fidelity_distinct_pure_states_dim_four():
+    """Distinct pure states in dimension four have Matsumoto fidelity zero (their supports meet only at 0)."""
+    psi = np.array([[1], [1j], [0], [1]]) / np.sqrt(3)
+    phi = np.array([[1], [0], [2], [-1j]]) / np.sqrt(6)
+
+    np.testing.assert_allclose(matsumoto_fidelity(psi @ psi.conj().T, phi @ phi.conj().T), 0, atol=1e-7)
+    np.testing.assert_allclose(matsumoto_fidelity(psi @ psi.conj().T, psi @ psi.conj().T), 1)
+
+
+def test_matsumoto_fidelity_commuting_rank_deficient_dim_four():
+    """For commuting states the geometric mean is the entrywise sqrt(p_i q_i) on the shared support."""
+    rho = np.diag([0.6, 0.4, 0, 0])
+    sigma = np.diag([0.3, 0, 0.7, 0])
+
+    np.testing.assert_allclose(matsumoto_fidelity(rho, sigma), np.sqrt(0.18))
+    np.testing.assert_allclose(matsumoto_fidelity(sigma, rho), np.sqrt(0.18))
 
 
 rho3 = np.array([[1 / 2, 0, 0, 1 / 2], [0, 0, 0, 0], [1 / 2, 0, 0, 1 / 2]])

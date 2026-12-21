@@ -1,9 +1,10 @@
 """Tests for is_unitary."""
 
 import numpy as np
+import pytest
 
 from toqito.channel_props import is_unitary
-from toqito.channels import depolarizing
+from toqito.channels import amplitude_damping, bitflip, depolarizing
 from toqito.perms import swap_operator
 
 
@@ -29,6 +30,20 @@ def test_is_unitary_cp_channel_false():
     """Verify that a CP channel with two kraus ops is not a unitary channel."""
     kraus_ops = [np.identity(2), np.array([[0, 1], [1, 0]])]
     np.testing.assert_equal(is_unitary(kraus_ops), False)
+
+
+@pytest.mark.parametrize(
+    "kraus_ops",
+    [
+        bitflip(1, return_kraus_ops=True),
+        amplitude_damping(0, return_kraus_ops=True),
+        [np.sqrt(0.5) * np.identity(2), np.sqrt(0.5) * np.identity(2)],
+        [[np.sqrt(0.5) * np.identity(2), np.sqrt(0.5) * np.identity(2)]] * 2,
+    ],
+)
+def test_is_unitary_non_minimal_kraus_true(kraus_ops):
+    """Verify that zero and repeated Kraus operators do not change the result."""
+    np.testing.assert_equal(is_unitary(kraus_ops), True)
 
 
 def test_is_unitary_false():

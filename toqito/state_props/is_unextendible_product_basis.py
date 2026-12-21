@@ -83,8 +83,9 @@ def is_unextendible_product_basis(vecs: list[np.ndarray], dims: list[int]) -> tu
         vecs = np.append(vecs, np.zeros(shape=(num_parties - num_vecs, *vecs.shape[1:])), axis=0)
         num_vecs = vecs.shape[0]
 
-    # Split products.
-    vecs_split = np.array([is_product(vec, dims)[1] for vec in vecs])
+    # Split products. Keep a list per vector: the local factors have different lengths when the
+    # dimensions differ, so they can't be stacked into one array.
+    vecs_split = [[np.ravel(factor) for factor in is_product(vec, dims)[1]] for vec in vecs]
 
     # Acquire generator to m-partitions of [0, n-1].
     parts_unordered = set_partitions(list(range(num_vecs)), num_parties)
@@ -106,7 +107,7 @@ def is_unextendible_product_basis(vecs: list[np.ndarray], dims: list[int]) -> tu
                 null_basis = null_space_cache.get(cache_key)
                 if null_basis is None:
                     # For the i-th party, acquire the matrix.
-                    mat = np.stack([vecs_split[col, i, :] for col in part_ordered[i]])
+                    mat = np.stack([vecs_split[col][i] for col in part_ordered[i]])
                     null_basis = null_space(mat)
                     null_space_cache[cache_key] = null_basis
                 # If null space is empty then break.

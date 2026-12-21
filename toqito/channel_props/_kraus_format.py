@@ -40,3 +40,22 @@ def normalize_kraus(phi: list) -> tuple[list[np.ndarray], list[np.ndarray], bool
     left = [pair[0] for pair in phi]
     right = [pair[1] for pair in phi]
     return left, right, False
+
+
+def minimal_kraus(kraus_ops: list[np.ndarray], tol: float = 1e-9) -> list[np.ndarray]:
+    r"""Return a minimal Kraus representation of the completely positive map given by ``kraus_ops``.
+
+    A Kraus representation may contain zero, repeated or linearly dependent operators. The returned operators are
+    mutually orthogonal, and their number is the Choi rank of the map.
+
+    Args:
+        kraus_ops: A non-empty flat list of Kraus operators.
+        tol: Eigenvalues of the Choi matrix (the squared singular values here) up to `tol` are treated as zero, as in
+            `choi_to_kraus`.
+
+    Returns:
+        The list of Kraus operators, which is empty for the zero map.
+
+    """
+    _, singular_values, vh_mat = np.linalg.svd(np.array([op.flatten() for op in kraus_ops]), full_matrices=False)
+    return [s_val * row.reshape(kraus_ops[0].shape) for s_val, row in zip(singular_values, vh_mat) if s_val**2 > tol]

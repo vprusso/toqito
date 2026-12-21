@@ -1,6 +1,7 @@
 """Tests for Bell inequality maximization (General and Qubits)."""
 
 import importlib  # For reliable module loading
+import itertools
 from unittest.mock import MagicMock, patch
 
 import cvxpy
@@ -270,6 +271,16 @@ def test_classical_binary_mb0_cg():
     assert bim.bell_inequality_max(coeffs_cg, desc_mb0, "cg", "classical") == pytest.approx(1.0, abs=ATOL)
 
 
+@pytest.mark.parametrize("desc", [[2, 2, 2, 2], [3, 2, 2, 3], [1, 3, 2, 2], [4, 3, 3, 1]])
+def test_cg_to_fp_map_matches_behavior_conversion(desc):
+    """The per-party maps reproduce every full probability of a Collins-Gisin behavior."""
+    oa, ob, ma, mb = desc
+    behavior = np.random.default_rng(3).normal(size=((oa - 1) * ma + 1, (ob - 1) * mb + 1))
+    expected = bim._cg_to_fp(behavior, desc, behavior=True)  # Axes (a, b, x, y).
+    full = bim._cg_to_fp_map(oa, ma) @ behavior @ bim._cg_to_fp_map(ob, mb).T  # Rows (x, a), columns (y, b).
+    np.testing.assert_allclose(full, expected.transpose(2, 0, 3, 1).reshape(ma * oa, mb * ob), atol=1e-12)
+
+
 @pytest.mark.skipif(cvxpy.CLARABEL not in cvxpy.installed_solvers(), reason="SCS solver not installed.")
 def test_nosignal_oa1():
     """Test no-signalling calculation when Alice has only one output (oa=1)."""
@@ -480,17 +491,49 @@ def test_quantum_fc_conversion_internal_error(chsh_fc, desc_chsh):
             bim.bell_inequality_max(chsh_fc, desc_chsh, "fc", "quantum")
 
 
-def test_classical_nonbinary_cg_to_fp_internal_error():
-    """Test catching internal ValueError from cg_to_fp in classical non-binary path."""
-    desc_actual_nonbin = [3, 3, 2, 2]
-    coeffs_cg_actual_nonbin = np.zeros(((3 - 1) * 2 + 1, (3 - 1) * 2 + 1))
+def _deterministic_cg_behavior(alice_outputs, bob_outputs, desc):
+    """Return the Collins-Gisin behavior of the deterministic strategy with the given answers."""
+    oa, ob, ma, mb = desc
+    alice = np.array([[alice_outputs[x] == a for a in range(oa - 1)] for x in range(ma)], dtype=float).reshape(-1)
+    bob = np.array([[bob_outputs[y] == b for b in range(ob - 1)] for y in range(mb)], dtype=float).reshape(-1)
+    return np.outer(np.concatenate([[1.0], alice]), np.concatenate([[1.0], bob]))
 
-    # PATCH THE MODULE ALIAS
-    with patch.object(bim, "_cg_to_fp", side_effect=ValueError("Internal cg_to_fp error")):
-        with pytest.raises(
-            ValueError, match="Notation conversion failed for non-binary scenario: Internal cg_to_fp error"
-        ):
-            bim.bell_inequality_max(coeffs_cg_actual_nonbin, desc_actual_nonbin, "cg", "classical")
+
+def _brute_force_classical(coefficients, desc, notation):
+    """Maximize the functional over every deterministic strategy, one strategy at a time."""
+    oa, ob, ma, mb = desc
+    values = []
+    for alice_outputs in itertools.product(range(oa), repeat=ma):
+        for bob_outputs in itertools.product(range(ob), repeat=mb):
+            if notation == "fp":
+                values.append(
+                    sum(coefficients[alice_outputs[x], bob_outputs[y], x, y] for x in range(ma) for y in range(mb))
+                )
+            else:
+                values.append(np.sum(coefficients * _deterministic_cg_behavior(alice_outputs, bob_outputs, desc)))
+    return max(values)
+
+
+@pytest.mark.parametrize("desc", [[3, 3, 2, 2], [3, 2, 2, 3], [2, 3, 3, 2], [4, 3, 2, 2], [3, 3, 3, 3], [2, 2, 3, 2]])
+@pytest.mark.parametrize("notation", ["fp", "cg"])
+def test_classical_matches_brute_force(desc, notation):
+    """The classical value equals the best deterministic strategy, including for more than two outputs."""
+    oa, ob, ma, mb = desc
+    rng = np.random.default_rng(2045)
+    shape = tuple(desc) if notation == "fp" else ((oa - 1) * ma + 1, (ob - 1) * mb + 1)
+    for _ in range(3):
+        coefficients = rng.normal(size=shape)
+        assert bim.bell_inequality_max(coefficients, desc, notation, "classical") == pytest.approx(
+            _brute_force_classical(coefficients, desc, notation), abs=1e-12
+        )
+
+
+def test_classical_nonbinary_cg_marginals_without_bob_inputs():
+    """Alice's marginal terms count when Bob has no inputs, in a scenario with three outputs."""
+    desc = [3, 3, 2, 0]
+    # Rows: constant, then outputs 0 and 1 for question 0, then outputs 0 and 1 for question 1. Output 2 scores zero.
+    coeffs_cg = np.array([[0.5], [-1.0], [2.0], [-3.0], [-4.0]])
+    assert bim.bell_inequality_max(coeffs_cg, desc, "cg", "classical") == pytest.approx(2.5, abs=ATOL)
 
 
 # --- Qubit Solver Tests ---

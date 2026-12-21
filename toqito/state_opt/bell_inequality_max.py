@@ -8,6 +8,7 @@ from itertools import combinations
 import cvxpy as cp
 import numpy as np
 
+from toqito._deterministic import max_deterministic_value
 from toqito._sdp import solve_sdp
 from toqito.matrix_ops import partial_transpose
 from toqito.perms import permutation_operator, swap
@@ -145,7 +146,7 @@ def bell_inequality_max(
         constraints = [p_cg[0, 0] == 1]
         if mtype_low == "nosignal":
             # Every full probability is non-negative; the no-signaling conditions are built into the CG notation.
-            constraints += [expr >= -tol for expr in _cg_to_fp_cp(p_cg, desc)]
+            constraints.append(_cg_to_fp_map(oa, ma) @ p_cg @ _cg_to_fp_map(ob, mb).T >= -tol)
         else:
             try:
                 constraints += bell_npa_constraints(p_cg, desc, k)
@@ -160,125 +161,7 @@ def bell_inequality_max(
             )
 
     if mtype_low == "classical":
-        current_oa, current_ob, current_ma, current_mb = oa, ob, ma, mb
-
-        if current_oa == 2 and current_ob == 2:
-            expected_fc_shape = (ma + 1, mb + 1)
-            expected_cg_shape = (ma * (oa - 1) + 1, mb * (ob - 1) + 1)
-            expected_fp_shape = (oa, ob, ma, mb)
-
-            try:
-                if notation_low == "fc":
-                    if coefficients.shape != expected_fc_shape:
-                        raise ValueError(
-                            f"FC coefficient shape {coefficients.shape} incompatible "
-                            f"with desc={desc} (expected {expected_fc_shape})."
-                        )
-                    M = coefficients
-                elif notation_low == "fp":
-                    if coefficients.shape != expected_fp_shape:
-                        raise ValueError(
-                            f"FP coefficient shape {coefficients.shape} incompatible "
-                            f"with desc={desc} (expected {expected_fp_shape})."
-                        )
-                    M = _fp_to_fc(coefficients, behavior=False)
-                else:  # notation_low == "cg"
-                    if coefficients.shape != expected_cg_shape:
-                        raise ValueError(
-                            f"CG coefficient shape {coefficients.shape} incompatible "
-                            f"with desc={desc} (expected {expected_cg_shape})."
-                        )
-                    M = _cg_to_fc(coefficients, behavior=False)
-            except ValueError as e:
-                raise ValueError(f"Notation conversion failed for binary scenario: {e}") from e
-
-            if current_ma == 0 or current_mb == 0:
-                if current_ma == 0:
-                    bmax = M[0, 0] + np.sum(np.abs(M[0, 1:]))
-                else:  # current_mb == 0
-                    bmax = M[0, 0] + np.sum(np.abs(M[1:, 0]))
-                return float(bmax)
-
-            if current_ma < current_mb:
-                M = M.T
-                current_ma, current_mb = mb, ma
-
-            b_marginal = M[0, 1:]
-            a_marginal = M[1:, 0]
-            correlations = M[1:, 1:]
-            bmax = -np.inf
-
-            num_bob_strategies = 1 << current_mb
-            for b_idx in range(num_bob_strategies):
-                b_digits = _integer_digits(b_idx, 2, current_mb)
-                b_vec = 1 - 2 * b_digits
-                temp_bmax = b_marginal @ b_vec + np.sum(np.abs(a_marginal + correlations @ b_vec))
-                bmax = max(bmax, temp_bmax)
-
-            bmax += M[0, 0]
-
-        else:
-            if notation_low == "fc":
-                raise ValueError(
-                    "Notation conversion failed for non-binary scenario: "
-                    "'fc' notation is only supported for binary outputs (oa=2, ob=2)."
-                )
-
-            expected_cg_shape = (ma * (oa - 1) + 1, mb * (ob - 1) + 1)
-            expected_fp_shape = (oa, ob, ma, mb)
-
-            if current_ma == 0 or current_mb == 0:
-                return 0.0
-
-            try:
-                if notation_low == "fp":
-                    if coefficients.shape != expected_fp_shape:
-                        raise ValueError(
-                            f"FP coefficient shape {coefficients.shape} incompatible "
-                            f"with desc={desc} (expected {expected_fp_shape})."
-                        )
-                    M_fp = coefficients
-                elif notation_low == "cg":
-                    if coefficients.shape != expected_cg_shape:
-                        raise ValueError(
-                            f"CG coefficient shape {coefficients.shape} incompatible "
-                            f"with desc={desc} (expected {expected_cg_shape})."
-                        )
-                    M_fp = _cg_to_fp(coefficients, desc, behavior=False)
-            except ValueError as e:
-                raise ValueError(f"Notation conversion failed for non-binary scenario: {e}") from e
-
-            num_a_strats = current_oa**current_ma
-            num_b_strats = current_ob**current_mb
-
-            if num_a_strats < num_b_strats:
-                M_fp = np.transpose(M_fp, (1, 0, 3, 2))
-                current_oa, current_ob = ob, oa
-                current_ma, current_mb = mb, ma
-
-            M_perm = np.transpose(M_fp, (0, 2, 1, 3))
-
-            bob_dim_size = current_ob * current_mb
-            alice_dim_size = current_oa * current_ma
-            M_reshaped = M_perm.reshape(alice_dim_size, bob_dim_size)
-
-            bmax = -np.inf
-            num_bob_strategies = current_ob**current_mb
-            bob_offset = current_ob * np.arange(current_mb)
-
-            for b_idx in range(num_bob_strategies):
-                b_digits = _integer_digits(b_idx, current_ob, current_mb)
-                bob_indices_for_sum = b_digits + bob_offset
-
-                Ma = np.sum(M_reshaped[:, bob_indices_for_sum], axis=1)
-
-                Ma_reshaped = Ma.reshape(current_oa, current_ma)
-                max_a_for_x = np.max(Ma_reshaped, axis=0)
-
-                temp_bmax = np.sum(max_a_for_x)
-                bmax = max(bmax, temp_bmax)
-
-        return float(bmax)
+        return _classical_max(coefficients, desc, notation_low)
 
     raise ValueError(f"Invalid mtype: {mtype}. Must be 'classical', 'quantum', or 'nosignal'.")
 
@@ -304,6 +187,55 @@ def _coefficients_to_cg(coefficients: np.ndarray, desc: list[int], notation: str
             f"Coefficient shape {M.shape} incompatible with desc={desc} and CG notation (expected {cg_dim})."
         )
     return M
+
+
+def _classical_max(coefficients: np.ndarray, desc: list[int], notation: str) -> float:
+    r"""Return the largest value of a Bell functional over local strategies.
+
+    Local strategies are mixtures of deterministic ones, so the maximum is attained by a deterministic strategy, which
+    answers each question \(x\) of Alice with an output \(f(x)\) and each question \(y\) of Bob with an output
+    \(g(y)\). In every notation the value of such a strategy is
+    \(c + \sum_x \alpha(f(x), x) + \sum_y \beta(g(y), y) + \sum_{x, y} W(f(x), g(y), x, y)\) for a constant \(c\),
+    marginal coefficients \(\alpha\) and \(\beta\), and joint coefficients \(W\) read off ``coefficients``.
+    """
+    oa, ob, ma, mb = desc
+    scenario = "binary" if oa == 2 and ob == 2 else "non-binary"
+    if notation == "fc" and scenario == "non-binary":
+        raise ValueError(
+            "Notation conversion failed for non-binary scenario: "
+            "'fc' notation is only supported for binary outputs (oa=2, ob=2)."
+        )
+    expected_shape = {"fc": (ma + 1, mb + 1), "fp": (oa, ob, ma, mb), "cg": ((oa - 1) * ma + 1, (ob - 1) * mb + 1)}
+    if coefficients.shape != expected_shape[notation]:
+        raise ValueError(
+            f"Notation conversion failed for {scenario} scenario: {notation.upper()} coefficient shape "
+            f"{coefficients.shape} incompatible with desc={desc} (expected {expected_shape[notation]})."
+        )
+
+    if notation == "fp":
+        const, alice, bob, joint = 0.0, np.zeros((oa, ma)), np.zeros((ob, mb)), coefficients
+    elif notation == "fc":
+        # Output 0 is the outcome +1 and output 1 the outcome -1 of each party's observable.
+        sign = np.array([1.0, -1.0])
+        const = coefficients[0, 0]
+        alice, bob = np.outer(sign, coefficients[1:, 0]), np.outer(sign, coefficients[0, 1:])
+        joint = sign[:, np.newaxis, np.newaxis, np.newaxis] * sign[:, np.newaxis, np.newaxis] * coefficients[1:, 1:]
+    else:
+        # Row 1 + a + x (oa - 1) and column 1 + b + y (ob - 1) hold the outputs a < oa - 1 and b < ob - 1, and the last
+        # output of each party has coefficient zero.
+        const = coefficients[0, 0]
+        alice, bob, joint = np.zeros((oa, ma)), np.zeros((ob, mb)), np.zeros((oa, ob, ma, mb))
+        alice[:-1] = coefficients[1:, 0].reshape(ma, oa - 1).T
+        bob[:-1] = coefficients[0, 1:].reshape(mb, ob - 1).T
+        joint[:-1, :-1] = coefficients[1:, 1:].reshape(ma, oa - 1, mb, ob - 1).transpose(1, 3, 0, 2)
+
+    if ma == 0 or mb == 0:
+        # There are no joint terms, and each question of the other party is answered on its own.
+        return float(const + alice.max(axis=0).sum() + bob.max(axis=0).sum())
+    # Spreading the constant and marginal terms evenly over the question pairs leaves the value of every deterministic
+    # strategy unchanged.
+    weights = joint + alice[:, np.newaxis, :, np.newaxis] / mb + bob[:, np.newaxis, :] / ma + const / (ma * mb)
+    return max_deterministic_value(weights)[0]
 
 
 def bell_inequality_max_qubits(
@@ -400,7 +332,7 @@ def bell_inequality_max_qubits(
     for outcome in range(2):
         for setting in range(1, m + 1):
             perm_setting = [setting if i == 0 else (0 if i == setting else i) for i in range(m + 1)]
-            op = outcome * identity + ((-1) ** outcome) * permutation_operator([2] * (m + 1), perm_setting, 0, 1)
+            op = outcome * identity + ((-1) ** outcome) * permutation_operator([2] * (m + 1), perm_setting)
             alice_ops[(outcome, setting)] = op
             bob_ops[(outcome, setting)] = op
 
@@ -449,71 +381,32 @@ def bell_inequality_max_qubits(
     return solve_sdp(cp.Problem(objective, constraints), solver_name, {"verbose": False})
 
 
-def _integer_digits(number: int, base: int, digits: int) -> np.ndarray:
-    """Convert an integer to a fixed-length array of its digits in a given base."""
-    dits = np.zeros(digits, dtype=int)
-    temp_number = number
-    for i in range(digits):
-        dits[digits - 1 - i] = temp_number % base
-        temp_number //= base
-    return dits
+def _cg_row_index(a: int, x: int, oa: int) -> int:
+    r"""Return the 0-based Collins-Gisin row index for Alice's outcome \(a < oa - 1\) on input \(x\)."""
+    return 1 + a + x * (oa - 1)
 
 
-def _cg_to_fp_cp(p_cg_var: cp.Variable, desc: list[int]) -> list[cp.Expression]:
-    """Generate cp expressions for full probabilities from a CG variable."""
-    oa, ob, ia, ib = desc
-    fp_expressions = []
+def _cg_col_index(b: int, y: int, ob: int) -> int:
+    r"""Return the 0-based Collins-Gisin column index for Bob's outcome \(b < ob - 1\) on input \(y\)."""
+    return 1 + b + y * (ob - 1)
 
-    def _cg_row_index(a: int, x: int) -> int:
-        return 1 + a + x * (oa - 1)
 
-    def _cg_col_index(b: int, y: int) -> int:
-        return 1 + b + y * (ob - 1)
+def _cg_to_fp_map(num_out: int, num_in: int) -> np.ndarray:
+    r"""Return the matrix that turns one party's Collins-Gisin coordinates into its full probabilities.
 
-    for x in range(ia):
-        for y in range(ib):
-            if oa > 1 and ob > 1:
-                for a in range(oa - 1):
-                    for b in range(ob - 1):
-                        row_idx = _cg_row_index(a, x)
-                        col_idx = _cg_col_index(b, y)
-                        fp_expressions.append(p_cg_var[row_idx, col_idx])
-
-            if oa > 1:
-                for a in range(oa - 1):
-                    row_idx = _cg_row_index(a, x)
-                    cg_a_marg = p_cg_var[row_idx, 0]
-                    sum_b = 0
-                    if ob > 1:
-                        sum_b = cp.sum([p_cg_var[row_idx, _cg_col_index(b_prime, y)] for b_prime in range(ob - 1)])
-                    fp_expressions.append(cg_a_marg - sum_b)
-
-            if ob > 1:
-                for b in range(ob - 1):
-                    col_idx = _cg_col_index(b, y)
-                    cg_b_marg = p_cg_var[0, col_idx]
-                    sum_a = 0
-                    if oa > 1:
-                        sum_a = cp.sum([p_cg_var[_cg_row_index(a_prime, x), col_idx] for a_prime in range(oa - 1)])
-                    fp_expressions.append(cg_b_marg - sum_a)
-
-            sum_a_marg = 0
-            if oa > 1:
-                sum_a_marg = cp.sum([p_cg_var[_cg_row_index(a, x), 0] for a in range(oa - 1)])
-
-            sum_b_marg = 0
-            if ob > 1:
-                sum_b_marg = cp.sum([p_cg_var[0, _cg_col_index(b, y)] for b in range(ob - 1)])
-
-            sum_ab_joint = 0
-            if oa > 1 and ob > 1:
-                sum_ab_joint = cp.sum(
-                    [p_cg_var[_cg_row_index(a, x), _cg_col_index(b, y)] for a in range(oa - 1) for b in range(ob - 1)]
-                )
-
-            fp_expressions.append(p_cg_var[0, 0] - sum_a_marg - sum_b_marg + sum_ab_joint)
-
-    return fp_expressions
+    The coordinates are the entries \(1, p(a|x)\) for \(a <\) ``num_out - 1`` that index a row of the Collins-Gisin
+    matrix for Alice or a column for Bob. Row ``x * num_out + a`` of the result expresses \(p(a|x)\) in them, as
+    \(p(a|x)\) itself for every output but the last and as \(1 - \sum_{a'} p(a'|x)\) for the last one. Applying the
+    matrices of both parties on either side of a Collins-Gisin behavior gives every full probability
+    \(p(a, b|x, y)\) at once.
+    """
+    rows = np.zeros((num_in, num_out, (num_out - 1) * num_in + 1))
+    for x in range(num_in):
+        cols = 1 + x * (num_out - 1) + np.arange(num_out - 1)
+        rows[x, np.arange(num_out - 1), cols] = 1
+        rows[x, num_out - 1, 0] = 1
+        rows[x, num_out - 1, cols] = -1
+    return rows.reshape(num_in * num_out, (num_out - 1) * num_in + 1)
 
 
 def _cg_to_fc(cg_mat: np.ndarray, behavior: bool = False) -> np.ndarray:
@@ -1066,20 +959,6 @@ def _fp_to_cg(v_mat: np.ndarray, behavior: bool = False) -> np.ndarray:
 
     cg_mat = np.zeros((alice_pars, bob_pars))
 
-    def _cg_row_index(a: int, x: int) -> int:
-        r"""Calculate 0-based CG matrix row index for Alice.
-
-        Outcome \(a\) (0..\(oa-2\)) and input \(x\) (0..\(ia-1\)).
-        """
-        return 1 + a + x * (oa - 1)
-
-    def _cg_col_index(b: int, y: int) -> int:
-        r"""Calculate 0-based CG matrix col index for Bob.
-
-        Outcome \(b\) (0..\(ob-2\)) and input \(y\) (0..\(ib-1\)).
-        """
-        return 1 + b + y * (ob - 1)
-
     if not behavior:
         # Functional case logic
         cg_mat[0, 0] = np.sum(v_mat[oa - 1, ob - 1, :, :])
@@ -1087,20 +966,20 @@ def _fp_to_cg(v_mat: np.ndarray, behavior: bool = False) -> np.ndarray:
         if oa > 1:
             for a in range(oa - 1):
                 for x in range(ia):
-                    cg_mat[_cg_row_index(a, x), 0] = np.sum(v_mat[a, ob - 1, x, :] - v_mat[oa - 1, ob - 1, x, :])
+                    cg_mat[_cg_row_index(a, x, oa), 0] = np.sum(v_mat[a, ob - 1, x, :] - v_mat[oa - 1, ob - 1, x, :])
 
         if ob > 1:
             for b in range(ob - 1):
                 for y in range(ib):
-                    cg_mat[0, _cg_col_index(b, y)] = np.sum(v_mat[oa - 1, b, :, y] - v_mat[oa - 1, ob - 1, :, y])
+                    cg_mat[0, _cg_col_index(b, y, ob)] = np.sum(v_mat[oa - 1, b, :, y] - v_mat[oa - 1, ob - 1, :, y])
 
         if oa > 1 and ob > 1:
             for a in range(oa - 1):
                 for b in range(ob - 1):
                     for x in range(ia):
                         for y in range(ib):
-                            row_idx_0based = _cg_row_index(a, x)
-                            col_idx_0based = _cg_col_index(b, y)
+                            row_idx_0based = _cg_row_index(a, x, oa)
+                            col_idx_0based = _cg_col_index(b, y, ob)
                             cg_mat[row_idx_0based, col_idx_0based] = (
                                 v_mat[a, b, x, y]
                                 - v_mat[a, ob - 1, x, y]
@@ -1114,7 +993,7 @@ def _fp_to_cg(v_mat: np.ndarray, behavior: bool = False) -> np.ndarray:
         if oa > 1 and ib > 0:
             for x in range(ia):
                 for a in range(oa - 1):
-                    target_row_0based = _cg_row_index(a, x)
+                    target_row_0based = _cg_row_index(a, x, oa)
                     cg_mat[target_row_0based, 0] = np.sum(v_mat[a, :, x, 0])
         elif oa > 1 and ib == 0:
             pass  # Already initialized to 0
@@ -1122,7 +1001,7 @@ def _fp_to_cg(v_mat: np.ndarray, behavior: bool = False) -> np.ndarray:
         if ob > 1 and ia > 0:
             for y in range(ib):
                 for b in range(ob - 1):
-                    target_col_0based = _cg_col_index(b, y)
+                    target_col_0based = _cg_col_index(b, y, ob)
                     cg_mat[0, target_col_0based] = np.sum(v_mat[:, b, 0, y])
         elif ob > 1 and ia == 0:
             pass
@@ -1131,9 +1010,9 @@ def _fp_to_cg(v_mat: np.ndarray, behavior: bool = False) -> np.ndarray:
             for x in range(ia):
                 for y in range(ib):
                     for a in range(oa - 1):
-                        target_row_0based = _cg_row_index(a, x)
+                        target_row_0based = _cg_row_index(a, x, oa)
                         for b in range(ob - 1):
-                            target_col_0based = _cg_col_index(b, y)
+                            target_col_0based = _cg_col_index(b, y, ob)
                             cg_mat[target_row_0based, target_col_0based] = v_mat[a, b, x, y]
 
     return cg_mat

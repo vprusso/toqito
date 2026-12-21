@@ -100,24 +100,37 @@ def apply_channel(mat: np.ndarray, phi_op: np.ndarray | list[list[np.ndarray]]) 
 
     # The superoperator was given as a list of Kraus operators:
     if isinstance(phi_op, list):
-        phi_0_list, phi_1_raw, _ = normalize_kraus(phi_op)
+        if len(phi_op) == 0 or any(isinstance(item, list) and len(item) == 0 for item in phi_op):
+            raise ValueError("The list of Kraus operators cannot be empty.")
+
+        phi_0_list, phi_1_raw, is_cp = normalize_kraus(phi_op)
 
         # Contract the Kraus operators against `mat` with two plain 2D BLAS matmuls instead of
         # building the dense block-diagonal `kron(I_r, mat)` (mostly zeros). For left operators
-        # `A_i` and right operators `B_i` of shape ``(d_out, d_in)`` this computes
+        # `A_i` of shape ``(d_out_l, d_in_l)`` and right operators `B_i` of shape ``(d_out_r, d_in_r)``
+        # acting on `mat` of shape ``(d_in_l, d_in_r)``, this computes
         # ``sum_i A_i @ mat @ B_i.conj().T`` exactly.
         num_ops = len(phi_0_list)
-        d_out, d_in = phi_0_list[0].shape
         a_stack = np.stack(phi_0_list)
-        b_stack = np.stack(phi_1_raw)
+        b_stack = a_stack if is_cp else np.stack(phi_1_raw)
+        if a_stack.ndim != 3 or b_stack.ndim != 3:
+            raise ValueError("Kraus operators must be 2D matrices.")
+        d_out_l, d_in_l = a_stack.shape[1:]
+        d_out_r, d_in_r = b_stack.shape[1:]
+        mat = np.asarray(mat)
+        if mat.shape != (d_in_l, d_in_r):
+            raise ValueError(
+                f"Input matrix shape {mat.shape} is incompatible with Kraus operator input dimensions "
+                f"({d_in_l}, {d_in_r})."
+            )
 
         left = (
-            (a_stack.reshape(num_ops * d_out, d_in) @ mat)
-            .reshape(num_ops, d_out, d_in)
+            (a_stack.reshape(num_ops * d_out_l, d_in_l) @ mat)
+            .reshape(num_ops, d_out_l, d_in_r)
             .transpose(1, 0, 2)
-            .reshape(d_out, num_ops * d_in)
+            .reshape(d_out_l, num_ops * d_in_r)
         )
-        right = b_stack.conj().transpose(0, 2, 1).reshape(num_ops * d_in, d_out)
+        right = b_stack.conj().transpose(0, 2, 1).reshape(num_ops * d_in_r, d_out_r)
         return left @ right
 
     # The superoperator was given as a Choi matrix:

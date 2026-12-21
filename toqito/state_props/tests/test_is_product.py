@@ -48,6 +48,23 @@ def test_is_product_multipartite_entangled_subfactor():
     assert not np.all(ipv)
 
 
+@pytest.mark.parametrize("dim", [2, 2.0, np.int64(2)])
+def test_is_product_scalar_dim(dim):
+    """A single number for `dim` is the dimension of the first subsystem, for vectors and operators."""
+    vec_a = np.array([[1], [1j]]) / np.sqrt(2)
+    vec_b = np.array([[1], [2], [-1]]) / np.sqrt(6)
+    prod_vec = np.kron(vec_a, vec_b)
+    ent_vec = (np.kron(vec_a, vec_b) + np.kron(np.array([[1], [-1j]]) / np.sqrt(2), np.array([[1], [0], [1]]))) / 2
+
+    assert is_product(prod_vec, dim)[0] == is_product(prod_vec, [2, 3])[0]
+    assert is_product(prod_vec, dim)[0]
+    assert not is_product(ent_vec, dim)[0]
+
+    prod_op = np.kron(np.diag([0.3, 0.7]), np.diag([0.5, 0.25, 0.25]))
+    assert is_product(prod_op, dim)[0]
+    assert not is_product(max_entangled(2) @ max_entangled(2).conj().T, dim)[0]
+
+
 def test_is_product_operator_rectangular_subsystems():
     """A tensor product of rectangular operators is product."""
     rng = np.random.default_rng(1)

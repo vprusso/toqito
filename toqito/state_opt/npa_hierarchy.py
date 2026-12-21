@@ -361,6 +361,21 @@ def _annihilates(word: tuple[Symbol, ...], zero_pairs: frozenset[tuple[Symbol, S
     return bool(alice) and bool(bob) and (alice[-1], bob[-1]) in zero_pairs
 
 
+def _merge_reduced_player(
+    left: tuple[int, ...], right: tuple[int, ...], sym_question: tuple[int, ...]
+) -> tuple[int, ...] | None:
+    """Concatenate two already-reduced single-player integer words, returning ``None`` on orthogonality."""
+    if not left:
+        return right
+    if not right:
+        return left
+    if left[-1] == right[0]:
+        return left + right[1:]
+    if sym_question[left[-1]] == sym_question[right[0]]:
+        return None
+    return left + right
+
+
 def _moment_matrix(
     words: list[tuple[Symbol, ...]],
     referee_dim: int,
@@ -387,69 +402,203 @@ def _moment_matrix(
     """
     n = len(words)
     dim = referee_dim
-    # Each class is an unordered pair {word, adjoint}; `representatives[word]` names it.
-    representatives: dict[tuple[Symbol, ...], tuple[Symbol, ...]] = {}
-    first_position: dict[tuple[Symbol, ...], tuple[int, int]] = {}
-    # One entry per (block position, block row, block column): the variable index and sign for the real part, and
-    # for the imaginary part when the matrix is complex.
-    placements: list[tuple[int, int, tuple[Symbol, ...], bool]] = []
+
+    # Map each non-identity Symbol to a small integer ordered by repr(symbol) so integer-tuple keys
+    # preserve the exact ordering of `_word_key` without per-pair repr() or Symbol object hashing.
+    reduced_words = [_reduce(w) for w in words]
+    unique_syms = sorted(
+        {s for w in reduced_words for s in w if s != IDENTITY_SYMBOL} | {s for pair in zero_pairs for s in pair},
+        key=repr,
+    )
+    sym_to_id = {sym: idx + 1 for idx, sym in enumerate(unique_syms)}
+    id_to_sym = (IDENTITY_SYMBOL, *unique_syms)
+    # Encode (player, question) into an integer per symbol ID for O(1) orthogonality checks.
+    question_map: dict[tuple[str, int], int] = {}
+    sym_question_list = [0]
+    for sym in unique_syms:
+        q_key = (sym.player, sym.question)
+        q_id = question_map.setdefault(q_key, len(question_map) + 1)
+        sym_question_list.append(q_id)
+    sym_question = tuple(sym_question_list)
+
+    zero_int_pairs = frozenset((sym_to_id[a], sym_to_id[b]) for a, b in zero_pairs)
+
+    alice_fwd: list[tuple[int, ...]] = []
+    bob_fwd: list[tuple[int, ...]] = []
+    alice_rev: list[tuple[int, ...]] = []
+    bob_rev: list[tuple[int, ...]] = []
+    for w in reduced_words:
+        if not w or w == (IDENTITY_SYMBOL,):
+            af: tuple[int, ...] = ()
+            bf: tuple[int, ...] = ()
+        else:
+            af = tuple(sym_to_id[s] for s in w if s.player == "Alice")
+            bf = tuple(sym_to_id[s] for s in w if s.player == "Bob")
+        alice_fwd.append(af)
+        bob_fwd.append(bf)
+        alice_rev.append(af[::-1])
+        bob_rev.append(bf[::-1])
+
+    # Represent each non-zero reduced word as (a_part, b_part); identity is ((), ()).
+    # Sort key (len(a_part) + len(b_part), a_part + b_part) matches `_word_key` exactly:
+    # identity has length 0 (note `(IDENTITY_SYMBOL,)` in Symbol form had length 1, while all non-identity
+    # words have length >= 1 and Alice IDs sort before or after Bob IDs consistently via `repr`).
+    # Using `(0, ())` for identity and `(len(a_part) + len(b_part), a_part + b_part)` for others.
+    rep_to_id: dict[tuple[tuple[int, ...], tuple[int, ...]], int] = {}
+    class_keys: list[tuple[int, tuple[int, ...]]] = []
+    class_self_adjoint: list[bool] = []
+    first_pos_int: dict[tuple[tuple[int, ...], tuple[int, ...]], tuple[int, int]] = {}
+
+    place_i: list[int] = []
+    place_j: list[int] = []
+    place_rep: list[int] = []
+    place_adj: list[bool] = []
+
     for i in range(n):
+        ar_i = alice_rev[i]
+        br_i = bob_rev[i]
         for j in range(n):
-            word = _reduce(words[i][::-1] + words[j])
-            # A moment vanishes when the product annihilates the state from the right or its adjoint does from the left.
-            if _is_zero(word) or _annihilates(word, zero_pairs) or _annihilates(_conjugate(word), zero_pairs):
+            a_part = _merge_reduced_player(ar_i, alice_fwd[j], sym_question)
+            if a_part is None:
                 continue
-            first_position.setdefault(word, (i, j))
-            adjoint = _conjugate(word)
-            representative = min(word, adjoint, key=_word_key)
-            representatives.setdefault(word, representative)
-            placements.append((i, j, representative, word != representative))
-
-    classes = sorted(set(representatives.values()), key=_word_key)
-    # Variable layout: for each class, a `dim`-by-`dim` block. A self-adjoint class holds a Hermitian block, so only
-    # the upper triangle of its real part and the strict upper triangle of its imaginary part are free; any other
-    # class holds a general block.
-    real_index: dict[tuple, int] = {}
-    imag_index: dict[tuple, int] = {}
-    for representative in classes:
-        self_adjoint = _conjugate(representative) == representative
-        for r in range(dim):
-            for s in range(dim):
-                if self_adjoint and r > s:
+            b_part = _merge_reduced_player(br_i, bob_fwd[j], sym_question)
+            if b_part is None:
+                continue
+            if zero_int_pairs and a_part and b_part:
+                if (a_part[-1], b_part[-1]) in zero_int_pairs or (a_part[0], b_part[0]) in zero_int_pairs:
                     continue
-                real_index[representative, r, s] = len(real_index)
-                if complex_entries and not (self_adjoint and r == s):
-                    imag_index[representative, r, s] = len(imag_index)
 
-    def lookup(representative: tuple[Symbol, ...], r: int, s: int) -> tuple[int, int | None, float]:
-        """Return the real variable index, the imaginary variable index and its sign for entry (r, s) of a block."""
-        if (representative, r, s) in real_index:
-            return real_index[representative, r, s], imag_index.get((representative, r, s)), 1.0
-        # Lower triangle of a Hermitian block: the conjugate of the mirrored entry.
-        return real_index[representative, s, r], imag_index.get((representative, s, r)), -1.0
+            word_pair = (a_part, b_part)
+            if word_pair not in first_pos_int:
+                first_pos_int[word_pair] = (i, j)
 
-    rows, real_cols, imag_rows, imag_cols, imag_signs = [], [], [], [], []
-    for i, j, representative, is_adjoint in placements:
-        for r in range(dim):
-            for s in range(dim):
-                # The adjoint word carries the conjugate transpose of the block.
-                re_idx, im_idx, sign = lookup(representative, s, r) if is_adjoint else lookup(representative, r, s)
-                entry = (i * dim + r) * (n * dim) + (j * dim + s)
-                rows.append(entry)
-                real_cols.append(re_idx)
-                if im_idx is not None:
-                    imag_rows.append(entry)
-                    imag_cols.append(im_idx)
-                    imag_signs.append(-sign if is_adjoint else sign)
+            a_adj = a_part[::-1]
+            b_adj = b_part[::-1]
+            adj_pair = (a_adj, b_adj)
+
+            w_flat = a_part + b_part
+            adj_flat = a_adj + b_adj
+            if w_flat <= adj_flat:
+                rep_pair = word_pair
+                rep_flat = w_flat
+                is_adj = False
+            else:
+                rep_pair = adj_pair
+                rep_flat = adj_flat
+                is_adj = True
+
+            c_id = rep_to_id.get(rep_pair)
+            if c_id is None:
+                c_id = len(class_keys)
+                rep_to_id[rep_pair] = c_id
+                class_keys.append((len(rep_flat), rep_flat))
+                class_self_adjoint.append(w_flat == adj_flat)
+
+            place_i.append(i)
+            place_j.append(j)
+            place_rep.append(c_id)
+            place_adj.append(is_adj)
+
+    # Reconstruct Symbol-tuple keys only for the distinct reduced words in `first_position`.
+    first_position: dict[tuple[Symbol, ...], tuple[int, int]] = {}
+    for (a_part, b_part), pos in first_pos_int.items():
+        if not a_part and not b_part:
+            first_position[(IDENTITY_SYMBOL,)] = pos
+        else:
+            first_position[tuple(id_to_sym[sid] for sid in (a_part + b_part))] = pos
+
+    # Order classes canonically to match `sorted(..., key=_word_key)` and assign variable offsets.
+    order = sorted(range(len(class_keys)), key=lambda idx: class_keys[idx])
+    inv_order = [0] * len(order)
+    for new_idx, old_idx in enumerate(order):
+        inv_order[old_idx] = new_idx
+
+    num_classes = len(order)
+    real_offsets = np.empty(num_classes, dtype=np.int64)
+    imag_offsets = np.empty(num_classes, dtype=np.int64)
+    is_sa_sorted = np.empty(num_classes, dtype=bool)
+    re_total = 0
+    im_total = 0
+    sa_re_count = dim * (dim + 1) // 2
+    sa_im_count = dim * (dim - 1) // 2
+    gen_count = dim * dim
+
+    for new_idx, old_idx in enumerate(order):
+        sa = class_self_adjoint[old_idx]
+        is_sa_sorted[new_idx] = sa
+        real_offsets[new_idx] = re_total
+        imag_offsets[new_idx] = im_total
+        re_total += sa_re_count if sa else gen_count
+        if complex_entries:
+            im_total += sa_im_count if sa else gen_count
+
+    # Vectorized construction of the sparse placement maps over all placements x (dim, dim).
+    p_count = len(place_i)
+    pi_arr = np.asarray(place_i, dtype=np.int64)
+    pj_arr = np.asarray(place_j, dtype=np.int64)
+    pc_arr = np.asarray([inv_order[c] for c in place_rep], dtype=np.int64)
+    padj_arr = np.asarray(place_adj, dtype=bool)
+    psa_arr = is_sa_sorted[pc_arr]
 
     size = n * dim
-    real_map = scipy.sparse.csc_matrix((np.ones(len(rows)), (rows, real_cols)), shape=(size * size, len(real_index)))
-    real_part = cvxpy.Variable(len(real_index), name="moments")
+    if dim == 1:
+        rows = pi_arr * size + pj_arr
+        real_cols = real_offsets[pc_arr]
+        if im_total:
+            non_sa = ~psa_arr
+            imag_rows = rows[non_sa]
+            imag_cols = imag_offsets[pc_arr[non_sa]]
+            imag_signs = np.where(padj_arr[non_sa], -1.0, 1.0)
+    else:
+        rr, ss = np.meshgrid(np.arange(dim, dtype=np.int64), np.arange(dim, dtype=np.int64), indexing="ij")
+        # Build (dim, dim) local variable-index tables for general and self-adjoint blocks.
+        gen_re = (rr * dim + ss).ravel()
+        sa_re = np.zeros((dim, dim), dtype=np.int64)
+        tri_r, tri_c = np.triu_indices(dim)
+        sa_re[tri_r, tri_c] = np.arange(sa_re_count, dtype=np.int64)
+        sa_re = sa_re + sa_re.T - np.diag(np.diag(sa_re))
+        sa_re_flat = sa_re.ravel()
+
+        # Effective (r, s) flat index is swapped for adjoint placements.
+        rr_b = np.where(padj_arr[:, None], ss.ravel()[None, :], rr.ravel()[None, :])
+        ss_b = np.where(padj_arr[:, None], rr.ravel()[None, :], ss.ravel()[None, :])
+        flat_rs = rr_b * dim + ss_b
+
+        rows = (
+            (pi_arr[:, None] * dim + rr.ravel()[None, :]) * size + (pj_arr[:, None] * dim + ss.ravel()[None, :])
+        ).ravel()
+        local_re = np.where(psa_arr[:, None], sa_re_flat[flat_rs], gen_re[flat_rs])
+        real_cols = (real_offsets[pc_arr][:, None] + local_re).ravel()
+
+        if im_total:
+            sa_im = np.full((dim, dim), -1, dtype=np.int64)
+            s_tri_r, s_tri_c = np.triu_indices(dim, k=1)
+            s_idx = np.arange(sa_im_count, dtype=np.int64)
+            sa_im[s_tri_r, s_tri_c] = s_idx
+            sa_im[s_tri_c, s_tri_r] = s_idx
+            sa_im_sign = np.zeros((dim, dim), dtype=np.float64)
+            sa_im_sign[s_tri_r, s_tri_c] = 1.0
+            sa_im_sign[s_tri_c, s_tri_r] = -1.0
+
+            sa_im_flat = sa_im.ravel()
+            sa_sign_flat = sa_im_sign.ravel()
+
+            local_im = np.where(psa_arr[:, None], sa_im_flat[flat_rs], gen_re[flat_rs])
+            local_sign = np.where(psa_arr[:, None], sa_sign_flat[flat_rs], 1.0)
+            local_sign = np.where(padj_arr[:, None], -local_sign, local_sign)
+
+            mask = local_im >= 0
+            imag_rows = rows.reshape(p_count, gen_count)[mask]
+            imag_cols = (imag_offsets[pc_arr][:, None] + local_im)[mask]
+            imag_signs = local_sign[mask]
+
+    real_map = scipy.sparse.csc_matrix((np.ones(len(rows)), (rows, real_cols)), shape=(size * size, re_total))
+    real_part = cvxpy.Variable(re_total, name="moments")
     moment_matrix = cvxpy.reshape(real_map @ real_part, (size, size), order="C")
     constraints = []
-    if imag_index:
-        imag_map = scipy.sparse.csc_matrix((imag_signs, (imag_rows, imag_cols)), shape=(size * size, len(imag_index)))
-        imag_part = cvxpy.Variable(len(imag_index), name="moments_imag")
+    if im_total:
+        imag_map = scipy.sparse.csc_matrix((imag_signs, (imag_rows, imag_cols)), shape=(size * size, im_total))
+        imag_part = cvxpy.Variable(im_total, name="moments_imag")
         moment_matrix = moment_matrix + 1j * cvxpy.reshape(imag_map @ imag_part, (size, size), order="C")
     if null_vectors is None:
         return moment_matrix, first_position, [moment_matrix >> 0]
@@ -460,14 +609,14 @@ def _moment_matrix(
     kept = np.setdiff1d(np.arange(size), pivots[: null_vectors.shape[1]])
     entries = (kept[:, None] * size + kept[None, :]).ravel()
     submatrix = cvxpy.reshape(real_map[entries] @ real_part, (len(kept), len(kept)), order="C")
-    if imag_index:
+    if im_total:
         submatrix = submatrix + 1j * cvxpy.reshape(imag_map[entries] @ imag_part, (len(kept), len(kept)), order="C")
     constraints.append(submatrix >> 0)
     # Entry (i, c) of `moment_matrix @ null_vectors` is a sparse linear form in the free variables; in row-major order
     # of the matrix it is row i * k + c of `kron(I, null_vectors.T) @ real_map`.
     annihilator = scipy.sparse.kron(scipy.sparse.identity(size), scipy.sparse.csr_matrix(null_vectors.T))
     constraints.append(_independent_rows(scipy.sparse.csr_matrix(annihilator @ real_map)) @ real_part == 0)
-    if imag_index:
+    if im_total:
         constraints.append(_independent_rows(scipy.sparse.csr_matrix(annihilator @ imag_map)) @ imag_part == 0)
     return moment_matrix, first_position, constraints
 

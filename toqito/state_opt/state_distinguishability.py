@@ -435,8 +435,8 @@ def _reconstruct_povm_pure(vectors: list[np.ndarray], q: np.ndarray, dim: int) -
     """
     n = len(vectors)
 
-    # Stack states into Psi = [psi_1 ... psi_n].
-    psi = np.hstack(vectors)  # shape (dim, n)
+    # Stack states into Psi = [psi_1 ... psi_n]. Reshape first so 1-D vectors become columns.
+    psi = np.hstack([np.reshape(vector, (-1, 1)) for vector in vectors])  # shape (dim, n)
 
     # Gram matrix and its (pseudo-)inverse for numerical stability.
     gram_np = psi.conj().T @ psi
@@ -463,60 +463,101 @@ def _reconstruct_povm_pure(vectors: list[np.ndarray], q: np.ndarray, dim: int) -
     return measurements
 
 
-def _reconstruct_povm_mixed(vectors: list[np.ndarray], q: np.ndarray, dim: int, gram: np.ndarray) -> list[np.ndarray]:
-    """Reconstruct POVM for unambiguous discrimination of mixed states.
+def _common_kernel_basis(dms: list[np.ndarray], exclude_idx: int, tol: float = 1e-10) -> np.ndarray:
+    """Return an orthonormal basis for the common kernel of all density matrices except ``exclude_idx``."""
+    dim = dms[0].shape[0]
+    if len(dms) <= 1:
+        return np.eye(dim, dtype=np.complex128)
+    other_sum = sum(dm for idx, dm in enumerate(dms) if idx != exclude_idx)
+    other_sum = 0.5 * (other_sum + other_sum.conj().T)
+    eigvals, eigvecs = np.linalg.eigh(other_sum)
+    scale = max(1.0, float(np.max(np.abs(eigvals))))
+    return np.asarray(eigvecs[:, eigvals <= tol * scale], dtype=np.complex128)
 
-    For mixed states, we solve for the POVM elements directly using the SDP conditions.
-    We use a relaxed approach where we maximize the success probability while enforcing
-    the unambiguous property.
 
-    Args:
-        vectors: List of density matrices.
-        q: Success probabilities for each state (used as target).
-        dim: Dimension of the Hilbert space.
-        gram: Gram matrix with entries Tr(ρᵢ ρⱼ).
+def _unambiguous_mixed_primal(
+    dms: list[np.ndarray],
+    dim: int,
+    probs: list[float],
+    solver: str = "cvxopt",
+    **kwargs,
+) -> tuple[float, list[np.ndarray]]:
+    """Solve the primal unambiguous discrimination SDP for density-matrix inputs.
 
-    Returns:
-        List of POVM elements [M_inconclusive, M_1, ..., M_n].
-
+    Parameterizes each POVM element ``M_i = P_i X_i P_i^†`` on the common kernel ``P_i`` of
+    ``{rho_j : j != i}`` so the zero-error constraints ``Tr(M_i rho_j) = 0`` are satisfied
+    identically without degenerate equality constraints.
     """
-    n = len(vectors)
+    n = len(dms)
+    bases = [_common_kernel_basis(dms, i) for i in range(n)]
+    active = [(i, basis) for i, basis in enumerate(bases) if basis.shape[1] > 0]
 
-    # For mixed states, we solve for POVM elements that satisfy:
-    # 1. Tr(Mᵢ ρⱼ) = 0 for i ≠ j (no false positives - unambiguous property)
-    # 2. Mᵢ ≥ 0, Σᵢ Mᵢ ≤ I
-    # 3. Maximize Σᵢ Tr(Mᵢ ρᵢ) to get the best success probability
+    if not active:
+        zeros = [np.zeros((dim, dim), dtype=np.complex128) for _ in range(n)]
+        return 0.0, [np.eye(dim, dtype=np.complex128), *zeros]
 
     problem = picos.Problem()
-    measurements = [picos.HermitianVariable(f"M[{i}]", (dim, dim)) for i in range(n)]
+    x_vars = {i: picos.HermitianVariable(f"X[{i}]", (basis.shape[1], basis.shape[1])) for i, basis in active}
+    problem.add_list_of_constraints([x_var >> 0 for x_var in x_vars.values()])
 
-    # POVM elements must be positive semidefinite
-    problem.add_list_of_constraints([m >> 0 for m in measurements])
+    embedded = [picos.Constant(basis) * x_vars[i] * picos.Constant(basis.conj().T) for i, basis in active]
+    problem.add_constraint(picos.sum(embedded) << picos.I(dim))
 
-    # Unambiguous discrimination constraints: Tr(Mᵢ ρⱼ) = 0 for i ≠ j
+    obj_terms = []
+    for i, basis in active:
+        projected_rho = basis.conj().T @ dms[i] @ basis
+        projected_rho = 0.5 * (projected_rho + projected_rho.conj().T)
+        obj_terms.append(probs[i] * picos.trace(picos.Constant(projected_rho) * x_vars[i]).real)
+
+    problem.set_objective("max", picos.sum(obj_terms))
+    solution = problem.solve(solver=solver, **kwargs)
+    value = float(solution.value)
+
+    measurements: list[np.ndarray] = []
     for i in range(n):
-        for j in range(n):
-            if i != j:
-                problem.add_constraint((measurements[i] | vectors[j]) == 0)
+        if i in x_vars:
+            x_val = np.array(x_vars[i].value, dtype=np.complex128).reshape(bases[i].shape[1], bases[i].shape[1])
+            m_i = bases[i] @ x_val @ bases[i].conj().T
+            m_i = 0.5 * (m_i + m_i.conj().T)
+        else:
+            m_i = np.zeros((dim, dim), dtype=np.complex128)
+        measurements.append(m_i)
 
-    # Total measurement must not exceed identity
-    problem.add_constraint(picos.sum(measurements) << picos.I(dim))
-
-    # Maximize total success probability
-    success_vars = [measurements[i] | vectors[i] for i in range(n)]
-    problem.set_objective("max", picos.sum(success_vars))
-
-    _ = problem.solve(solver="cvxopt")
-
-    # Extract measurement operators
-    measurements_np = [np.array(m.value, dtype=np.complex128) for m in measurements]
-
-    # Compute inconclusive measurement
-    m_inconclusive = np.eye(dim, dtype=np.complex128) - sum(measurements_np)
+    m_inconclusive = np.eye(dim, dtype=np.complex128) - sum(measurements)
     m_inconclusive = 0.5 * (m_inconclusive + m_inconclusive.conj().T)
-    measurements_np.insert(0, m_inconclusive)
+    measurements.insert(0, m_inconclusive)
 
-    return measurements_np
+    return value, measurements
+
+
+def _unambiguous_mixed_dual(
+    dms: list[np.ndarray],
+    probs: list[float],
+    solver: str = "cvxopt",
+    **kwargs,
+) -> tuple[float, tuple[picos.HermitianVariable]]:
+    """Solve the dual unambiguous discrimination SDP for density-matrix inputs."""
+    n = len(dms)
+    dim = dms[0].shape[0]
+    bases = [_common_kernel_basis(dms, i) for i in range(n)]
+    active = [(i, basis) for i, basis in enumerate(bases) if basis.shape[1] > 0]
+
+    y_var = picos.HermitianVariable("Y", (dim, dim))
+    if not active:
+        return 0.0, (y_var,)
+
+    problem = picos.Problem()
+    problem.add_constraint(y_var >> 0)
+    for i, basis in active:
+        projected_rho = basis.conj().T @ dms[i] @ basis
+        projected_rho = 0.5 * (projected_rho + projected_rho.conj().T)
+        basis_const = picos.Constant(basis)
+        problem.add_constraint(basis_const.H * y_var * basis_const >> probs[i] * picos.Constant(projected_rho))
+
+    problem.set_objective("min", picos.trace(y_var).real)
+    problem.solve(solver=solver, **kwargs)
+
+    return float(problem.value), (y_var,)
 
 
 def _unambiguous_primal(
@@ -535,10 +576,13 @@ def _unambiguous_primal(
     n = len(vectors)
     probs = [1 / n] * n if probs is None else probs
 
+    if not all(_is_pure_state(v) for v in vectors):
+        dms = [to_density_matrix(v) for v in vectors]
+        return _unambiguous_mixed_primal(dms=dms, dim=dim, probs=probs, solver=solver, **kwargs)
+
     problem = picos.Problem()
 
     gram = vectors_to_gram_matrix(vectors)
-    is_pure = _is_pure_state(vectors[0])
     success_probabilities = picos.RealVariable("success_probabilities", n, lower=0)
 
     problem.add_constraint(gram - picos.diag(success_probabilities) >> 0)
@@ -550,11 +594,7 @@ def _unambiguous_primal(
     # Extract numeric q_i.
     q = np.array(success_probabilities.value, dtype=np.complex128).reshape(n)
 
-    # POVM reconstruction depends on whether states are pure or mixed
-    if is_pure:
-        measurements = _reconstruct_povm_pure(vectors, q, dim)
-    else:
-        measurements = _reconstruct_povm_mixed(vectors, q, dim, gram)
+    measurements = _reconstruct_povm_pure(vectors, q, dim)
 
     return value, measurements
 
@@ -572,6 +612,12 @@ def _unambiguous_dual(
 
     """
     n = len(vectors)
+    probs = [1 / n] * n if probs is None else probs
+
+    if not all(_is_pure_state(v) for v in vectors):
+        dms = [to_density_matrix(v) for v in vectors]
+        return _unambiguous_mixed_dual(dms=dms, probs=probs, solver=solver, **kwargs)
+
     problem = picos.Problem()
 
     gram = vectors_to_gram_matrix(vectors)

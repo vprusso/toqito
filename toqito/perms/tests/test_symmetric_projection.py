@@ -1,11 +1,13 @@
 """Test symmetric_projection."""
 
+import math
 import re
+from itertools import permutations
 
 import numpy as np
 import pytest
 
-from toqito.perms import symmetric_projection
+from toqito.perms import permutation_operator, symmetric_projection
 
 
 def test_symmetric_projection_dim_2_pval_1():
@@ -132,3 +134,16 @@ def test_symmetric_projection_invalid_pval():
     """Test for invalid p_val."""
     with pytest.raises(ValueError, match=re.escape("InvalidPVal: `p_val` must be at least 1.")):
         symmetric_projection(dim=2, p_val=0)
+
+
+@pytest.mark.parametrize("dim, p_val", [(2, 2), (2, 4), (3, 3), (4, 2), (2, 5), (3, 4)])
+def test_symmetric_projection_matches_permutation_average(dim, p_val):
+    """The projection equals the average of the permutation operators, and `partial` is an orthonormal basis of it."""
+    expected = sum(permutation_operator(dim, list(perm)) for perm in permutations(range(p_val)))
+    expected /= math.factorial(p_val)
+    np.testing.assert_allclose(symmetric_projection(dim, p_val), expected, atol=1e-12)
+
+    basis = symmetric_projection(dim, p_val, partial=True)
+    assert basis.shape == (dim**p_val, math.comb(dim + p_val - 1, p_val))
+    np.testing.assert_allclose(basis.T @ basis, np.eye(basis.shape[1]), atol=1e-12)
+    np.testing.assert_allclose(basis @ basis.T, expected, atol=1e-12)

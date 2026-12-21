@@ -18,7 +18,7 @@ def entanglement_of_formation(rho: np.ndarray, dim: list[int] | int | None = Non
     This function was adapted from QETLAB [@qetlablink].
 
     Args:
-        rho: A matrix or vector.
+        rho: A matrix or vector (1-D, row or column).
         dim: The default has both subsystems of equal dimension.
 
     Returns:
@@ -54,6 +54,9 @@ def entanglement_of_formation(rho: np.ndarray, dim: list[int] | int | None = Non
         ```
 
     """
+    # Treat 1-D and row vectors as column vectors.
+    if rho.ndim == 1 or rho.shape[0] == 1:
+        rho = np.reshape(rho, (-1, 1))
     dim_x, dim_y = rho.shape
     round_dim = int(np.round(np.sqrt(max(dim_x, dim_y))))
 

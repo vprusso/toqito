@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from toqito.state_props import has_symmetric_inner_extension
+from toqito.state_props.has_symmetric_inner_extension import _ppt_inner_eta
 from toqito.states import max_entangled, max_mixed
 
 
@@ -70,10 +71,32 @@ def test_has_symmetric_inner_extension_trivial_subsystem_shortcut():
     assert not has_symmetric_inner_extension(rho_not_psd, level=2, dim=[1, 2])
 
 
-def test_has_symmetric_inner_extension_two_qubit_jacobi_shortcut():
-    """`dim_y == 2` makes the Jacobi degree zero so `eta = 1.0` is taken directly."""
-    rho = max_mixed(4, is_sparse=False)
+def test_has_symmetric_inner_extension_two_qubit_ppt():
+    """For two qubits the PPT variant accepts more than ``rho_A (x) I / 2``.
+
+    With ``eta = 1 - 1/sqrt(3)`` the isotropic state with ``p = 0.1`` lies in the cone, since
+    ``0.1 <= (1 - eta) / 3``. With the old ``eta = 1`` only ``rho_A (x) I / 2`` was accepted.
+    """
+    psi = max_entangled(2)
+    rho = 0.1 * psi @ psi.conj().T + 0.9 * np.eye(4) / 4
     assert has_symmetric_inner_extension(rho, level=2, dim=[2, 2], ppt=True)
+
+
+@pytest.mark.parametrize(
+    "dim_y, level, expected",
+    [
+        (2, 2, 1 - 1 / np.sqrt(3)),
+        (2, 3, 0.310102),
+        (3, 2, 0.532577),
+        (3, 4, 0.318511),
+        (4, 2, 0.607798),
+        (5, 2, 0.662322),
+        (8, 2, 16 / 21),
+    ],
+)
+def test_ppt_inner_eta_matches_nop(dim_y, level, expected):
+    """The PPT weight uses the Jacobi polynomial of degree floor(level/2)+1, alpha = dim_y - 2, beta = level mod 2."""
+    assert _ppt_inner_eta(dim_y, level) == pytest.approx(expected, abs=1e-6)
 
 
 def test_has_symmetric_inner_extension_non_ppt_variant():

@@ -15,21 +15,7 @@ import numpy as np
 from scipy import sparse
 
 from toqito.matrix_ops._vec_maps import _apply_vec_map, _vec_partial_trace, _vec_partial_transpose_perm
-
-
-def _symmetric_isometry(dim: int, level: int) -> sparse.csr_array:
-    r"""Return a sparse isometry onto the symmetric subspace of \((\mathbb{C}^{d})^{\otimes k}\).
-
-    Column \(j\) is the normalized uniform superposition of all computational basis states
-    whose digits are a permutation of the \(j\)-th multiset, so \(V^T V = \mathbb{I}\) and
-    \(V V^T\) is the projector onto the symmetric subspace. Every basis state belongs to exactly
-    one multiset, so the matrix has a single nonzero entry per row.
-    """
-    digits = np.indices((dim,) * level).reshape(level, -1).T
-    _, col, counts = np.unique(np.sort(digits, axis=1), axis=0, return_inverse=True, return_counts=True)
-    col = col.ravel()
-    vals = 1 / np.sqrt(counts[col])
-    return sparse.csr_array((vals, (np.arange(dim**level), col)), shape=(dim**level, comb(dim + level - 1, level)))
+from toqito.perms.symmetric_projection import _symmetric_isometry
 
 
 class SymmetricExtension:
