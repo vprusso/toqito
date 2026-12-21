@@ -17,8 +17,8 @@ def complementary_channel(kraus_ops: list[np.ndarray]) -> list[np.ndarray]:
     \(K_i\) from all Kraus operators vertically.
 
     Args:
-        kraus_ops: A list of numpy arrays representing the Kraus operators of a quantum channel. Each Kraus operator is
-            assumed to be a square matrix.
+        kraus_ops: A list of numpy arrays representing the Kraus operators of a quantum channel. All Kraus operators
+            must have the same shape `(d_out, d_in)`, but they do not need to be square.
 
     Returns:
         A list of numpy arrays representing the Kraus operators of the complementary map.
@@ -71,16 +71,13 @@ def complementary_channel(kraus_ops: list[np.ndarray]) -> list[np.ndarray]:
     if num_kraus == 0:
         raise ValueError("All Kraus operators must be non-empty matrices.")
 
-    op_dim = kraus_ops[0].shape[0]
-
-    if any(k.shape[0] != k.shape[1] for k in kraus_ops):
-        raise ValueError("All Kraus operators must be square matrices.")
-
-    if any(k.shape[0] != op_dim for k in kraus_ops):
+    if any(k.shape != kraus_ops[0].shape for k in kraus_ops):
         raise ValueError("All Kraus operators must be equal size matrices.")
 
+    dim_out, dim_in = kraus_ops[0].shape
+
     # Check the Kraus completeness relation: ∑ K_i† K_i = I
-    identity = np.eye(op_dim, dtype=kraus_ops[0].dtype)
+    identity = np.eye(dim_in, dtype=kraus_ops[0].dtype)
     sum_k_dagger_k = sum(k.T.conj() @ k for k in kraus_ops)
 
     if not np.allclose(sum_k_dagger_k, identity):
@@ -88,7 +85,7 @@ def complementary_channel(kraus_ops: list[np.ndarray]) -> list[np.ndarray]:
 
     comp_kraus_ops = []
 
-    for row in range(op_dim):
+    for row in range(dim_out):
         comp_kraus_op = np.vstack([kraus_ops[i][row, :] for i in range(num_kraus)])
         comp_kraus_ops.append(comp_kraus_op)
 
