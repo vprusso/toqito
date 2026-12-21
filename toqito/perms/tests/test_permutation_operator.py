@@ -1,6 +1,8 @@
 """Test permutation_operator."""
 
 import numpy as np
+import pytest
+from scipy import sparse
 
 from toqito.perms import permutation_operator
 
@@ -28,6 +30,8 @@ def test_permutation_operator_standard_swap_list_dim():
 def test_permutation_operator_sparse_option():
     """Sparse swap operator on two qutrits with zero-based indexing."""
     res = permutation_operator(3, [1, 0], False, True)
+    assert isinstance(res, sparse.csr_array)
+    res = res.toarray()
 
     expected_res = np.array(
         [
@@ -96,3 +100,18 @@ def test_permutation_operator_dim_as_array():
     res = permutation_operator(np.array([2, 2]), [1, 0])
     expected_res = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
     np.testing.assert_allclose(res, expected_res)
+
+
+@pytest.mark.parametrize("inv_perm", [False, True])
+def test_permutation_operator_sparse_matches_dense(inv_perm):
+    """The sparse operator has the same entries as the dense one, for unequal dimensions and an inverse permutation."""
+    dense = permutation_operator([2, 3, 4], [2, 0, 1], inv_perm)
+    res = permutation_operator([2, 3, 4], [2, 0, 1], inv_perm, True)
+    assert isinstance(res, sparse.csr_array)
+    np.testing.assert_array_equal(res.toarray(), dense)
+
+
+def test_permutation_operator_invalid_perm():
+    """A `perm` that is not a permutation of the subsystem indices is rejected."""
+    with pytest.raises(ValueError, match="InvalidPerm"):
+        permutation_operator([2, 2], [0, 0])

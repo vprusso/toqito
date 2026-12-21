@@ -332,7 +332,7 @@ def bell_inequality_max_qubits(
     for outcome in range(2):
         for setting in range(1, m + 1):
             perm_setting = [setting if i == 0 else (0 if i == setting else i) for i in range(m + 1)]
-            op = outcome * identity + ((-1) ** outcome) * permutation_operator([2] * (m + 1), perm_setting, 0, 1)
+            op = outcome * identity + ((-1) ** outcome) * permutation_operator([2] * (m + 1), perm_setting)
             alice_ops[(outcome, setting)] = op
             bob_ops[(outcome, setting)] = op
 
