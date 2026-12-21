@@ -110,14 +110,29 @@ def matsumoto_fidelity(rho: np.ndarray, sigma: np.ndarray) -> float | np.floatin
     # invertible, even if `sigma` is singular. When `rho` is singular as well -- i.e. both states are
     # rank deficient -- the pseudoinverse discards the part of `sigma` outside the support of `rho`
     # and no longer reproduces the limit definition (for example it returns 1/sqrt(2) instead of 0
-    # for |0><0| and |+><+|, whose supports intersect trivially). Fall back to the exact geometric-mean
-    # characterization tr(rho # sigma) = max{ tr(W) : [[rho, W], [W, sigma]] >> 0 } in that case, which
-    # matches the semidefinite-programming branch above and handles non-commuting supports correctly.
+    # for |0><0| and |+><+|, whose supports intersect trivially).
+    #
+    # In that case use tr(rho # sigma) = max{ tr(W) : [[rho, W], [W, sigma]] >> 0 } and reduce it by
+    # hand. In the basis supp(rho) + ker(rho) the constraint forces W to vanish outside supp(rho), and
+    # eliminating the ker(rho) block of `sigma` by a Schur complement leaves
+    # [[rho_s, W_s], [W_s, sigma_s]] >> 0 with rho_s invertible on supp(rho) and
+    # sigma_s = s_mm - s_mk s_kk^+ s_km. Its maximum is the ordinary geometric mean rho_s # sigma_s.
+    # Solving the unreduced SDP directly fails: it has no strictly feasible point, and the solver
+    # raises once the dimension is 4 or more.
     if np.min(eigvals) <= tol:
-        w_var = cvxpy.Variable(rho.shape, hermitian=True)
-        objective = cvxpy.Maximize(cvxpy.real(cvxpy.trace(w_var)))
-        constraints = [cvxpy.bmat([[rho, w_var], [w_var, sigma]]) >> 0]
-        return solve_sdp(cvxpy.Problem(objective, constraints), cvxpy.CLARABEL)
+        supp = eigvecs[:, eigvals > tol]
+        kern = eigvecs[:, eigvals <= tol]
+        sigma_mm = supp.conj().T @ sigma @ supp
+        sigma_mk = supp.conj().T @ sigma @ kern
+        sigma_kk = kern.conj().T @ sigma @ kern
+        # Pseudoinverse with the same absolute cutoff as above, so that a ker(rho) block that is only
+        # rounding noise is treated as zero rather than inverted.
+        kk_eigvals, kk_eigvecs = np.linalg.eigh((sigma_kk + sigma_kk.conj().T) / 2)
+        kk_keep = kk_eigvals > tol
+        kk_pinv = (kk_eigvecs[:, kk_keep] / kk_eigvals[kk_keep]) @ kk_eigvecs[:, kk_keep].conj().T
+        sigma = sigma_mm - sigma_mk @ kk_pinv @ sigma_mk.conj().T
+        eigvals = eigvals[eigvals > tol]
+        eigvecs = np.eye(len(eigvals))
 
     sqrt_eigvals = np.sqrt(eigvals)
     sq_rho = (eigvecs * sqrt_eigvals) @ eigvecs.conj().T
