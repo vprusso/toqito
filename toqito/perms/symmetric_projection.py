@@ -1,10 +1,36 @@
 """Symmetric projection operator produces a projection onto a symmetric subspace."""
 
-import math
-from itertools import permutations
+from math import comb
 
 import numpy as np
-from scipy.linalg import orth
+from scipy import sparse
+
+
+def _type_classes(dim: int, level: int) -> tuple[np.ndarray, np.ndarray]:
+    """Return the type class of each basis state of ``level`` copies of a ``dim``-dimensional space and the class sizes.
+
+    Two basis states are in the same class when their digits are permutations of each other. Classes are numbered in
+    lexicographic order of their sorted digits.
+    """
+    digits = np.indices((dim,) * level).reshape(level, -1).T
+    # Encode the sorted digits as integers so the classes are found by a one-dimensional `np.unique`, which is much
+    # faster than comparing rows.
+    keys = np.sort(digits, axis=1) @ dim ** np.arange(level)
+    _, col, counts = np.unique(keys, return_inverse=True, return_counts=True)
+    return col, counts
+
+
+def _symmetric_isometry(dim: int, level: int) -> sparse.csr_array:
+    r"""Return a sparse isometry onto the symmetric subspace of \((\mathbb{C}^{d})^{\otimes k}\).
+
+    Column \(j\) is the normalized uniform superposition of all computational basis states
+    whose digits are a permutation of the \(j\)-th multiset, so \(V^T V = \mathbb{I}\) and
+    \(V V^T\) is the projector onto the symmetric subspace. Every basis state belongs to exactly
+    one multiset, so the matrix has a single nonzero entry per row.
+    """
+    col, counts = _type_classes(dim, level)
+    vals = 1 / np.sqrt(counts[col])
+    return sparse.csr_array((vals, (np.arange(dim**level), col)), shape=(dim**level, comb(dim + level - 1, level)))
 
 
 def symmetric_projection(dim: int, p_val: int = 2, partial: bool = False) -> np.ndarray:
@@ -81,25 +107,17 @@ def symmetric_projection(dim: int, p_val: int = 2, partial: bool = False) -> np.
     if p_val < 1:
         raise ValueError("InvalidPVal: `p_val` must be at least 1.")
 
-    dimp = dim**p_val
-
     if p_val == 1:
         return np.eye(dim)
 
-    p_fac = math.factorial(p_val)
-    sym_proj = np.zeros((dimp, dimp))
-
-    # Accumulate the projector directly by indexing rather than summing `p_fac` dense
-    # permutation operators. Each permutation `perm` of the `p_val` subsystems corresponds
-    # to the permutation matrix `identity[rows, :]`, where `rows` reorders the tensor axes;
-    # adding one to entry `(rows[k], k)` for every permutation builds the same sum.
-    base = np.arange(dimp)
-    idx = base.reshape((dim,) * p_val)
-    for perm in permutations(range(p_val)):
-        sym_proj[np.transpose(idx, perm).ravel(), base] += 1
-    sym_proj /= p_fac
-
+    # Averaging the permutation operators gives entry 1/|T| at every pair of basis states in the same type class T
+    # (the basis states whose digits are permutations of each other) and 0 elsewhere, which is V V^T for the isometry
+    # V whose columns are the normalized indicator vectors of the type classes. Reading the projector off the classes
+    # avoids the sum over all p_val! permutations, and V itself is the orthonormal basis that `partial` returns, so no
+    # SVD is needed either.
+    col, counts = _type_classes(dim, p_val)
     if partial:
-        sym_proj = orth(sym_proj)
-
-    return sym_proj
+        isometry = np.zeros((dim**p_val, len(counts)))
+        isometry[np.arange(dim**p_val), col] = 1 / np.sqrt(counts[col])
+        return isometry
+    return np.where(col[:, np.newaxis] == col, 1 / counts[col][:, np.newaxis], 0.0)

@@ -1,12 +1,27 @@
 """Antisymmetric projection operator produces an orthogonal projection onto an anti-symmetric subspace."""
 
 import math
-from itertools import permutations
 
 import numpy as np
-from scipy.linalg import orth
 
-from toqito.perms import perm_sign
+
+def _antisymmetric_basis(dim: int, level: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    r"""Return the entries of an orthonormal basis of the antisymmetric subspace of \((\mathbb{C}^{d})^{\otimes k}\).
+
+    Basis vector \(j\) is the normalized antisymmetrization of the \(j\)-th set of ``level`` distinct digits: the
+    basis state whose digits are that set in the order given by a permutation \(\pi\) has coefficient
+    \(\operatorname{sgn}(\pi) / \sqrt{k!}\). Basis states with a repeated digit have no component in the subspace.
+    Returns the rows (basis states) carrying a nonzero entry, the basis vector each belongs to, and the entries.
+    """
+    digits = np.indices((dim,) * level).reshape(level, -1).T
+    sorted_digits = np.sort(digits, axis=1)
+    rows = np.flatnonzero(np.all(np.diff(sorted_digits, axis=1) > 0, axis=1))
+    _, col = np.unique(sorted_digits[rows] @ dim ** np.arange(level), return_inverse=True)
+    # The sign of the permutation that sorts a tuple of distinct digits is the parity of its inversions.
+    distinct = digits[rows]
+    inversions = sum((distinct[:, i] > distinct[:, j]).astype(int) for i in range(level) for j in range(i + 1, level))
+    vals = (1 - 2 * (inversions % 2)) / np.sqrt(math.factorial(level))
+    return rows, col, vals
 
 
 def antisymmetric_projection(dim: int, p_param: int = 2, partial: bool = False) -> np.ndarray:
@@ -79,21 +94,15 @@ def antisymmetric_projection(dim: int, p_param: int = 2, partial: bool = False) 
     if dim < p_param:
         return np.zeros((dimp, dimp * (1 - partial)))
 
-    p_fac = math.factorial(p_param)
-    anti_proj = np.zeros((dimp, dimp))
-
-    # Accumulate the projector directly by indexing rather than summing `p_fac` dense
-    # permutation operators. Each permutation `perm` of the `p_param` subsystems corresponds
-    # to the permutation matrix `identity[rows, :]`, where `rows` reorders the tensor axes;
-    # adding its sign to entry `(rows[k], k)` for every permutation builds the same sum.
-    base = np.arange(dimp)
-    idx = base.reshape((dim,) * p_param)
-    for perm in permutations(range(p_param)):
-        # `perm_sign` expects 1-based permutation labels, while `perm` is 0-based, so shift by 1.
-        anti_proj_sign = perm_sign(np.array(perm) + 1)
-        anti_proj[np.transpose(idx, perm).ravel(), base] += anti_proj_sign
-    anti_proj = anti_proj / p_fac
-
+    # Averaging the signed permutation operators gives entry sgn(pi_i) sgn(pi_j) / p! at every pair of basis states
+    # whose digits are the same set of distinct values (arranged by pi_i and pi_j), which is W W^T for the isometry W
+    # onto the antisymmetric subspace. Reading the projector off those sets avoids the sum over all p_param!
+    # permutations, and W itself is the orthonormal basis that `partial` returns, so no SVD is needed either.
+    rows, col, vals = _antisymmetric_basis(dim, p_param)
     if partial:
-        anti_proj = orth(anti_proj)
+        isometry = np.zeros((dimp, math.comb(dim, p_param)))
+        isometry[rows, col] = vals
+        return isometry
+    anti_proj = np.zeros((dimp, dimp))
+    anti_proj[np.ix_(rows, rows)] = np.where(col[:, np.newaxis] == col, np.outer(vals, vals), 0.0)
     return anti_proj
