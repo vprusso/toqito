@@ -62,3 +62,22 @@ def test_entanglement_of_formation_invalid(rho, dim, error_msg):
     """Ensures that an integer above 4 is error-checked."""
     with pytest.raises(ValueError, match=error_msg):
         entanglement_of_formation(rho, dim)
+
+
+@pytest.mark.parametrize("dim", [None, [2, 2]])
+def test_entanglement_of_formation_vector_shapes(dim):
+    """1-D, row and column vectors give the same entanglement-of-formation."""
+    # Schmidt coefficients cos(pi/8) and sin(pi/8), so the value is the binary entropy of cos(pi/8)**2.
+    vec = np.array([np.cos(np.pi / 8), 0, 0, np.sin(np.pi / 8)])
+    prob = np.cos(np.pi / 8) ** 2
+    expected = -prob * np.log2(prob) - (1 - prob) * np.log2(1 - prob)
+
+    for shaped in (vec, vec.reshape(-1, 1), vec.reshape(1, -1)):
+        np.testing.assert_allclose(entanglement_of_formation(shaped, dim), expected)
+
+
+def test_entanglement_of_formation_row_vector_unequal_dims():
+    """A row vector on C^2 x C^3 matches the column-vector value."""
+    vec = np.array([1, 0, 0, 0, 1, 0]) / np.sqrt(2)
+    np.testing.assert_allclose(entanglement_of_formation(vec.reshape(1, -1), [2, 3]), 1)
+    np.testing.assert_allclose(entanglement_of_formation(vec, [2, 3]), 1)
