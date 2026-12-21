@@ -521,7 +521,7 @@ def _unambiguous_mixed_primal(
         obj_terms.append(probs[i] * picos.trace(picos.Constant(projected_rho) * x_vars[i]).real)
 
     problem.set_objective("max", picos.sum(obj_terms))
-    solution = problem.solve(solver=solver, **kwargs)
+    solution = _solve_problem(problem, solver, **kwargs)
     value = float(solution.value)
 
     measurements: list[np.ndarray] = []
@@ -566,7 +566,7 @@ def _unambiguous_mixed_dual(
         problem.add_constraint(basis_const.H * y_var * basis_const >> probs[i] * picos.Constant(projected_rho))
 
     problem.set_objective("min", picos.trace(y_var).real)
-    problem.solve(solver=solver, **kwargs)
+    _solve_problem(problem, solver, **kwargs)
 
     return float(problem.value), (y_var,)
 

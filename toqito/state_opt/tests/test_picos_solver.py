@@ -74,6 +74,7 @@ def test_retry_failure_propagates_without_another_attempt():
     assert problem.solve.call_count == 2
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("optimize", [state_exclusion, state_distinguishability])
 def test_complex_ensemble_primal_recovers_and_matches_dual(optimize):
     """The default Cholesky failure must not prevent a valid eight-state SDP solve."""

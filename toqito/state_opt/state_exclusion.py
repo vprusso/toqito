@@ -490,7 +490,7 @@ def _solve_unambiguous_primal(
         problem.add_constraint(pt_inc >> 0)
 
     problem.set_objective("min", picos.trace(picos.Constant(sum_dms) * inconclusive).real)
-    solution = problem.solve(solver=solver, **kwargs)
+    solution = _solve_problem(problem, solver, **kwargs)
 
     conclusive_measurements = [embedded.get(i, zero_expr) for i in range(n)]
     return float(np.real(solution.value)), conclusive_measurements + [inconclusive]
