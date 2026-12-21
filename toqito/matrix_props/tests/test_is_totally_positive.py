@@ -33,6 +33,9 @@ from toqito.matrix_props import is_totally_positive
         (np.identity(3), 1e-6, None, False),
         # Test a matrix with a zero determinant.
         (np.array([[1, 2], [2, 4]]), 1e-6, None, False),
+        # A zero entry is a zero 1x1 minor.
+        (np.identity(2), 1e-6, None, False),
+        (np.array([[0]]), 1e-6, None, False),
     ],
 )
 def test_is_totally_positive(mat, tol, sub_sizes, expected_result):

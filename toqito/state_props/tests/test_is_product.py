@@ -63,3 +63,11 @@ def test_is_product_scalar_dim(dim):
     prod_op = np.kron(np.diag([0.3, 0.7]), np.diag([0.5, 0.25, 0.25]))
     assert is_product(prod_op, dim)[0]
     assert not is_product(max_entangled(2) @ max_entangled(2).conj().T, dim)[0]
+
+
+def test_is_product_operator_rectangular_subsystems():
+    """A tensor product of rectangular operators is product."""
+    rng = np.random.default_rng(1)
+    rho = np.kron(rng.random((2, 3)), rng.random((3, 2)))
+    ipv, _ = is_product(rho, [[2, 3], [3, 2]])
+    assert np.all(ipv)
