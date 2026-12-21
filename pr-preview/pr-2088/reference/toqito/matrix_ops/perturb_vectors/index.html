@@ -61,9 +61,9 @@
     
       <link rel="stylesheet" href="../../../../assets/extra.css">
     
-      <link rel="stylesheet" href="../../../../sg_gallery.css">
-    
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
+    
+      <link rel="stylesheet" href="../../../../sg_gallery.css">
     
       <link rel="stylesheet" href="../../../../sg_gallery-rendered-html.css">
     
@@ -11039,7 +11039,7 @@
               (<code><span title="list">list</span>[<span title="numpy.ndarray">ndarray</span>]</code>)
           –
           <div class="doc-md-description">
-            <p>List of vectors to perturb.</p>
+            <p>List of flat, column or row vectors to perturb.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -11075,8 +11075,8 @@
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">perturb_vectors</span><span class="p">(</span><span class="n">vectors</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">0.1</span><span class="p">))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[[0.3738954  0.92747088]
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> [0.63966587 0.76865309]]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[[0.47899407 0.87781814]
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> [0.62006423 0.78455105]]
 </code></pre></div>
 
 
@@ -11116,7 +11116,7 @@
 <a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Perturb the vectors by adding a small random number to each element.</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11"></a>
 <a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">        vectors: List of vectors to perturb.</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">        vectors: List of flat, column or row vectors to perturb.</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">        eps: Amount by which to perturb vectors.</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15"></a>
 <a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    Returns:</span>
@@ -11138,7 +11138,7 @@
 <a id="__codelineno-0-32" name="__codelineno-0-32"></a>        <span class="k">if</span> <span class="n">eps</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33"></a>            <span class="n">perturbed_vectors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34"></a>        <span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a>            <span class="n">perturbed_vectors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="n">eps</span><span class="p">)</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a>            <span class="n">perturbed_vectors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="o">*</span><span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">*</span> <span class="n">eps</span><span class="p">)</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36"></a>
 <a id="__codelineno-0-37" name="__codelineno-0-37"></a>            <span class="c1"># Normalize the vectors after perturbing them.</span>
 <a id="__codelineno-0-38" name="__codelineno-0-38"></a>            <span class="n">perturbed_vectors</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">perturbed_vectors</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">perturbed_vectors</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>

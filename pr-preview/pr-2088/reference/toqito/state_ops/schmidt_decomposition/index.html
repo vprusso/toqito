@@ -61,9 +61,9 @@
     
       <link rel="stylesheet" href="../../../../assets/extra.css">
     
-      <link rel="stylesheet" href="../../../../sg_gallery.css">
-    
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
+    
+      <link rel="stylesheet" href="../../../../sg_gallery.css">
     
       <link rel="stylesheet" href="../../../../sg_gallery-rendered-html.css">
     
@@ -11040,7 +11040,7 @@
               (<code><span title="numpy.ndarray">ndarray</span></code>)
           –
           <div class="doc-md-description">
-            <p>A bipartite quantum state to compute the Schmidt decomposition of.</p>
+            <p>A bipartite state vector (flat, row, or column) or an operator.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -11251,7 +11251,7 @@
 <a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Compute the Schmidt decomposition of a bipartite vector [@wikipediaschmidt].</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">        rho: A bipartite quantum state to compute the Schmidt decomposition of.</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">        rho: A bipartite state vector (flat, row, or column) or an operator.</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">        dim: An array consisting of the dimensions of the subsystems (default gives subsystems</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">                equal dimensions).</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">        k_param: How many terms of the Schmidt decomposition should be computed (default is 0).</span>
@@ -11305,13 +11305,13 @@
 <a id="__codelineno-0-63" name="__codelineno-0-63"></a>            <span class="k">return</span> <span class="n">_operator_schmidt_decomposition</span><span class="p">(</span><span class="n">rho</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">k_param</span><span class="p">)</span>
 <a id="__codelineno-0-64" name="__codelineno-0-64"></a>
 <a id="__codelineno-0-65" name="__codelineno-0-65"></a>    <span class="k">if</span> <span class="n">dim</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a>        <span class="n">dim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rho</span><span class="p">)))</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a>        <span class="n">dim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">rho</span><span class="o">.</span><span class="n">size</span><span class="p">))</span>
 <a id="__codelineno-0-67" name="__codelineno-0-67"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
 <a id="__codelineno-0-68" name="__codelineno-0-68"></a>        <span class="n">dim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">dim</span><span class="p">)</span>
 <a id="__codelineno-0-69" name="__codelineno-0-69"></a>
 <a id="__codelineno-0-70" name="__codelineno-0-70"></a>    <span class="c1"># Allow the user to enter a single number for `dim`.</span>
 <a id="__codelineno-0-71" name="__codelineno-0-71"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">)):</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a>        <span class="n">dim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">dim</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span> <span class="o">/</span> <span class="n">dim</span><span class="p">])</span>
+<a id="__codelineno-0-72" name="__codelineno-0-72"></a>        <span class="n">dim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">dim</span><span class="p">,</span> <span class="n">rho</span><span class="o">.</span><span class="n">size</span> <span class="o">/</span> <span class="n">dim</span><span class="p">])</span>
 <a id="__codelineno-0-73" name="__codelineno-0-73"></a>        <span class="n">dim</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">dim</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
 <a id="__codelineno-0-74" name="__codelineno-0-74"></a>
 <a id="__codelineno-0-75" name="__codelineno-0-75"></a>    <span class="c1"># Otherwise, use lots of Schmidt coefficients.</span>

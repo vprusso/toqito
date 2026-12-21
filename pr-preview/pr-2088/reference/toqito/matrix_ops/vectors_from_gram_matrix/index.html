@@ -61,9 +61,9 @@
     
       <link rel="stylesheet" href="../../../../assets/extra.css">
     
-      <link rel="stylesheet" href="../../../../sg_gallery.css">
-    
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
+    
+      <link rel="stylesheet" href="../../../../sg_gallery.css">
     
       <link rel="stylesheet" href="../../../../sg_gallery-rendered-html.css">
     
@@ -11028,10 +11028,10 @@
 
         <p>Obtain the corresponding ensemble of states from the Gram matrix <sup><a id="cite-toqito-matrix_ops-vectors_from_gram_matrix-vectors_from_gram_matrix-1" href="#ref-toqito-matrix_ops-vectors_from_gram_matrix-vectors_from_gram_matrix-1">1</a></sup>.</p>
 <p>The function attempts to compute the Cholesky decomposition of the given Gram matrix. If the matrix is positive
-definite, the (lower-triangular) Cholesky factor is returned. If the matrix is not positive definite, the function
+definite, the conjugated rows of the (lower-triangular) Cholesky factor are returned. Otherwise, the function
 falls back to a Hermitian eigendecomposition and returns vectors whose Gram matrix equals the positive-semidefinite
 part of the input.</p>
-<p>In both cases the returned list of vectors <code>v</code> satisfies <code>np.array(v) @ np.array(v).conj().T == gram</code> whenever
+<p>In both cases the returned list of vectors <code>v</code> satisfies <code>vectors_to_gram_matrix(v) == gram</code> whenever
 <code>gram</code> is positive semidefinite.</p>
 
 
@@ -11161,16 +11161,15 @@ part of the input.</p>
 <span class="normal"><a href="#__codelineno-0-65">65</a></span>
 <span class="normal"><a href="#__codelineno-0-66">66</a></span>
 <span class="normal"><a href="#__codelineno-0-67">67</a></span>
-<span class="normal"><a href="#__codelineno-0-68">68</a></span>
-<span class="normal"><a href="#__codelineno-0-69">69</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">vectors_from_gram_matrix</span><span class="p">(</span><span class="n">gram</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="normal"><a href="#__codelineno-0-68">68</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">vectors_from_gram_matrix</span><span class="p">(</span><span class="n">gram</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Obtain the corresponding ensemble of states from the Gram matrix [@wikipediagram].</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    The function attempts to compute the Cholesky decomposition of the given Gram matrix. If the matrix is positive</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    definite, the (lower-triangular) Cholesky factor is returned. If the matrix is not positive definite, the function</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    definite, the conjugated rows of the (lower-triangular) Cholesky factor are returned. Otherwise, the function</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    falls back to a Hermitian eigendecomposition and returns vectors whose Gram matrix equals the positive-semidefinite</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    part of the input.</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    In both cases the returned list of vectors ``v`` satisfies ``np.array(v) @ np.array(v).conj().T == gram`` whenever</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    In both cases the returned list of vectors ``v`` satisfies ``vectors_to_gram_matrix(v) == gram`` whenever</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    ``gram`` is positive semidefinite.</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18"></a>
 <a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    Args:</span>
@@ -11210,20 +11209,19 @@ part of the input.</p>
 <a id="__codelineno-0-53" name="__codelineno-0-53"></a>    <span class="k">if</span> <span class="n">gram</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">gram</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
 <a id="__codelineno-0-54" name="__codelineno-0-54"></a>        <span class="k">raise</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">(</span><span class="s2">&quot;The Gram matrix must be square.&quot;</span><span class="p">)</span>
 <a id="__codelineno-0-55" name="__codelineno-0-55"></a>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a>    <span class="c1"># If the matrix is positive definite, we can use the Cholesky decomposition. The rows of the lower-triangular factor</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a>    <span class="c1"># are the requested vectors, since ``gram == decomp @ decomp.conj().T``.</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a>    <span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a>        <span class="n">decomp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span><span class="p">(</span><span class="n">gram</span><span class="p">)</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">decomp</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dim</span><span class="p">)]</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a>    <span class="c1"># Otherwise, fall back to a Hermitian eigendecomposition. ``eigh`` (not ``eig``) is correct here because a Gram</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a>    <span class="c1"># matrix is Hermitian; it returns real eigenvalues and orthonormal eigenvectors.</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a>    <span class="k">except</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">:</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a>        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">&quot;Matrix is not positive definite. Using eigendecomposition as alternative.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a>        <span class="n">eig_vals</span><span class="p">,</span> <span class="n">eig_vecs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">gram</span><span class="p">)</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a>        <span class="c1"># Clip eigenvalues that are negative (numerical noise, or a genuinely non-PSD input) to zero so the factor is</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a>        <span class="c1"># well-defined. The reconstructed Gram matrix is then the positive-semidefinite part of the input.</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a>        <span class="n">factor</span> <span class="o">=</span> <span class="n">eig_vecs</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">eig_vals</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)))</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">factor</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dim</span><span class="p">)]</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a>    <span class="c1"># Conjugate the rows so &lt;v_i|v_j&gt; equals gram[i, j].</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a>        <span class="n">decomp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span><span class="p">(</span><span class="n">gram</span><span class="p">)</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">decomp</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:]</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dim</span><span class="p">)]</span>
+<a id="__codelineno-0-60" name="__codelineno-0-60"></a>    <span class="c1"># Otherwise, fall back to a Hermitian eigendecomposition. ``eigh`` (not ``eig``) is correct here because a Gram</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61"></a>    <span class="c1"># matrix is Hermitian; it returns real eigenvalues and orthonormal eigenvectors.</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a>    <span class="k">except</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">:</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a>        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">&quot;Matrix is not positive definite. Using eigendecomposition as alternative.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a>        <span class="n">eig_vals</span><span class="p">,</span> <span class="n">eig_vecs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">gram</span><span class="p">)</span>
+<a id="__codelineno-0-65" name="__codelineno-0-65"></a>        <span class="c1"># Clip eigenvalues that are negative (numerical noise, or a genuinely non-PSD input) to zero so the factor is</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a>        <span class="c1"># well-defined. The reconstructed Gram matrix is then the positive-semidefinite part of the input.</span>
+<a id="__codelineno-0-67" name="__codelineno-0-67"></a>        <span class="n">factor</span> <span class="o">=</span> <span class="n">eig_vecs</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">eig_vals</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)))</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">factor</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:]</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dim</span><span class="p">)]</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

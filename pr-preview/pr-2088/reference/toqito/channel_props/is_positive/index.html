@@ -61,9 +61,9 @@
     
       <link rel="stylesheet" href="../../../../assets/extra.css">
     
-      <link rel="stylesheet" href="../../../../sg_gallery.css">
-    
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
+    
+      <link rel="stylesheet" href="../../../../sg_gallery.css">
     
       <link rel="stylesheet" href="../../../../sg_gallery-rendered-html.css">
     
@@ -11025,7 +11025,8 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">phi</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="numpy.ndarray">ndarray</span></span><span class="p">]],</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">rtol</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">1e-05</span><span class="p">,</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">atol</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">1e-08</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bool">bool</span></span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">dim</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bool">bool</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -11081,6 +11082,17 @@ resolve.</p>
           –
           <div class="doc-md-description">
             <p>The absolute tolerance parameter (default 1e-08).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>dim</code></b>
+              (<code><span title="int">int</span> | <span title="list">list</span>[<span title="int">int</span>] | <span title="numpy.ndarray">ndarray</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The input and output dimensions <code>[d_in, d_out]</code> of a Choi matrix. If <code>None</code>, they are read
+from the Kraus operators, or assumed equal for a Choi matrix.</p>
           </div>
         </li>
     </ul>
@@ -11195,77 +11207,89 @@ that this channel is positive.</p>
 <span class="normal"><a href="#__codelineno-0-76">76</a></span>
 <span class="normal"><a href="#__codelineno-0-77">77</a></span>
 <span class="normal"><a href="#__codelineno-0-78">78</a></span>
-<span class="normal"><a href="#__codelineno-0-79">79</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">is_positive</span><span class="p">(</span>
+<span class="normal"><a href="#__codelineno-0-79">79</a></span>
+<span class="normal"><a href="#__codelineno-0-80">80</a></span>
+<span class="normal"><a href="#__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#__codelineno-0-82">82</a></span>
+<span class="normal"><a href="#__codelineno-0-83">83</a></span>
+<span class="normal"><a href="#__codelineno-0-84">84</a></span>
+<span class="normal"><a href="#__codelineno-0-85">85</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">is_positive</span><span class="p">(</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10"></a>    <span class="n">phi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]],</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11"></a>    <span class="n">rtol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-05</span><span class="p">,</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12"></a>    <span class="n">atol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-08</span><span class="p">,</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Determine whether the given channel is positive.</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    (Section: Linear Maps Of Square Operators from [@watrous2018theory]).</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    A map \(\Phi \in \text{T} \left(\mathcal{X}, \mathcal{Y} \right)\) is *positive* if it</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    holds that</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    \[</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">        \Phi(P) \in \text{Pos}(\mathcal{Y})</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    \]</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    for every positive semidefinite operator \(P \in \text{Pos}(\mathcal{X})\).</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">    A map is positive if and only if its Choi matrix is block positive (i.e. 1-block positive).</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    This is strictly weaker than complete positivity (which corresponds to the Choi matrix being</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    positive semidefinite), so a positive-but-not-completely-positive map such as the transpose</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    map is correctly reported as positive here while `is_completely_positive` reports it as not</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    completely positive.</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">    Note:</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        Deciding block positivity is co-NP-hard in general; this routes through</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        [`is_block_positive`][toqito.matrix_props.is_block_positive.is_block_positive], which uses</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        an S(k)-norm computation and may raise `RuntimeError` for borderline operators it cannot</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        resolve.</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        phi: The channel provided as either a Choi matrix or a list of Kraus operators.</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        rtol: The relative tolerance parameter (default 1e-05).</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        atol: The absolute tolerance parameter (default 1e-08).</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        True if the channel is positive, and False otherwise.</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a>    <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Determine whether the given channel is positive.</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    (Section: Linear Maps Of Square Operators from [@watrous2018theory]).</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    A map \(\Phi \in \text{T} \left(\mathcal{X}, \mathcal{Y} \right)\) is *positive* if it</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">    holds that</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    \[</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        \Phi(P) \in \text{Pos}(\mathcal{Y})</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">    \]</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    for every positive semidefinite operator \(P \in \text{Pos}(\mathcal{X})\).</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    A map is positive if and only if its Choi matrix is block positive (i.e. 1-block positive).</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    This is strictly weaker than complete positivity (which corresponds to the Choi matrix being</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    positive semidefinite), so a positive-but-not-completely-positive map such as the transpose</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    map is correctly reported as positive here while `is_completely_positive` reports it as not</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    completely positive.</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">    Note:</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        Deciding block positivity is co-NP-hard in general; this routes through</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        [`is_block_positive`][toqito.matrix_props.is_block_positive.is_block_positive], which uses</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        an S(k)-norm computation and may raise `RuntimeError` for borderline operators it cannot</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        resolve.</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        phi: The channel provided as either a Choi matrix or a list of Kraus operators.</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        rtol: The relative tolerance parameter (default 1e-05).</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        atol: The absolute tolerance parameter (default 1e-08).</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        dim: The input and output dimensions `[d_in, d_out]` of a Choi matrix. If `None`, they are read</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">            from the Kraus operators, or assumed equal for a Choi matrix.</span>
 <a id="__codelineno-0-46" name="__codelineno-0-46"></a>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        The transpose map is positive but not completely positive. Its Choi matrix is the swap</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">        operator, so we can verify that it is positive even though it is not completely positive.</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">        from toqito.channel_props import is_positive, is_completely_positive</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        from toqito.perms import swap_operator</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">        transpose_choi = swap_operator(2)</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        print(is_positive(transpose_choi), is_completely_positive(transpose_choi))</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        We can also specify the input as a Choi matrix. For instance, consider the Choi matrix</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        corresponding to the \(4\)-dimensional completely depolarizing channel and may verify</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">        that this channel is positive.</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        from toqito.channels import depolarizing</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">        from toqito.channel_props import is_positive</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        print(is_positive(depolarizing(4)))</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        True if the channel is positive, and False otherwise.</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        The transpose map is positive but not completely positive. Its Choi matrix is the swap</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">        operator, so we can verify that it is positive even though it is not completely positive.</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">        from toqito.channel_props import is_positive, is_completely_positive</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        from toqito.perms import swap_operator</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        transpose_choi = swap_operator(2)</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        print(is_positive(transpose_choi), is_completely_positive(transpose_choi))</span>
+<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61"></a>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        We can also specify the input as a Choi matrix. For instance, consider the Choi matrix</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        corresponding to the \(4\)-dimensional completely depolarizing channel and may verify</span>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        that this channel is positive.</span>
+<a id="__codelineno-0-65" name="__codelineno-0-65"></a>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        from toqito.channels import depolarizing</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68"></a><span class="sd">        from toqito.channel_props import is_positive</span>
 <a id="__codelineno-0-69" name="__codelineno-0-69"></a>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a>    <span class="c1"># If the variable `phi` is provided as a list, we assume this is a list</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a>    <span class="c1"># of Kraus operators.</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a>        <span class="n">phi</span> <span class="o">=</span> <span class="n">kraus_to_choi</span><span class="p">(</span><span class="n">phi</span><span class="p">)</span>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a>    <span class="c1"># A positive map is Hermiticity preserving, so its Choi matrix must be Hermitian.</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_hermitian</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">rtol</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">atol</span><span class="p">):</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a>        <span class="k">return</span> <span class="kc">False</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a>    <span class="c1"># The map is positive iff its Choi matrix is block positive (1-block positive).</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a>    <span class="k">return</span> <span class="n">is_block_positive</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">rtol</span><span class="p">)</span>
+<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">        print(is_positive(depolarizing(4)))</span>
+<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-72" name="__codelineno-0-72"></a>
+<a id="__codelineno-0-73" name="__codelineno-0-73"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74"></a>    <span class="c1"># If the variable `phi` is provided as a list, we assume this is a list</span>
+<a id="__codelineno-0-75" name="__codelineno-0-75"></a>    <span class="c1"># of Kraus operators.</span>
+<a id="__codelineno-0-76" name="__codelineno-0-76"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a>        <span class="c1"># Kraus operators map C^{d_in} to C^{d_out}, so take the dimensions from their shape.</span>
+<a id="__codelineno-0-78" name="__codelineno-0-78"></a>        <span class="n">first_op</span> <span class="o">=</span> <span class="n">phi</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">phi</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="n">phi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-0-79" name="__codelineno-0-79"></a>        <span class="n">dim</span> <span class="o">=</span> <span class="p">[</span><span class="n">first_op</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">first_op</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80"></a>        <span class="n">phi</span> <span class="o">=</span> <span class="n">kraus_to_choi</span><span class="p">(</span><span class="n">phi</span><span class="p">)</span>
+<a id="__codelineno-0-81" name="__codelineno-0-81"></a>    <span class="c1"># A positive map is Hermiticity preserving, so its Choi matrix must be Hermitian.</span>
+<a id="__codelineno-0-82" name="__codelineno-0-82"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_hermitian</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">rtol</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">atol</span><span class="p">):</span>
+<a id="__codelineno-0-83" name="__codelineno-0-83"></a>        <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-0-84" name="__codelineno-0-84"></a>    <span class="c1"># The map is positive iff its Choi matrix is block positive (1-block positive).</span>
+<a id="__codelineno-0-85" name="__codelineno-0-85"></a>    <span class="k">return</span> <span class="n">is_block_positive</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="n">dim</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">rtol</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
