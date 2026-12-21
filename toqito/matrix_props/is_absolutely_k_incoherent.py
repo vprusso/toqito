@@ -85,13 +85,13 @@ def is_absolutely_k_incoherent(mat: np.ndarray, k: int, tol: float = 1e-15) -> b
             return True
 
     # [1] Theorem 5: Check if the largest eigenvalue meets the condition.
-    if lmax <= 1 / (n - k + 1):
+    if lmax <= 1 / (n - k + 1) + tol:
         return True
 
     if k == 2:
         # [1] Theorem 7: Use the Frobenius norm condition.
         frob_norm_sq = np.linalg.norm(mat, "fro") ** 2
-        if frob_norm_sq <= 1 / (n - 1):
+        if frob_norm_sq <= 1 / (n - 1) + tol:
             return True
         elif n <= 3:
             return False
