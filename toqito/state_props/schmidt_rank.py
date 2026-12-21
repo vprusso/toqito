@@ -37,7 +37,7 @@ def schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = Non
     determined as the number of Schmidt coefficients larger than `tol`.
 
     Args:
-        rho: A bipartite vector or matrix to have its Schmidt rank computed.
+        rho: A bipartite state vector (flat, row, or column) or an operator.
         dim: A 1-by-2 vector or matrix.
 
     Returns:
@@ -88,12 +88,12 @@ def schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = Non
             return _operator_schmidt_rank(rho, dim)
 
     # Otherwise, compute the Schmidt rank for the vector.
-    slv = int(np.round(np.sqrt(len(rho))))
+    slv = int(np.round(np.sqrt(rho.size)))
 
     if dim is None:
         dim = slv
     if isinstance(dim, int):
-        dim = np.array([dim, len(rho) / dim], dtype=int)
+        dim = np.array([dim, rho.size / dim], dtype=int)
         dim[1] = np.round(dim[1])
 
     return np.linalg.matrix_rank(np.reshape(rho, dim))
