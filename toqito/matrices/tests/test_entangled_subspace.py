@@ -52,6 +52,27 @@ def test_schmidt_rank_exceeds_r(dim, local_dim, r):
         assert sr > r, f"Column {col} has Schmidt rank {sr}, expected > {r}"
 
 
+@pytest.mark.parametrize(
+    "dim, local_dim, r",
+    [
+        (1, [2, 3], 1),
+        (2, [2, 3], 1),
+        (2, [3, 2], 1),
+        (4, [3, 4], 1),
+        (6, [3, 4], 1),
+        (6, [4, 3], 1),
+        (2, [3, 4], 2),
+        (4, [2, 5], 1),
+    ],
+)
+def test_schmidt_rank_exceeds_r_rectangular(dim, local_dim, r):
+    """Unequal local dimensions: every column should have Schmidt rank > r in the A x B ordering."""
+    E = entangled_subspace(dim, local_dim, r)
+    for col in range(dim):
+        sr = schmidt_rank(E[:, col].reshape(-1, 1), local_dim)
+        assert sr > r, f"Column {col} has Schmidt rank {sr}, expected > {r}"
+
+
 def test_max_dimension_3x3():
     """Maximum 1-entangled subspace in 3x3 is (3-1)*(3-1) = 4."""
     E = entangled_subspace(4, 3, 1)

@@ -28,13 +28,14 @@ states_unambiguous = [
 
 # Mixed states for unambiguous discrimination
 states_unambiguous_mixed = [
-    # Two orthogonal mixed states (Werner-like states)
+    # Full-rank mixed states have trivial kernels, so no nonzero POVM element can satisfy
+    # Tr(M_i rho_j) = 0 for i != j; the unambiguous discrimination probability is 0.0.
     (
         [
             0.7 * np.array([[1.0, 0.0], [0.0, 0.0]]) + 0.3 * np.eye(2) / 2,
             0.7 * np.array([[0.0, 0.0], [0.0, 1.0]]) + 0.3 * np.eye(2) / 2,
         ],
-        0.49,
+        0.0,
     ),
 ]
 
@@ -183,6 +184,44 @@ def test_unambiguous_primal_accepts_1d_vectors():
     np.testing.assert_allclose(sum(measurements), np.eye(2), atol=1e-6)
 
 
+def test_unambiguous_density_matrices_match_kets():
+    """Unambiguous discrimination of pure density matrices must match ket inputs (#2089)."""
+    kets = [np.array([[1.0], [0.0]]), np.array([[1.0], [1.0]]) / np.sqrt(2)]
+    dms = [to_density_matrix(k) for k in kets]
+    expected = 1.0 - 1.0 / np.sqrt(2)
+
+    primal_val, measurements = state_distinguishability(dms, strategy="unambiguous", primal_dual="primal")
+    dual_val, _ = state_distinguishability(dms, strategy="unambiguous", primal_dual="dual")
+
+    np.testing.assert_allclose(primal_val, expected, atol=1e-6)
+    np.testing.assert_allclose(dual_val, expected, atol=1e-6)
+    np.testing.assert_allclose(sum(measurements), np.eye(2), atol=1e-6)
+    for i, dm in enumerate(dms):
+        for j, m_j in enumerate(measurements[1:]):
+            if i != j:
+                np.testing.assert_allclose(np.trace(m_j @ dm), 0.0, atol=1e-6)
+
+
+def test_unambiguous_rank_deficient_mixed_states():
+    """Rank-deficient mixed states with orthogonal kernel support yield matching primal/dual."""
+    b0, b1, b2 = standard_basis(3)
+    plus_02 = (b0 + b2) / np.sqrt(2)
+    rho0 = 0.6 * (b0 @ b0.conj().T) + 0.4 * (b1 @ b1.conj().T)
+    rho1 = 0.5 * (plus_02 @ plus_02.conj().T) + 0.5 * (b1 @ b1.conj().T)
+    dms = [rho0, rho1]
+
+    primal_val, measurements = state_distinguishability(dms, strategy="unambiguous", primal_dual="primal")
+    dual_val, _ = state_distinguishability(dms, strategy="unambiguous", primal_dual="dual")
+
+    assert primal_val > 0.1
+    np.testing.assert_allclose(primal_val, dual_val, atol=1e-6)
+    np.testing.assert_allclose(sum(measurements), np.eye(3), atol=1e-6)
+    for m in measurements:
+        assert np.all(np.linalg.eigvalsh(m) >= -1e-7)
+    np.testing.assert_allclose(np.trace(measurements[1] @ rho1), 0.0, atol=1e-6)
+    np.testing.assert_allclose(np.trace(measurements[2] @ rho0), 0.0, atol=1e-6)
+
+
 # |00> and |01> differ only on the second qubit, so measuring it distinguishes them
 # perfectly. The optimal POVM is a pair of product projectors, which is its own partial
 # transpose, so the PPT constraint is not binding and the value is exactly 1.
@@ -282,3 +321,23 @@ def test_two_state_closed_form_independent_of_primal_dual():
     val_primal, _ = state_distinguishability(vectors, primal_dual="primal")
     val_dual, _ = state_distinguishability(vectors, primal_dual="dual")
     assert abs(val_primal - val_dual) <= 1e-9
+
+
+def test_unambiguous_density_matrices_single_and_partial_kernel():
+    """Cover single-state and partial-kernel density-matrix unambiguous discrimination."""
+    rho_0 = to_density_matrix(e_0)
+    val_single_p, meas_single = state_distinguishability([rho_0], strategy="unambiguous", primal_dual="primal")
+    val_single_d, _ = state_distinguishability([rho_0], strategy="unambiguous", primal_dual="dual")
+    np.testing.assert_allclose(val_single_p, 1.0, atol=1e-6)
+    np.testing.assert_allclose(val_single_d, 1.0, atol=1e-6)
+    np.testing.assert_allclose(np.trace(meas_single[1] @ rho_0), 1.0, atol=1e-6)
+    np.testing.assert_allclose(sum(meas_single), np.eye(2), atol=1e-6)
+
+    # State 0 has trivial common kernel (ker(I/2) = {0}), while state 1 has ker(|0><0|) = span(|1>).
+    dms = [rho_0, np.eye(2, dtype=complex) / 2]
+    val_p, meas_p = state_distinguishability(dms, strategy="unambiguous", primal_dual="primal")
+    val_d, _ = state_distinguishability(dms, strategy="unambiguous", primal_dual="dual")
+    np.testing.assert_allclose(val_p, 0.25, atol=1e-6)
+    np.testing.assert_allclose(val_d, 0.25, atol=1e-6)
+    np.testing.assert_allclose(meas_p[1], np.zeros((2, 2)), atol=1e-6)
+    np.testing.assert_allclose(sum(meas_p), np.eye(2), atol=1e-6)
