@@ -13,6 +13,7 @@ from toqito.state_opt.state_distinguishability import (
     _min_error_dual,
     _min_error_primal,
     _min_error_two_state_closed_form,
+    _solve_problem,
     _validate_ppt_params,
 )
 
@@ -254,9 +255,10 @@ def state_exclusion(
         ```
 
         !!! Note
-            If you encounter a `ZeroDivisionError` or an `ArithmeticError` when using cvxopt as a solver (which is the
-            default), you might want to set the `abs_ipm_opt_tol` option to a lower value (the default being `1e-8`) or
-            to set the `cvxopt_kktsolver` option to `ldl`.
+            If the Cholesky factorization in cvxopt's default KKT solver fails with an `ArithmeticError`, the problem
+            is retried once with `cvxopt_kktsolver="ldl"`. A supplied `cvxopt_kktsolver` is never overridden. If you
+            encounter a `ZeroDivisionError`, or the retry also fails, you might want to set the `abs_ipm_opt_tol`
+            option to a lower value (the default being `1e-8`).
 
             See https://gitlab.com/picos-api/picos/-/issues/341
 
@@ -402,7 +404,7 @@ def _ppt_min_error_primal(
     dms = [to_density_matrix(vector) for vector in vectors]
 
     problem.set_objective("min", np.real(picos.sum([(probs[i] * dms[i] | measurements[i]) for i in range(n)])))
-    solution = problem.solve(solver=solver, **kwargs)
+    solution = _solve_problem(problem, solver, **kwargs)
     return solution.value, measurements
 
 
@@ -432,7 +434,7 @@ def _ppt_min_error_dual(
         )
 
     problem.set_objective("max", picos.trace(y_var))
-    solution = problem.solve(solver=solver, primals=None, **kwargs)
+    solution = _solve_problem(problem, solver, primals=None, **kwargs)
     measurements = [constraint.dual for constraint in dual_cone_constraints]
 
     return solution.value, measurements
@@ -489,7 +491,7 @@ def _solve_unambiguous_primal(
         problem.add_constraint(pt_inc >> 0)
 
     problem.set_objective("min", picos.trace(picos.Constant(sum_dms) * inconclusive).real)
-    solution = problem.solve(solver=solver, **kwargs)
+    solution = _solve_problem(problem, solver, **kwargs)
 
     conclusive_measurements = [embedded.get(i, zero_expr) for i in range(n)]
     return float(np.real(solution.value)), conclusive_measurements + [inconclusive]
@@ -564,7 +566,7 @@ def _unambiguous_dual(
     )
 
     problem.set_objective("max", 1 - picos.trace(lagrangian_variable_big_n))
-    solution = problem.solve(solver=solver, primals=None, **kwargs)
+    solution = _solve_problem(problem, solver, primals=None, **kwargs)
 
     return solution.value, (lagrangian_variable_big_n, lagrangian_variables_a)
 
@@ -604,7 +606,7 @@ def _ppt_unambiguous_dual(
         )
 
     problem.set_objective("max", picos.trace(y_var))
-    solution = problem.solve(solver=solver, primals=None, **kwargs)
+    solution = _solve_problem(problem, solver, primals=None, **kwargs)
 
     return solution.value, (y_var, lagrangian_variables_a)
 
