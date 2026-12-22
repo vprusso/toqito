@@ -57,6 +57,12 @@ def test_state_distinguishability_min_error(vectors, probs, solver, primal_dual,
     assert abs(val - expected_result) <= 1e-8
 
 
+def test_state_distinguishability_vector_with_density_matrix():
+    """A pure state vector and the density matrix of a mixed state can be in one list."""
+    val, _ = state_distinguishability([np.array([[1], [0]]), np.eye(2) / 2])
+    assert val == pytest.approx(3 / 4)
+
+
 @pytest.mark.parametrize("vectors, expected_result", states_unambiguous)
 @pytest.mark.parametrize("solver", solvers)
 @pytest.mark.parametrize("primal_dual", primal_duals)

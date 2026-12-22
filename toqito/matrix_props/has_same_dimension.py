@@ -56,14 +56,14 @@ def has_same_dimension(items: list[np.ndarray]) -> bool:
         raise ValueError("The list is empty.")
 
     first_item = items[0]
-    # Checking for numpy array to handle matrix case
-    if isinstance(first_item[0], np.ndarray):
+    # Checking for numpy array to handle the case of a non-square matrix
+    if isinstance(first_item[0], np.ndarray) and len(first_item) != len(first_item[0]):
         expected_dim = len(first_item) * len(first_item[0])
     else:
         expected_dim = len(first_item)
 
     for item in items[1:]:
-        if isinstance(item[0], np.ndarray):
+        if isinstance(item[0], np.ndarray) and len(item) != len(item[0]):
             dim = len(item) * len(item[0])
         else:
             dim = len(item)
