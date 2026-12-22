@@ -135,6 +135,10 @@ def test_evaluate_relative_entropy_integral_complex_hermitian():
         ([0.75, 0.25], [0.5, 0.5]),
         ([0.7, 0.3], [0.4, 0.6]),
         ([0.9, 0.1], [0.5, 0.5]),
+        # Positive semidefinite matrices whose traces are not one.
+        ([1.5, 0.5], [0.5, 0.5]),
+        ([0.7, 0.3], [1.0, 1.0]),
+        ([1.4, 0.6], [1.5, 0.5]),
     ],
 )
 def test_evaluate_relative_entropy_integral_matches_closed_form(diag_x, diag_y):
