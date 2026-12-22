@@ -20,6 +20,12 @@ amp_damp_2_kraus = amplitude_damping(gamma=0.35, return_kraus_ops=True)
 ph_damp_1 = kraus_to_choi(phase_damping(gamma=0.22, return_kraus_ops=True))
 ph_damp_2 = kraus_to_choi(phase_damping(gamma=0.35, return_kraus_ops=True))
 
+# Channels with orthogonal outputs for the input |0>: one keeps the state, the other always returns the last level.
+keep_2_to_3 = kraus_to_choi([np.eye(3)[:, :2]])
+last_2_to_3 = kraus_to_choi([np.outer(np.eye(3)[2], np.eye(2)[i]) for i in range(2)])
+keep_3_to_3 = kraus_to_choi([np.eye(3)])
+last_3_to_3 = kraus_to_choi([np.outer(np.eye(3)[2], np.eye(3)[i]) for i in range(3)])
+
 
 @pytest.mark.parametrize(
     "test_input_1, test_input_2, prior_prob, dim, expected",
@@ -36,6 +42,10 @@ ph_damp_2 = kraus_to_choi(phase_damping(gamma=0.35, return_kraus_ops=True))
         (amp_damp_1_kraus, amp_damp_2, [1.0, 0.0], [2, 2], 1),
         # Unnormalized weights are accepted and normalized internally ([2, 8] -> [0.2, 0.8]).
         (amp_damp_1, amp_damp_2, [2, 8], [2, 2], 0.8),
+        # Unequal input and output dimensions.
+        (keep_2_to_3, last_2_to_3, [0.5, 0.5], [2, 3], 1),
+        # The trace channel from dimension 4 to 1 twice: only the prior helps, although 4 is also 2 * 2.
+        (np.eye(4), np.eye(4), [0.7, 0.3], [4, 1], 0.7),
     ],
 )
 def test_channel_distinguishability_bayesian(test_input_1, test_input_2, prior_prob, dim, expected):
@@ -52,6 +62,10 @@ def test_channel_distinguishability_bayesian(test_input_1, test_input_2, prior_p
         (amp_damp_1, amp_damp_2, None, [2, 2], "dual", 0.55),
         # Distinguishing two phase damping channels.
         (ph_damp_1, ph_damp_2, None, [2, 2], "primal", 0.51),
+        # Channels that are not between qubits.
+        (keep_2_to_3, last_2_to_3, None, [2, 3], "dual", 1),
+        (keep_3_to_3, last_3_to_3, None, [3, 3], "dual", 1),
+        (dephasing(3), depolarizing(3), None, [3, 3], "dual", 3 / 4),
     ],
 )
 def test_channel_distinguishability_minimax(test_input_1, test_input_2, prior_prob, dim, primal_dual, expected):
