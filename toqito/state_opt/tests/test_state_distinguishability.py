@@ -5,6 +5,7 @@ import pytest
 
 from toqito.matrices import standard_basis
 from toqito.matrix_ops import to_density_matrix
+from toqito.rand import random_state_vector
 from toqito.state_opt import state_distinguishability
 from toqito.states import bb84, bell
 
@@ -341,3 +342,28 @@ def test_unambiguous_density_matrices_single_and_partial_kernel():
     np.testing.assert_allclose(val_d, 0.25, atol=1e-6)
     np.testing.assert_allclose(meas_p[1], np.zeros((2, 2)), atol=1e-6)
     np.testing.assert_allclose(sum(meas_p), np.eye(2), atol=1e-6)
+
+
+@pytest.mark.parametrize("primal_dual", primal_duals)
+def test_min_error_operators_attain_value_for_complex_states(primal_dual):
+    """The returned operators attain the reported value when the states are complex."""
+    states = [np.array([[1], [0]]), np.array([[1], [1]]) / np.sqrt(2), np.array([[1], [1j]]) / np.sqrt(2)]
+    value, measurements = state_distinguishability(states, primal_dual=primal_dual)
+    attained = sum(np.trace(np.array(m) @ to_density_matrix(s)).real for m, s in zip(measurements, states)) / 3
+    np.testing.assert_allclose(attained, value, atol=1e-5)
+
+
+@pytest.mark.parametrize("primal_dual", primal_duals)
+def test_ppt_operators_attain_value_for_complex_states(primal_dual):
+    """The returned PPT operators attain the reported value when the states are complex."""
+    states = [random_state_vector(4, seed=seed) for seed in range(3)]
+    value, measurements = state_distinguishability(
+        states,
+        measurement="ppt",
+        subsystems=[0],
+        dimensions=[2, 2],
+        primal_dual=primal_dual,
+        max_iterations=_PPT_MAX_ITERATIONS,
+    )
+    attained = sum(np.trace(np.array(m) @ to_density_matrix(s)).real for m, s in zip(measurements, states)) / 3
+    np.testing.assert_allclose(attained, value, atol=1e-5)
