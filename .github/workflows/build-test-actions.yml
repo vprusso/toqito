@@ -48,7 +48,12 @@ jobs:
       matrix:
         # Add versions here to expand support matrix
         python-version: ["3.12", "3.13", "3.14"]
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
+        # macOS runners are scarce, so macOS tests only the newest supported Python.
+        # Keep this entry in step with the list above.
+        include:
+          - python-version: "3.14"
+            os: macos-latest
     runs-on: ${{ matrix.os }}
     env:
       PYTHON: ${{ matrix.python-version }}
