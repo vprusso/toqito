@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from toqito.state_props import negativity
+from toqito.states import bell
 
 
 @pytest.mark.parametrize(
@@ -44,3 +45,9 @@ def test_negativity_invalid_input(rho, dim):
     """Test function works as expected for an invalid input."""
     with np.testing.assert_raises(ValueError):
         negativity(rho, dim)
+
+
+def test_negativity_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    vec = bell(0).ravel()
+    np.testing.assert_allclose(negativity(vec, np.int64(2)), negativity(vec, 2))

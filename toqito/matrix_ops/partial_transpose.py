@@ -14,7 +14,7 @@ from toqito.perms import permute_systems
 def partial_transpose(
     rho: np.ndarray | Expression | Variable,
     sys: list[int] | np.ndarray | int | None = None,
-    dim: list[int] | np.ndarray | None = None,
+    dim: int | list[int] | np.ndarray | None = None,
 ) -> np.ndarray | Expression:
     r"""Compute the partial transpose of a matrix [@wikipediapereshorodecki].
 
@@ -123,10 +123,8 @@ def partial_transpose(
 
     if dim is None:
         dim = np.array([[sqrt_rho_dims[0], sqrt_rho_dims[0]], [sqrt_rho_dims[1], sqrt_rho_dims[1]]])
-    if isinstance(dim, float):
-        dim = np.array([dim])
-    if isinstance(dim, list):
-        dim = np.array(dim)
+    # Copy `dim`, since its entries are swapped below, and treat a scalar as a one-entry vector.
+    dim = np.array(dim, ndmin=1)
     if isinstance(sys, list):
         sys = np.array(sys)
     if isinstance(sys, int):

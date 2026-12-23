@@ -53,7 +53,7 @@ def sk_vector_norm(rho: np.ndarray, k: int = 1, dim: int | list[int] | None = No
     # Set default dimension if none was provided.
     if dim is None:
         dim_val = int(np.round(np.sqrt(dim_xy)))
-    elif isinstance(dim, int):
+    elif isinstance(dim, (int, np.integer)):
         dim_val = dim
     else:
         dim_val = None

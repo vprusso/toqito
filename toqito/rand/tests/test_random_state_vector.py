@@ -127,3 +127,13 @@ def test_random_state_vector_invalid_bipartite_shape_for_k_param():
     """When k_param > 0 the dimension sequence must describe a bipartite system."""
     with pytest.raises(ValueError, match="When k_param > 0"):
         random_state_vector([2, 2, 2], k_param=1)
+
+
+def test_random_state_vector_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    np.testing.assert_array_equal(random_state_vector(np.int64(2), seed=7), random_state_vector(2, seed=7))
+
+
+def test_random_state_vector_numpy_array_dim():
+    """An array of dimensions gives the same result as a list."""
+    np.testing.assert_array_equal(random_state_vector(np.array([2, 2]), seed=7), random_state_vector([2, 2], seed=7))

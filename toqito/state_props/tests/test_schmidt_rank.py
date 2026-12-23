@@ -119,3 +119,9 @@ def test_schmidt_rank_operator_rectangular_subsystems():
     b_1, b_2 = rng.random((3, 2)), rng.random((3, 2))
     np.testing.assert_equal(schmidt_rank(np.kron(a_1, b_1), dim), 1)
     np.testing.assert_equal(schmidt_rank(np.kron(a_1, b_1) + np.kron(a_2, b_2), dim), 2)
+
+
+def test_schmidt_rank_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    vec = bell(0).ravel()
+    np.testing.assert_allclose(schmidt_rank(vec, np.int64(2)), schmidt_rank(vec, 2))
