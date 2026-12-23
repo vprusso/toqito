@@ -56,3 +56,8 @@ def test_seed(dim, is_real, expected):
     """Test that the function returns the expected output when seeded."""
     mat = random_unitary(dim=dim, is_real=is_real, seed=124)
     assert_allclose(mat, expected, rtol=1e-05)
+
+
+def test_random_unitary_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    np.testing.assert_array_equal(random_unitary(np.int64(2), seed=7), random_unitary(2, seed=7))

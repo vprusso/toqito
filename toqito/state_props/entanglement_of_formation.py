@@ -62,7 +62,7 @@ def entanglement_of_formation(rho: np.ndarray, dim: list[int] | int | None = Non
 
     if dim is None:
         dim_int = round_dim
-    elif isinstance(dim, int):
+    elif isinstance(dim, (int, np.integer)):
         dim_int = dim
     else:
         dim_int = None

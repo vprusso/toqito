@@ -55,7 +55,7 @@ def negativity(rho: np.ndarray, dim: list[int] | int | None = None) -> float | n
         dim = np.array(dim)
 
     # Allow the user to enter a single number for dim.
-    if isinstance(dim, int):
+    if isinstance(dim, (int, np.integer)):
         dim = np.array([dim, rho_dims[0] / dim])
         if abs(dim[1] - np.round(dim[1])) >= 2 * rho_dims[0] * np.finfo(float).eps:
             raise ValueError(

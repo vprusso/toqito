@@ -142,7 +142,7 @@ def channel_dim(
 
 def _expand_dim(dim: int | list | np.ndarray) -> np.ndarray:
     # user just entered a single number for DIM
-    if isinstance(dim, int):
+    if isinstance(dim, (int, np.integer)):
         return np.array([[dim, dim], [dim, dim]])
 
     dim = np.array(dim)

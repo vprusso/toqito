@@ -7,7 +7,10 @@ from toqito.matrix_props import is_positive_semidefinite
 
 
 def is_ppt(
-    mat: np.ndarray, sys: int = 2, dim: int | list[int] | np.ndarray | None = None, tol: float | None = None
+    mat: np.ndarray,
+    sys: int | list[int] | np.ndarray = 2,
+    dim: int | list[int] | np.ndarray | None = None,
+    tol: float | None = None,
 ) -> bool:
     r"""Determine whether or not a matrix has positive partial transpose [@wikipediapereshorodecki].
 
@@ -87,4 +90,4 @@ def is_ppt(
         ]
     if tol is None:
         tol = np.sqrt(eps)
-    return is_positive_semidefinite(partial_transpose(mat, [sys - 1], dim), tol)
+    return is_positive_semidefinite(partial_transpose(mat, [int(s) - 1 for s in np.atleast_1d(sys)], dim), tol)

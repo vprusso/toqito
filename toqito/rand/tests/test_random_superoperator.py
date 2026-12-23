@@ -70,3 +70,8 @@ def test_zero_dim_raises():
     """Zero dimension should raise ValueError."""
     with pytest.raises(ValueError):
         random_superoperator(0)
+
+
+def test_random_superoperator_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    np.testing.assert_array_equal(random_superoperator(np.int64(2), seed=7), random_superoperator(2, seed=7))

@@ -81,3 +81,9 @@ def test_entanglement_of_formation_row_vector_unequal_dims():
     vec = np.array([1, 0, 0, 0, 1, 0]) / np.sqrt(2)
     np.testing.assert_allclose(entanglement_of_formation(vec.reshape(1, -1), [2, 3]), 1)
     np.testing.assert_allclose(entanglement_of_formation(vec, [2, 3]), 1)
+
+
+def test_entanglement_of_formation_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    vec = bell(0).ravel()
+    np.testing.assert_allclose(entanglement_of_formation(vec, np.int64(2)), entanglement_of_formation(vec, 2))
