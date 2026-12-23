@@ -392,16 +392,19 @@ def _ppt_min_error_primal(
 ) -> tuple[float, list[picos.HermitianVariable]]:
     """Find the primal problem for minimum-error quantum state exclusion SDP with PPT constraints."""
     n = len(vectors)
+    dms = [to_density_matrix(vector) for vector in vectors]
+
+    if n == 1:
+        return float(probs[0] * np.real(np.trace(dms[0]))), [picos.I(dim)]
+
     problem = picos.Problem()
-    measurements = [picos.HermitianVariable(f"M[{i}]", (dim, dim)) for i in range(n)]
+    measurements = [picos.HermitianVariable(f"M[{i}]", (dim, dim)) for i in range(n - 1)]
+    measurements.append(picos.I(dim) - picos.sum(measurements))
 
     problem.add_list_of_constraints([meas >> 0 for meas in measurements])
     problem.add_list_of_constraints(
         [picos.partial_transpose(meas, subsystems=subsystems, dimensions=dimensions) >> 0 for meas in measurements]
     )
-    problem.add_constraint(picos.sum(measurements) == picos.I(dim))
-
-    dms = [to_density_matrix(vector) for vector in vectors]
 
     problem.set_objective("min", np.real(picos.sum([(probs[i] * dms[i] | measurements[i]) for i in range(n)])))
     solution = _solve_problem(problem, solver, **kwargs)

@@ -367,3 +367,21 @@ def test_ppt_operators_attain_value_for_complex_states(primal_dual):
     )
     attained = sum(np.trace(np.array(m) @ to_density_matrix(s)).real for m, s in zip(measurements, states)) / 3
     np.testing.assert_allclose(attained, value, atol=1e-5)
+    
+def test_trine_states_min_error_primal():
+    """The primal SDP correctly solves the symmetric trine-state ensemble."""
+    vectors = [
+        np.array([[1.0], [0.0]]),
+        np.array([[-0.5], [np.sqrt(3) / 2]]),
+        np.array([[-0.5], [-np.sqrt(3) / 2]]),
+    ]
+
+    value, measurements = state_distinguishability(
+        vectors,
+        probs=[1 / 3, 1 / 3, 1 / 3],
+        strategy="min_error",
+        primal_dual="primal",
+    )
+
+    assert value == pytest.approx(2 / 3, abs=1e-6)
+    assert np.allclose(sum(measurements), np.eye(2), atol=1e-6)
