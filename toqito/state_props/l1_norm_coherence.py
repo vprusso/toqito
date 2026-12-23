@@ -19,8 +19,7 @@ def l1_norm_coherence(rho: np.ndarray) -> float:
     in the standard basis.
 
     The \(\ell_1\)-norm of coherence is the sum of the absolute values of
-    the sum of the absolute values of the off-diagonal entries of the density
-    matrix `rho` in the standard basis.
+    the off-diagonal entries of the density matrix `rho` in the standard basis.
 
     This function was adapted from QETLAB [@qetlablink].
 
@@ -46,4 +45,4 @@ def l1_norm_coherence(rho: np.ndarray) -> float:
 
     """
     rho = to_density_matrix(rho)
-    return np.sum(np.sum(np.abs(rho))) - np.trace(rho)
+    return float(np.sum(np.abs(rho)) - np.sum(np.abs(np.diag(rho))))
