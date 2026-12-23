@@ -121,6 +121,18 @@ def test_schmidt_decomposition_input_dim(
     np.testing.assert_allclose(calculated_vt_mat, expected_vt_mat, atol=0.1)
 
 
+@pytest.mark.parametrize(
+    "state, dim, max_terms",
+    [(np.arange(8.0), [2, 4], 2), (np.arange(36.0).reshape(6, 6), [2, 3], 4)],
+)
+def test_schmidt_decomposition_oversized_k(state, dim, max_terms):
+    """Requesting extra terms should still give a complete decomposition with matching factors."""
+    coeffs, left, right = schmidt_decomposition(state, dim, k_param=max_terms + 1)
+    assert len(coeffs) == left.shape[-1] == right.shape[-1] == max_terms
+    reconstructed = sum(coeffs[i, 0] * np.kron(left[..., i], right[..., i]) for i in range(max_terms))
+    np.testing.assert_allclose(reconstructed, state, atol=1e-12)
+
+
 def test_schmidt_decomp_random_state():
     """Test for random state."""
     rho = random_state_vector(8)

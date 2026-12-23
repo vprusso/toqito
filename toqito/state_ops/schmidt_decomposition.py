@@ -83,7 +83,7 @@ def schmidt_decomposition(
             return _operator_schmidt_decomposition(rho, dim, k_param)
 
     dims = _partition(rho.size, dim)
-    u_mat, singular_vals, vt_mat = np.linalg.svd(rho.reshape(dims[::-1], order="F"))
+    u_mat, singular_vals, vt_mat = np.linalg.svd(rho.reshape(dims[::-1], order="F"), full_matrices=False)
 
     # Otherwise, use lots of Schmidt coefficients.
     # After taking the transpose, the columns of `vt_mat` are actually the
