@@ -11035,8 +11035,7 @@ defined as</p>
 <p>where <span class="arithmatex">\(\rho_{i,j}\)</span> is the <span class="arithmatex">\((i,j)^{th}\)</span>-entry of <span class="arithmatex">\(\rho\)</span>
 in the standard basis.</p>
 <p>The <span class="arithmatex">\(\ell_1\)</span>-norm of coherence is the sum of the absolute values of
-the sum of the absolute values of the off-diagonal entries of the density
-matrix <code>rho</code> in the standard basis.</p>
+the off-diagonal entries of the density matrix <code>rho</code> in the standard basis.</p>
 <p>This function was adapted from QETLAB <sup><a id="cite-toqito-state_props-l1_norm_coherence-l1_norm_coherence-2" href="#ref-toqito-state_props-l1_norm_coherence-l1_norm_coherence-2">2</a></sup>.</p>
 
 
@@ -11125,8 +11124,7 @@ same absolute value.</p>
 <span class="normal"><a href="#__codelineno-0-45">45</a></span>
 <span class="normal"><a href="#__codelineno-0-46">46</a></span>
 <span class="normal"><a href="#__codelineno-0-47">47</a></span>
-<span class="normal"><a href="#__codelineno-0-48">48</a></span>
-<span class="normal"><a href="#__codelineno-0-49">49</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">l1_norm_coherence</span><span class="p">(</span><span class="n">rho</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="normal"><a href="#__codelineno-0-48">48</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">l1_norm_coherence</span><span class="p">(</span><span class="n">rho</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Compute the l1-norm of coherence of a quantum state [@rana2017logarithmic].</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    The \(\ell_1\)-norm of coherence of a quantum state \(\rho\) is</span>
@@ -11140,34 +11138,33 @@ same absolute value.</p>
 <a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    in the standard basis.</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20"></a>
 <a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    The \(\ell_1\)-norm of coherence is the sum of the absolute values of</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    the sum of the absolute values of the off-diagonal entries of the density</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    matrix `rho` in the standard basis.</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    This function was adapted from QETLAB [@qetlablink].</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        rho: A matrix or vector.</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        The l1-norm coherence of `rho`.</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        The largest possible value of the \(\ell_1\)-norm of coherence on</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        \(d\)-dimensional states is \(d-1\), and is attained exactly by</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        the &quot;maximally coherent states&quot;: pure states whose entries all have the</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        same absolute value.</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        from toqito.state_props import l1_norm_coherence</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        # Maximally coherent state.</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        v = np.ones((3,1))/np.sqrt(3)</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        print(l1_norm_coherence(v))</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a>    <span class="n">rho</span> <span class="o">=</span> <span class="n">to_density_matrix</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">rho</span><span class="p">)))</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    the off-diagonal entries of the density matrix `rho` in the standard basis.</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">    This function was adapted from QETLAB [@qetlablink].</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        rho: A matrix or vector.</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        The l1-norm coherence of `rho`.</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        The largest possible value of the \(\ell_1\)-norm of coherence on</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        \(d\)-dimensional states is \(d-1\), and is attained exactly by</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        the &quot;maximally coherent states&quot;: pure states whose entries all have the</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        same absolute value.</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        from toqito.state_props import l1_norm_coherence</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        # Maximally coherent state.</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        v = np.ones((3,1))/np.sqrt(3)</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        print(l1_norm_coherence(v))</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a>    <span class="n">rho</span> <span class="o">=</span> <span class="n">to_density_matrix</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a>    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">rho</span><span class="p">))</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">rho</span><span class="p">))))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
