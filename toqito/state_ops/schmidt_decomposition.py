@@ -1,10 +1,30 @@
 """Schmidt decomposition operation computes the schmidt decomposition of a quantum state or an operator."""
 
+from math import isqrt
+
 import numpy as np
 
 
+def _partition(size: int, dim: object) -> np.ndarray:
+    """Resolve two positive subsystem dimensions for one axis."""
+    if dim is None:
+        side = isqrt(size)
+        dim = (side, side)
+    values = np.asarray(dim)
+    if values.dtype.kind not in "iuf" or not np.all(np.isfinite(values)):
+        raise ValueError("dim must contain finite numbers.")
+    if np.any(values <= 0) or np.any(values != np.floor(values)):
+        raise ValueError("dim must contain positive integers.")
+    if values.ndim == 0:
+        first = int(values.item())
+        values = np.array([first, size // first])
+    if values.shape != (2,) or int(values[0]) * int(values[1]) != size:
+        raise ValueError(f"dim must specify two factors of {size}.")
+    return values.astype(int)
+
+
 def schmidt_decomposition(
-    rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None, k_param: int = 0
+    rho: np.ndarray, dim: int | tuple[int, int] | list[int] | np.ndarray | None = None, k_param: int = 0
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     r"""Compute the Schmidt decomposition of a bipartite vector [@wikipediaschmidt].
 
@@ -18,7 +38,7 @@ def schmidt_decomposition(
         The Schmidt decomposition of the `rho` input.
 
     Raises:
-        ValueError: If matrices are not of equal dimension.
+        ValueError: If dim does not specify a compatible bipartition.
 
     Examples:
         Consider the \(3\)-dimensional maximally entangled state:
@@ -62,18 +82,8 @@ def schmidt_decomposition(
         if rho.shape[0] != 1 and rho.shape[1] != 1:
             return _operator_schmidt_decomposition(rho, dim, k_param)
 
-    if dim is None:
-        dim = np.round(np.sqrt(rho.size))
-    if isinstance(dim, list):
-        dim = np.array(dim)
-
-    # Allow the user to enter a single number for `dim`.
-    if isinstance(dim, (int, float, np.integer, np.floating)):
-        dim = np.array([dim, rho.size / dim])
-        dim[1] = np.round(dim[1])
-
-    # Otherwise, use lots of Schmidt coefficients.
-    u_mat, singular_vals, vt_mat = np.linalg.svd(rho.reshape(dim[::-1].astype(int), order="F"))
+    dims = _partition(rho.size, dim)
+    u_mat, singular_vals, vt_mat = np.linalg.svd(rho.reshape(dims[::-1], order="F"))
 
     # Otherwise, use lots of Schmidt coefficients.
     # After taking the transpose, the columns of `vt_mat` are actually the
@@ -93,7 +103,7 @@ def schmidt_decomposition(
     singular_vals = singular_vals.reshape(-1, 1)
     if k_param == 0:
         # Schmidt rank.
-        r_param = np.sum(singular_vals > np.max(dim) * np.spacing(singular_vals[0]))
+        r_param = np.sum(singular_vals > np.max(dims) * np.spacing(singular_vals[0]))
         # Schmidt coefficients.
         singular_vals = singular_vals[:r_param]
         u_mat = u_mat[:, :r_param]
@@ -103,7 +113,7 @@ def schmidt_decomposition(
 
 
 def _operator_schmidt_decomposition(
-    rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None, k_param: int = 0
+    rho: np.ndarray, dim: int | tuple[int, int] | list[int] | np.ndarray | None = None, k_param: int = 0
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     r"""Calculate the Schmidt decomposition of an operator (matrix).
 
@@ -111,7 +121,7 @@ def _operator_schmidt_decomposition(
     Schmidt decomposition.
 
     Raises:
-        ValueError: If matrices are not of equal dimension..
+        ValueError: If dim does not specify a compatible bipartition.
 
     Args:
         rho: The matrix.
@@ -122,37 +132,27 @@ def _operator_schmidt_decomposition(
         The Schmidt decomposition of the `rho` input.
 
     """
-    if dim is None:
-        dim_x = rho.shape
-        sqrt_dim = np.round(np.sqrt(dim_x))
-        dim = np.array([[sqrt_dim[0], sqrt_dim[0]], [sqrt_dim[1], sqrt_dim[1]]])
-
-    if isinstance(dim, list):
-        dim = np.array(dim)
-
-    # Allow the user to enter a single number for `dim` if `rho` is square.
-    if isinstance(dim, (int, float, np.integer, np.floating)):
-        dim = np.array([dim, len(rho) / dim])
-        dim[1] = np.round(dim[1])
-
-    if min(dim.shape) == 1 or len(dim.shape) == 1:
-        dim = np.array([dim, dim])
+    axes = np.asarray(dim)
+    if axes.ndim == 2 and axes.shape != (2, 2):
+        raise ValueError("Operator dim must have shape (2, 2) for separate row and column dimensions.")
+    rows, cols = axes if axes.ndim == 2 else (dim, dim)
+    dims = np.array([_partition(rho.shape[0], rows), _partition(rho.shape[1], cols)])
 
     # Vectorize `rho` in a block ordering and compute singular values and vectors.
     rho = np.moveaxis(
-        rho.reshape((int(dim[0, 0]), int(dim[0, 1]), int(dim[1, 0]), int(dim[1, 1]))),
+        rho.reshape((int(dims[0, 0]), int(dims[0, 1]), int(dims[1, 0]), int(dims[1, 1]))),
         (1, 2),
         (2, 1),
     )
     singular_vals, u_mat, vt_mat = schmidt_decomposition(
-        rho.reshape((rho.size, 1)), np.prod(dim, axis=0).astype(int), k_param
+        rho.reshape((rho.size, 1)), np.prod(dims, axis=0).astype(int), k_param
     )
 
     # Reshape columns of `u_mat` and `vt_mat` to form a list of left and right
     # singular operators of `rho`.  The singular operators are given along the
     # last axis for consistency with the Schmidt decomposition of a state
     # vector.
-    u_mat = u_mat.reshape((int(dim[0, 0]), int(dim[1, 0]), len(singular_vals)))
-    vt_mat = vt_mat.reshape((int(dim[0, 1]), int(dim[1, 1]), len(singular_vals)))
+    u_mat = u_mat.reshape((int(dims[0, 0]), int(dims[1, 0]), len(singular_vals)))
+    vt_mat = vt_mat.reshape((int(dims[0, 1]), int(dims[1, 1]), len(singular_vals)))
 
     return singular_vals, u_mat, vt_mat

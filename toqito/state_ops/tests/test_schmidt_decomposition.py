@@ -188,3 +188,32 @@ def test_schmidt_decomposition_row_vector(dim):
     reconstructed = sum(singular_vals[i, 0] * np.kron(left[:, i], right[:, i]) for i in range(len(singular_vals)))
     np.testing.assert_allclose(singular_vals.ravel(), [1 / np.sqrt(2)] * 2)
     np.testing.assert_allclose(reconstructed, vec.ravel())
+
+
+@pytest.mark.parametrize(
+    "state, dim",
+    [
+        (np.ones(8), [2, 2, 2]),
+        (np.ones(6), None),
+        (np.ones(6), [2, 2]),
+        (np.ones(6), 4),
+        (np.ones(4), [2.5, 2]),
+        (np.ones(4), [0, 2]),
+        (np.eye(6), None),
+        (np.eye(4), [[2, 2], [1, 3]]),
+        (np.eye(4), [2, 1, 2]),
+    ],
+)
+def test_invalid_bipartite_dimensions(state, dim):
+    """Reject ambiguous partitions and mismatched shapes before SVD."""
+    with pytest.raises(ValueError, match="dim"):
+        schmidt_decomposition(state, dim)
+
+
+@pytest.mark.parametrize("state", [np.arange(6.0), np.eye(6)])
+def test_tuple_dimensions(state):
+    """A tuple specifies the same cut as a list."""
+    for actual, expected in zip(
+        schmidt_decomposition(state, (2, 3)), schmidt_decomposition(state, [2, 3]), strict=True
+    ):
+        np.testing.assert_allclose(actual, expected)
