@@ -802,3 +802,14 @@ def test_partial_transpose_does_not_modify_dim():
     first = partial_transpose(mat, [0], dim)
     np.testing.assert_array_equal(dim, [[2, 3], [3, 4]])
     np.testing.assert_array_equal(partial_transpose(mat, [0], dim), first)
+
+
+def test_partial_transpose_numpy_integer_sys():
+    """A NumPy integer `sys` gives the same result as a Python integer, for arrays and cvxpy expressions."""
+    mat = np.arange(36).reshape(6, 6)
+    expected = partial_transpose(mat, 0, [2, 3])
+    np.testing.assert_array_equal(partial_transpose(mat, np.int64(0), [2, 3]), expected)
+
+    var = cvxpy.Variable((6, 6))
+    var.value = mat
+    np.testing.assert_array_equal(partial_transpose(var, np.int64(0), [2, 3]).value, expected)

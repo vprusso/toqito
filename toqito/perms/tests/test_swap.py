@@ -572,3 +572,9 @@ def test_swap_with_invalid_dim_type():
 
     with pytest.raises(TypeError, match="dim entries must be int or float values."):
         swap(X, sys=[1, 2], dim=[{}])
+
+
+def test_swap_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    mat = np.arange(36).reshape(6, 6)
+    np.testing.assert_array_equal(swap(mat, [1, 2], np.int64(2)), swap(mat, [1, 2], 2))

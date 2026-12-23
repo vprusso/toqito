@@ -103,3 +103,10 @@ def test_has_symmetric_inner_extension_non_ppt_variant():
     """The `ppt=False` path exercises the non-PPT affine image and skips the PT constraint."""
     rho = max_mixed(4, is_sparse=False)
     assert has_symmetric_inner_extension(rho, level=2, dim=[2, 2], ppt=False)
+
+
+def test_has_symmetric_inner_extension_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    for rho in (max_mixed(4, is_sparse=False), max_entangled(2) @ max_entangled(2).T / 2):
+        expected = has_symmetric_inner_extension(rho, level=2, dim=2)
+        assert has_symmetric_inner_extension(rho, level=2, dim=np.int64(2)) == expected

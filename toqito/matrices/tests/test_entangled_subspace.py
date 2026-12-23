@@ -117,3 +117,8 @@ def test_degenerate_zero_dim_subspace():
     # and the function falls through to the final QR on an empty slice.
     E = entangled_subspace(0, 2, 2)
     assert E.shape == (4, 0)
+
+
+def test_entangled_subspace_numpy_integer_local_dim():
+    """A NumPy integer `local_dim` gives the same result as a Python integer."""
+    np.testing.assert_array_equal(entangled_subspace(2, np.int64(3)), entangled_subspace(2, 3))

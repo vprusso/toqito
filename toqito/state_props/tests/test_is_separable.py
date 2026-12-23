@@ -2183,3 +2183,11 @@ def test_pure_state_reports_schmidt_rank_not_operator_schmidt_rank(vec, dims, ex
         assert reason == "pure state with Schmidt rank 1"
     else:
         assert reason == f"pure state with Schmidt rank {expected_rank} > 1"
+
+
+def test_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    rho = np.kron(np.diag([1.0, 0]), np.eye(3) / 3)
+    assert is_separable(rho, np.int64(2)) == is_separable(rho, 2)
+    with pytest.raises(ValueError, match="must evenly divide the length of the state"):
+        is_separable(rho, np.int64(4))

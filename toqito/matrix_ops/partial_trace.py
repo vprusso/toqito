@@ -119,7 +119,7 @@ def partial_trace(
         ```
 
     """
-    if not isinstance(sys, int):
+    if not isinstance(sys, (int, np.integer)):
         if sys is None:
             sys = [1]
 
@@ -133,7 +133,7 @@ def partial_trace(
         if d * d != n:
             raise ValueError("Cannot infer subsystem dimensions directly. Please provide `dim`.")
         dim = np.array([d, d])
-    elif isinstance(dim, int):
+    elif isinstance(dim, (int, np.integer)):
         if n % dim != 0:
             raise ValueError("Invalid: If `dim` is a scalar, it must evenly divide matrix dimension.")
         dim = np.array([dim, n // dim])
@@ -156,7 +156,7 @@ def partial_trace(
         raise ValueError("Product of `dim` must match the dimension of input_mat.")
 
     # Validate sys indices and compute subsystem product.
-    if isinstance(sys, int):
+    if isinstance(sys, (int, np.integer)):
         if sys < 0 or sys >= num_sys:
             raise ValueError(f"Subsystem index {sys} is out of bounds; must be in [0, {num_sys}).")
         prod_dim_sys = dim[sys]
