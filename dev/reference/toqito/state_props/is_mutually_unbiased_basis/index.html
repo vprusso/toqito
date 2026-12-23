@@ -11053,7 +11053,9 @@ is mutually unbiased with <span class="arithmatex">\(\mathcal{B}_x^{\prime}\)</s
               (<code><span title="list">list</span>[<span title="numpy.ndarray">ndarray</span> | <span title="list">list</span>[<span title="float">float</span> | <span title="typing.Any">Any</span>]]</code>)
           –
           <div class="doc-md-description">
-            <p>The list of vectors to check.</p>
+            <p>The list of vectors to check, with the vectors of each basis listed together. Each vector may be a
+column of shape <code>(n, 1)</code>, a row of shape <code>(1, n)</code>, or a 1-D array of shape <code>(n,)</code>. A list of bases, each
+a list of vectors, is also accepted.</p>
           </div>
         </li>
     </ul>
@@ -11129,9 +11131,7 @@ is mutually unbiased with <span class="arithmatex">\(\mathcal{B}_x^{\prime}\)</s
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/state_props/is_mutually_unbiased_basis.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-8">  8</a></span>
-<span class="normal"><a href="#__codelineno-0-9">  9</a></span>
-<span class="normal"><a href="#__codelineno-0-10"> 10</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-10"> 10</a></span>
 <span class="normal"><a href="#__codelineno-0-11"> 11</a></span>
 <span class="normal"><a href="#__codelineno-0-12"> 12</a></span>
 <span class="normal"><a href="#__codelineno-0-13"> 13</a></span>
@@ -11236,114 +11236,136 @@ is mutually unbiased with <span class="arithmatex">\(\mathcal{B}_x^{\prime}\)</s
 <span class="normal"><a href="#__codelineno-0-112">112</a></span>
 <span class="normal"><a href="#__codelineno-0-113">113</a></span>
 <span class="normal"><a href="#__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#__codelineno-0-115">115</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">is_mutually_unbiased_basis</span><span class="p">(</span><span class="n">vectors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span> <span class="o">|</span> <span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Check if list of vectors constitute a mutually unbiased basis [@wikipediamub].</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    We say that two orthonormal bases</span>
+<span class="normal"><a href="#__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#__codelineno-0-120">120</a></span>
+<span class="normal"><a href="#__codelineno-0-121">121</a></span>
+<span class="normal"><a href="#__codelineno-0-122">122</a></span>
+<span class="normal"><a href="#__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#__codelineno-0-127">127</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">is_mutually_unbiased_basis</span><span class="p">(</span><span class="n">vectors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span> <span class="o">|</span> <span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Check if list of vectors constitute a mutually unbiased basis [@wikipediamub].</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    \[</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">        \begin{equation}</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">            \mathcal{B}_0 = \left\{u_a: a \in \Sigma \right\} \subset \mathbb{C}^{\Sigma}</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">            \quad \text{and} \quad</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">            \mathcal{B}_1 = \left\{v_a: a \in \Sigma \right\} \subset \mathbb{C}^{\Sigma}</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">        \end{equation}</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    \]</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    are *mutually unbiased* if and only if</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    \(\left|\langle u_a, v_b \rangle\right| = 1/\sqrt{\Sigma}\) for all \(a, b \in \Sigma\).</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">    For \(n \in \mathbb{N}\), a set of orthonormal bases \(\left\{</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    \mathcal{B}_0, \ldots, \mathcal{B}_{n-1} \right\}\) are mutually unbiased bases if and only if</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    every basis is mutually unbiased with every other basis in the set, i.e. \(\mathcal{B}_x\)</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">    is mutually unbiased with \(\mathcal{B}_x^{\prime}\) for all \(x \not= x^{\prime}\) with</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    \(x, x^{\prime} \in \Sigma\).</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        vectors: The list of vectors to check.</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        `True` if `vec_list` constitutes a mutually unbiased basis, and `False` otherwise.</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        ValueError: If at least two vectors are not provided.</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        MUB of dimension \(2\).</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        For \(d=2\), the following constitutes a mutually unbiased basis:</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        \[</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">            \begin{equation}</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">                \begin{aligned}</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">                    M_0 &amp;= \left\{ |0 \rangle, |1 \rangle \right\}, \\</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">                    M_1 &amp;= \left\{ \frac{|0 \rangle + |1 \rangle}{\sqrt{2}},</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">                    \frac{|0 \rangle - |1 \rangle}{\sqrt{2}} \right\}, \\</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">                    M_2 &amp;= \left\{ \frac{|0 \rangle i|1 \rangle}{\sqrt{2}},</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">                    \frac{|0 \rangle - i|1 \rangle}{\sqrt{2}} \right\}. \\</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">                \end{aligned}</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">            \end{equation}</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        \]</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        from toqito.states import basis</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        from toqito.state_props import is_mutually_unbiased_basis</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        e_0, e_1 = basis(2, 0), basis(2, 1)</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">        mub_1 = [e_0, e_1]</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        mub_2 = [1 / np.sqrt(2) * (e_0 + e_1), 1 / np.sqrt(2) * (e_0 - e_1)]</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        mub_3 = [1 / np.sqrt(2) * (e_0 + 1j * e_1), 1 / np.sqrt(2) * (e_0 - 1j * e_1)]</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        nested_mubs = [mub_1, mub_2, mub_3]</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">        mubs = sum(nested_mubs, [])</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">        print(is_mutually_unbiased_basis(mubs))</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a><span class="sd">        Non-MUB of dimension \(2\).</span>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a><span class="sd">        from toqito.states import basis</span>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a><span class="sd">        from toqito.state_props import is_mutually_unbiased_basis</span>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="sd">        e_0, e_1 = basis(2, 0), basis(2, 1)</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a><span class="sd">        mub_1 = [e_0, e_1]</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a><span class="sd">        mub_2 = [1 / np.sqrt(2) * (e_0 + e_1), e_1]</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a><span class="sd">        mub_3 = [1 / np.sqrt(2) * (e_0 + 1j * e_1), e_0]</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a><span class="sd">        mubs = [mub_1, mub_2, mub_3]</span>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a><span class="sd">        print(is_mutually_unbiased_basis(mubs))</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-82" name="__codelineno-0-82"></a>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a>    <span class="n">num_vectors</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">vectors</span><span class="p">)</span>
-<a id="__codelineno-0-85" name="__codelineno-0-85"></a>    <span class="n">dim_full</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">vectors</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-0-86" name="__codelineno-0-86"></a>    <span class="n">dim</span> <span class="o">=</span> <span class="n">dim_full</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-0-87" name="__codelineno-0-87"></a>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="c1"># We expect the number of vectors to be a multiple of the dimension.</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>    <span class="k">if</span> <span class="n">num_vectors</span> <span class="o">%</span> <span class="n">dim</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>        <span class="k">return</span> <span class="kc">False</span>
-<a id="__codelineno-0-91" name="__codelineno-0-91"></a>
-<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="c1"># Stack the vectors as the columns of a `dim x num_vectors` matrix and form the</span>
-<a id="__codelineno-0-93" name="__codelineno-0-93"></a>    <span class="c1"># Gram matrix of squared-magnitude inner products in a single BLAS matmul:</span>
-<a id="__codelineno-0-94" name="__codelineno-0-94"></a>    <span class="c1"># `gram[a, b] = |&lt;vectors[a], vectors[b]&gt;|^2`.</span>
-<a id="__codelineno-0-95" name="__codelineno-0-95"></a>    <span class="n">mat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">vector</span> <span class="ow">in</span> <span class="n">vectors</span><span class="p">])</span>
-<a id="__codelineno-0-96" name="__codelineno-0-96"></a>    <span class="n">gram</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">mat</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">mat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
-<a id="__codelineno-0-97" name="__codelineno-0-97"></a>
-<a id="__codelineno-0-98" name="__codelineno-0-98"></a>    <span class="c1"># Check that each consecutive block of `dim` vectors forms an orthonormal basis.</span>
-<a id="__codelineno-0-99" name="__codelineno-0-99"></a>    <span class="n">identity</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">dim</span><span class="p">)</span>
-<a id="__codelineno-0-100" name="__codelineno-0-100"></a>
-<a id="__codelineno-0-101" name="__codelineno-0-101"></a>    <span class="k">for</span> <span class="n">basis_start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">num_vectors</span><span class="p">,</span> <span class="n">dim</span><span class="p">):</span>
-<a id="__codelineno-0-102" name="__codelineno-0-102"></a>        <span class="n">basis_block</span> <span class="o">=</span> <span class="n">gram</span><span class="p">[</span>
-<a id="__codelineno-0-103" name="__codelineno-0-103"></a>            <span class="n">basis_start</span> <span class="p">:</span> <span class="n">basis_start</span> <span class="o">+</span> <span class="n">dim</span><span class="p">,</span>
-<a id="__codelineno-0-104" name="__codelineno-0-104"></a>            <span class="n">basis_start</span> <span class="p">:</span> <span class="n">basis_start</span> <span class="o">+</span> <span class="n">dim</span><span class="p">,</span>
-<a id="__codelineno-0-105" name="__codelineno-0-105"></a>        <span class="p">]</span>
-<a id="__codelineno-0-106" name="__codelineno-0-106"></a>
-<a id="__codelineno-0-107" name="__codelineno-0-107"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">basis_block</span><span class="p">,</span> <span class="n">identity</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">):</span>
-<a id="__codelineno-0-108" name="__codelineno-0-108"></a>            <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    We say that two orthonormal bases</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    \[</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">        \begin{equation}</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">            \mathcal{B}_0 = \left\{u_a: a \in \Sigma \right\} \subset \mathbb{C}^{\Sigma}</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">            \quad \text{and} \quad</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">            \mathcal{B}_1 = \left\{v_a: a \in \Sigma \right\} \subset \mathbb{C}^{\Sigma}</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">        \end{equation}</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    \]</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    are *mutually unbiased* if and only if</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">    \(\left|\langle u_a, v_b \rangle\right| = 1/\sqrt{\Sigma}\) for all \(a, b \in \Sigma\).</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    For \(n \in \mathbb{N}\), a set of orthonormal bases \(\left\{</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">    \mathcal{B}_0, \ldots, \mathcal{B}_{n-1} \right\}\) are mutually unbiased bases if and only if</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    every basis is mutually unbiased with every other basis in the set, i.e. \(\mathcal{B}_x\)</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    is mutually unbiased with \(\mathcal{B}_x^{\prime}\) for all \(x \not= x^{\prime}\) with</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    \(x, x^{\prime} \in \Sigma\).</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        vectors: The list of vectors to check, with the vectors of each basis listed together. Each vector may be a</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">            column of shape `(n, 1)`, a row of shape `(1, n)`, or a 1-D array of shape `(n,)`. A list of bases, each</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">            a list of vectors, is also accepted.</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        `True` if `vec_list` constitutes a mutually unbiased basis, and `False` otherwise.</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">    Raises:</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        ValueError: If at least two vectors are not provided.</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        MUB of dimension \(2\).</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">        For \(d=2\), the following constitutes a mutually unbiased basis:</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        \[</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">            \begin{equation}</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">                \begin{aligned}</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">                    M_0 &amp;= \left\{ |0 \rangle, |1 \rangle \right\}, \\</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">                    M_1 &amp;= \left\{ \frac{|0 \rangle + |1 \rangle}{\sqrt{2}},</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">                    \frac{|0 \rangle - |1 \rangle}{\sqrt{2}} \right\}, \\</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">                    M_2 &amp;= \left\{ \frac{|0 \rangle i|1 \rangle}{\sqrt{2}},</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">                    \frac{|0 \rangle - i|1 \rangle}{\sqrt{2}} \right\}. \\</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">                \end{aligned}</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">            \end{equation}</span>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        \]</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a>
+<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        from toqito.states import basis</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        from toqito.state_props import is_mutually_unbiased_basis</span>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        e_0, e_1 = basis(2, 0), basis(2, 1)</span>
+<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">        mub_1 = [e_0, e_1]</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">        mub_2 = [1 / np.sqrt(2) * (e_0 + e_1), 1 / np.sqrt(2) * (e_0 - e_1)]</span>
+<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        mub_3 = [1 / np.sqrt(2) * (e_0 + 1j * e_1), 1 / np.sqrt(2) * (e_0 - 1j * e_1)]</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68"></a><span class="sd">        nested_mubs = [mub_1, mub_2, mub_3]</span>
+<a id="__codelineno-0-69" name="__codelineno-0-69"></a><span class="sd">        mubs = sum(nested_mubs, [])</span>
+<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">        print(is_mutually_unbiased_basis(mubs))</span>
+<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-72" name="__codelineno-0-72"></a>
+<a id="__codelineno-0-73" name="__codelineno-0-73"></a><span class="sd">        Non-MUB of dimension \(2\).</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74"></a>
+<a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-76" name="__codelineno-0-76"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a><span class="sd">        from toqito.states import basis</span>
+<a id="__codelineno-0-78" name="__codelineno-0-78"></a><span class="sd">        from toqito.state_props import is_mutually_unbiased_basis</span>
+<a id="__codelineno-0-79" name="__codelineno-0-79"></a><span class="sd">        e_0, e_1 = basis(2, 0), basis(2, 1)</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80"></a><span class="sd">        mub_1 = [e_0, e_1]</span>
+<a id="__codelineno-0-81" name="__codelineno-0-81"></a><span class="sd">        mub_2 = [1 / np.sqrt(2) * (e_0 + e_1), e_1]</span>
+<a id="__codelineno-0-82" name="__codelineno-0-82"></a><span class="sd">        mub_3 = [1 / np.sqrt(2) * (e_0 + 1j * e_1), e_0]</span>
+<a id="__codelineno-0-83" name="__codelineno-0-83"></a><span class="sd">        mubs = [mub_1, mub_2, mub_3]</span>
+<a id="__codelineno-0-84" name="__codelineno-0-84"></a><span class="sd">        print(is_mutually_unbiased_basis(mubs))</span>
+<a id="__codelineno-0-85" name="__codelineno-0-85"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-86" name="__codelineno-0-86"></a>
+<a id="__codelineno-0-87" name="__codelineno-0-87"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="c1"># A list of bases, such as the one `bb84()` returns, is read as the bases concatenated in order. An entry is a</span>
+<a id="__codelineno-0-89" name="__codelineno-0-89"></a>    <span class="c1"># basis rather than a vector when it is a sequence whose own entries are arrays.</span>
+<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span>
+<a id="__codelineno-0-91" name="__codelineno-0-91"></a>        <span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">vectors</span>
+<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="p">):</span>
+<a id="__codelineno-0-93" name="__codelineno-0-93"></a>        <span class="n">vectors</span> <span class="o">=</span> <span class="p">[</span><span class="n">vector</span> <span class="k">for</span> <span class="n">basis</span> <span class="ow">in</span> <span class="n">vectors</span> <span class="k">for</span> <span class="n">vector</span> <span class="ow">in</span> <span class="n">basis</span><span class="p">]</span>
+<a id="__codelineno-0-94" name="__codelineno-0-94"></a>
+<a id="__codelineno-0-95" name="__codelineno-0-95"></a>    <span class="c1"># Read the dimension from the flattened vectors so that a row vector of shape `(1, n)` has dimension `n`, not 1.</span>
+<a id="__codelineno-0-96" name="__codelineno-0-96"></a>    <span class="n">flat_vectors</span> <span class="o">=</span> <span class="n">_to_flat_vectors</span><span class="p">(</span><span class="n">vectors</span><span class="p">)</span>
+<a id="__codelineno-0-97" name="__codelineno-0-97"></a>    <span class="n">num_vectors</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">flat_vectors</span><span class="p">)</span>
+<a id="__codelineno-0-98" name="__codelineno-0-98"></a>    <span class="n">dim</span> <span class="o">=</span> <span class="n">flat_vectors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">size</span>
+<a id="__codelineno-0-99" name="__codelineno-0-99"></a>
+<a id="__codelineno-0-100" name="__codelineno-0-100"></a>    <span class="c1"># We expect the number of vectors to be a multiple of the dimension.</span>
+<a id="__codelineno-0-101" name="__codelineno-0-101"></a>    <span class="k">if</span> <span class="n">num_vectors</span> <span class="o">%</span> <span class="n">dim</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+<a id="__codelineno-0-102" name="__codelineno-0-102"></a>        <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-0-103" name="__codelineno-0-103"></a>
+<a id="__codelineno-0-104" name="__codelineno-0-104"></a>    <span class="c1"># Stack the vectors as the columns of a `dim x num_vectors` matrix and form the</span>
+<a id="__codelineno-0-105" name="__codelineno-0-105"></a>    <span class="c1"># Gram matrix of squared-magnitude inner products in a single BLAS matmul:</span>
+<a id="__codelineno-0-106" name="__codelineno-0-106"></a>    <span class="c1"># `gram[a, b] = |&lt;vectors[a], vectors[b]&gt;|^2`.</span>
+<a id="__codelineno-0-107" name="__codelineno-0-107"></a>    <span class="n">mat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">flat_vectors</span><span class="p">)</span>
+<a id="__codelineno-0-108" name="__codelineno-0-108"></a>    <span class="n">gram</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">mat</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">mat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
 <a id="__codelineno-0-109" name="__codelineno-0-109"></a>
-<a id="__codelineno-0-110" name="__codelineno-0-110"></a>    <span class="c1"># Mutual unbiasedness requires |&lt;e_i|f_j&gt;|^2 = 1/dim for every pair of vectors drawn</span>
-<a id="__codelineno-0-111" name="__codelineno-0-111"></a>    <span class="c1"># from two *different* bases.</span>
-<a id="__codelineno-0-112" name="__codelineno-0-112"></a>    <span class="n">basis_index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">num_vectors</span><span class="p">)</span> <span class="o">//</span> <span class="n">dim</span>
-<a id="__codelineno-0-113" name="__codelineno-0-113"></a>    <span class="n">cross_basis</span> <span class="o">=</span> <span class="n">basis_index</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">!=</span> <span class="n">basis_index</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
-<a id="__codelineno-0-114" name="__codelineno-0-114"></a>
-<a id="__codelineno-0-115" name="__codelineno-0-115"></a>    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">gram</span><span class="p">[</span><span class="n">cross_basis</span><span class="p">],</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">dim</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">))</span>
+<a id="__codelineno-0-110" name="__codelineno-0-110"></a>    <span class="c1"># Check that each consecutive block of `dim` vectors forms an orthonormal basis.</span>
+<a id="__codelineno-0-111" name="__codelineno-0-111"></a>    <span class="n">identity</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">dim</span><span class="p">)</span>
+<a id="__codelineno-0-112" name="__codelineno-0-112"></a>
+<a id="__codelineno-0-113" name="__codelineno-0-113"></a>    <span class="k">for</span> <span class="n">basis_start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">num_vectors</span><span class="p">,</span> <span class="n">dim</span><span class="p">):</span>
+<a id="__codelineno-0-114" name="__codelineno-0-114"></a>        <span class="n">basis_block</span> <span class="o">=</span> <span class="n">gram</span><span class="p">[</span>
+<a id="__codelineno-0-115" name="__codelineno-0-115"></a>            <span class="n">basis_start</span> <span class="p">:</span> <span class="n">basis_start</span> <span class="o">+</span> <span class="n">dim</span><span class="p">,</span>
+<a id="__codelineno-0-116" name="__codelineno-0-116"></a>            <span class="n">basis_start</span> <span class="p">:</span> <span class="n">basis_start</span> <span class="o">+</span> <span class="n">dim</span><span class="p">,</span>
+<a id="__codelineno-0-117" name="__codelineno-0-117"></a>        <span class="p">]</span>
+<a id="__codelineno-0-118" name="__codelineno-0-118"></a>
+<a id="__codelineno-0-119" name="__codelineno-0-119"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">basis_block</span><span class="p">,</span> <span class="n">identity</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">):</span>
+<a id="__codelineno-0-120" name="__codelineno-0-120"></a>            <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-0-121" name="__codelineno-0-121"></a>
+<a id="__codelineno-0-122" name="__codelineno-0-122"></a>    <span class="c1"># Mutual unbiasedness requires |&lt;e_i|f_j&gt;|^2 = 1/dim for every pair of vectors drawn</span>
+<a id="__codelineno-0-123" name="__codelineno-0-123"></a>    <span class="c1"># from two *different* bases.</span>
+<a id="__codelineno-0-124" name="__codelineno-0-124"></a>    <span class="n">basis_index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">num_vectors</span><span class="p">)</span> <span class="o">//</span> <span class="n">dim</span>
+<a id="__codelineno-0-125" name="__codelineno-0-125"></a>    <span class="n">cross_basis</span> <span class="o">=</span> <span class="n">basis_index</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">!=</span> <span class="n">basis_index</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+<a id="__codelineno-0-126" name="__codelineno-0-126"></a>
+<a id="__codelineno-0-127" name="__codelineno-0-127"></a>    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">gram</span><span class="p">[</span><span class="n">cross_basis</span><span class="p">],</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">dim</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
