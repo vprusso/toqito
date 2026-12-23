@@ -11023,7 +11023,7 @@
 <a href="#toqito.state_props.is_ppt.is_ppt" class="headerlink" title="Permanent link">&para;</a></h2>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">is_ppt</span><span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">mat</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">sys</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">sys</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">dim</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">tol</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bool">bool</span></span>
@@ -11053,7 +11053,7 @@ of <code>False</code> would indicate the state is entangled.</p>
         </li>
         <li class="doc-section-item field-body">
             <b><code>sys</code></b>
-              (<code><span title="int">int</span></code>, default:
+              (<code><span title="int">int</span> | <span title="list">list</span>[<span title="int">int</span>] | <span title="numpy.ndarray">ndarray</span></code>, default:
                   <code>2</code>
 )
           –
@@ -11222,88 +11222,94 @@ using the <code>|toqito⟩</code> package.</p>
 <span class="normal"><a href="#__codelineno-0-87">87</a></span>
 <span class="normal"><a href="#__codelineno-0-88">88</a></span>
 <span class="normal"><a href="#__codelineno-0-89">89</a></span>
-<span class="normal"><a href="#__codelineno-0-90">90</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">is_ppt</span><span class="p">(</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a>    <span class="n">mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sys</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Determine whether or not a matrix has positive partial transpose [@wikipediapereshorodecki].</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    Yields either `True` or `False`, indicating that `mat` does or does not have</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    positive partial transpose (within numerical error). The variable `mat` is assumed to act</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    on bipartite space.</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    For shared systems of \(2 \otimes 2\) or \(2 \otimes 3\), the PPT criterion serves as a</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    method to determine whether a given state is entangled or separable. Therefore, for systems of</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">    this size, the return value `True` would indicate that the state is separable and a value</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    of `False` would indicate the state is entangled.</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        mat: A square matrix.</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">        sys: Scalar or vector indicating which subsystems the transpose should be applied on.</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        dim: The dimension is a vector containing the dimensions of the subsystems on which `mat` acts.</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        tol: Tolerance with which to check whether `mat` is PPT.</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        Returns `True` if `mat` is PPT and `False` if not.</span>
+<span class="normal"><a href="#__codelineno-0-90">90</a></span>
+<span class="normal"><a href="#__codelineno-0-91">91</a></span>
+<span class="normal"><a href="#__codelineno-0-92">92</a></span>
+<span class="normal"><a href="#__codelineno-0-93">93</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">is_ppt</span><span class="p">(</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10"></a>    <span class="n">mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11"></a>    <span class="n">sys</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12"></a>    <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a>    <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Determine whether or not a matrix has positive partial transpose [@wikipediapereshorodecki].</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    Yields either `True` or `False`, indicating that `mat` does or does not have</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    positive partial transpose (within numerical error). The variable `mat` is assumed to act</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    on bipartite space.</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    For shared systems of \(2 \otimes 2\) or \(2 \otimes 3\), the PPT criterion serves as a</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    method to determine whether a given state is entangled or separable. Therefore, for systems of</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    this size, the return value `True` would indicate that the state is separable and a value</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">    of `False` would indicate the state is entangled.</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        mat: A square matrix.</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        sys: Scalar or vector indicating which subsystems the transpose should be applied on.</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        dim: The dimension is a vector containing the dimensions of the subsystems on which `mat` acts.</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        tol: Tolerance with which to check whether `mat` is PPT.</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        Consider the following matrix</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        Returns `True` if `mat` is PPT and `False` if not.</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34"></a>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        \[</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">            X =</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">            \begin{pmatrix}</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">                1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">                0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">                0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 \\</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 \\</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 \\</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 \\</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">            \end{pmatrix}.</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        \]</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">        This matrix trivially satisfies the PPT criterion as can be seen using the</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        `|toqito⟩` package.</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        Consider the following matrix</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        \[</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">            X =</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">            \begin{pmatrix}</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">                1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">                0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">                0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 \\</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 \\</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 \\</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">                0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 \\</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">            \end{pmatrix}.</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        \]</span>
 <a id="__codelineno-0-52" name="__codelineno-0-52"></a>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        from toqito.state_props import is_ppt</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        mat = np.identity(9)</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        print(is_ppt(mat))</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        Consider the following Bell state:</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        \[</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">            u = \frac{1}{\sqrt{2}}\left( |01 \rangle + |10 \rangle \right).</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        \]</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">        For the density matrix \(\rho = u u^*\), as this is an entangled state</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        of dimension \(2\), it will violate the PPT criterion, which can be seen</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a><span class="sd">        using the `|toqito⟩` package.</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        from toqito.states import bell</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a><span class="sd">        from toqito.state_props import is_ppt</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a><span class="sd">        rho = bell(2) @ bell(2).conj().T</span>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a><span class="sd">        print(is_ppt(rho))</span>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a>    <span class="n">eps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        This matrix trivially satisfies the PPT criterion as can be seen using the</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        `|toqito⟩` package.</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        from toqito.state_props import is_ppt</span>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        mat = np.identity(9)</span>
+<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        print(is_ppt(mat))</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        Consider the following Bell state:</span>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a>
+<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">        \[</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">            u = \frac{1}{\sqrt{2}}\left( |01 \rangle + |10 \rangle \right).</span>
+<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        \]</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68"></a>
+<a id="__codelineno-0-69" name="__codelineno-0-69"></a><span class="sd">        For the density matrix \(\rho = u u^*\), as this is an entangled state</span>
+<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">        of dimension \(2\), it will violate the PPT criterion, which can be seen</span>
+<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        using the `|toqito⟩` package.</span>
+<a id="__codelineno-0-72" name="__codelineno-0-72"></a>
+<a id="__codelineno-0-73" name="__codelineno-0-73"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74"></a><span class="sd">        from toqito.states import bell</span>
+<a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="sd">        from toqito.state_props import is_ppt</span>
+<a id="__codelineno-0-76" name="__codelineno-0-76"></a><span class="sd">        rho = bell(2) @ bell(2).conj().T</span>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a><span class="sd">        print(is_ppt(rho))</span>
+<a id="__codelineno-0-78" name="__codelineno-0-78"></a><span class="sd">        ```</span>
 <a id="__codelineno-0-79" name="__codelineno-0-79"></a>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a>    <span class="n">sqrt_rho_dims</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">mat</span><span class="o">.</span><span class="n">shape</span><span class="p">)))</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a>    <span class="n">sqrt_rho_dims</span> <span class="o">=</span> <span class="n">sqrt_rho_dims</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-81" name="__codelineno-0-81"></a>    <span class="n">eps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span>
 <a id="__codelineno-0-82" name="__codelineno-0-82"></a>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a>    <span class="k">if</span> <span class="n">dim</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a>        <span class="n">dim</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-0-85" name="__codelineno-0-85"></a>            <span class="p">[</span><span class="n">sqrt_rho_dims</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">sqrt_rho_dims</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span>
-<a id="__codelineno-0-86" name="__codelineno-0-86"></a>            <span class="p">[</span><span class="n">sqrt_rho_dims</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">sqrt_rho_dims</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span>
-<a id="__codelineno-0-87" name="__codelineno-0-87"></a>        <span class="p">]</span>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="k">if</span> <span class="n">tol</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>        <span class="n">tol</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="k">return</span> <span class="n">is_positive_semidefinite</span><span class="p">(</span><span class="n">partial_transpose</span><span class="p">(</span><span class="n">mat</span><span class="p">,</span> <span class="p">[</span><span class="n">sys</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">dim</span><span class="p">),</span> <span class="n">tol</span><span class="p">)</span>
+<a id="__codelineno-0-83" name="__codelineno-0-83"></a>    <span class="n">sqrt_rho_dims</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">mat</span><span class="o">.</span><span class="n">shape</span><span class="p">)))</span>
+<a id="__codelineno-0-84" name="__codelineno-0-84"></a>    <span class="n">sqrt_rho_dims</span> <span class="o">=</span> <span class="n">sqrt_rho_dims</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<a id="__codelineno-0-85" name="__codelineno-0-85"></a>
+<a id="__codelineno-0-86" name="__codelineno-0-86"></a>    <span class="k">if</span> <span class="n">dim</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-0-87" name="__codelineno-0-87"></a>        <span class="n">dim</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-0-88" name="__codelineno-0-88"></a>            <span class="p">[</span><span class="n">sqrt_rho_dims</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">sqrt_rho_dims</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span>
+<a id="__codelineno-0-89" name="__codelineno-0-89"></a>            <span class="p">[</span><span class="n">sqrt_rho_dims</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">sqrt_rho_dims</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span>
+<a id="__codelineno-0-90" name="__codelineno-0-90"></a>        <span class="p">]</span>
+<a id="__codelineno-0-91" name="__codelineno-0-91"></a>    <span class="k">if</span> <span class="n">tol</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-0-92" name="__codelineno-0-92"></a>        <span class="n">tol</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span>
+<a id="__codelineno-0-93" name="__codelineno-0-93"></a>    <span class="k">return</span> <span class="n">is_positive_semidefinite</span><span class="p">(</span><span class="n">partial_transpose</span><span class="p">(</span><span class="n">mat</span><span class="p">,</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">sys</span><span class="p">)],</span> <span class="n">dim</span><span class="p">),</span> <span class="n">tol</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

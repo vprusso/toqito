@@ -11023,8 +11023,8 @@
 <a href="#toqito.state_props.is_npt.is_npt" class="headerlink" title="Permanent link">&para;</a></h2>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">is_npt</span><span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">mat</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">sys</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">dim</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">sys</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">dim</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">tol</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bool">bool</span></span>
 </code></pre></div>
@@ -11050,7 +11050,7 @@ on bipartite space. <sup><a id="cite-toqito-state_props-is_npt-is_npt-2" href="#
         </li>
         <li class="doc-section-item field-body">
             <b><code>sys</code></b>
-              (<code><span title="int">int</span></code>, default:
+              (<code><span title="int">int</span> | <span title="list">list</span>[<span title="int">int</span>] | <span title="numpy.ndarray">ndarray</span></code>, default:
                   <code>2</code>
 )
           –
@@ -11060,7 +11060,7 @@ on bipartite space. <sup><a id="cite-toqito-state_props-is_npt-is_npt-2" href="#
         </li>
         <li class="doc-section-item field-body">
             <b><code>dim</code></b>
-              (<code><span title="int">int</span> | <span title="list">list</span>[<span title="int">int</span>] | None</code>, default:
+              (<code><span title="int">int</span> | <span title="list">list</span>[<span title="int">int</span>] | <span title="numpy.ndarray">ndarray</span> | None</code>, default:
                   <code>None</code>
 )
           –
@@ -11138,36 +11138,46 @@ on bipartite space. <sup><a id="cite-toqito-state_props-is_npt-is_npt-2" href="#
 <span class="normal"><a href="#__codelineno-0-34">34</a></span>
 <span class="normal"><a href="#__codelineno-0-35">35</a></span>
 <span class="normal"><a href="#__codelineno-0-36">36</a></span>
-<span class="normal"><a href="#__codelineno-0-37">37</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">is_npt</span><span class="p">(</span><span class="n">mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sys</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Determine whether or not a matrix has negative partial transpose [@wikipediapereshorodecki].</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    Yields either `True` or `False`, indicating that `mat` does or does not have</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    negative partial transpose (within numerical error). The variable `mat` is assumed to act</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    on bipartite space. [@divincenzo2000evidence]</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    A state has negative partial transpose if it does not have positive partial transpose.</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">        mat: A square matrix.</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        sys: Scalar or vector indicating which subsystems the transpose should be applied on. Default value is `2`.</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">        dim: The dimension is a vector containing the dimensions of the subsystems on which `mat` acts.</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">        tol: Tolerance with which to check whether `mat` is PPT.</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        Returns `True` if `mat` is NPT and `False` if not.</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        To check if a matrix has negative partial transpose</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        from toqito.state_props import is_npt</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        from toqito.states import bell</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        print(is_npt(bell(2) @ bell(2).conj().T, 2))</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a>    <span class="k">return</span> <span class="ow">not</span> <span class="n">is_ppt</span><span class="p">(</span><span class="n">mat</span><span class="p">,</span> <span class="n">sys</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
+<span class="normal"><a href="#__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#__codelineno-0-42">42</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">is_npt</span><span class="p">(</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9"></a>    <span class="n">mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10"></a>    <span class="n">sys</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11"></a>    <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12"></a>    <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Determine whether or not a matrix has negative partial transpose [@wikipediapereshorodecki].</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    Yields either `True` or `False`, indicating that `mat` does or does not have</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    negative partial transpose (within numerical error). The variable `mat` is assumed to act</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    on bipartite space. [@divincenzo2000evidence]</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">    A state has negative partial transpose if it does not have positive partial transpose.</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        mat: A square matrix.</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        sys: Scalar or vector indicating which subsystems the transpose should be applied on. Default value is `2`.</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">        dim: The dimension is a vector containing the dimensions of the subsystems on which `mat` acts.</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        tol: Tolerance with which to check whether `mat` is PPT.</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        Returns `True` if `mat` is NPT and `False` if not.</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        To check if a matrix has negative partial transpose</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        from toqito.state_props import is_npt</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        from toqito.states import bell</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        print(is_npt(bell(2) @ bell(2).conj().T, 2))</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a>    <span class="k">return</span> <span class="ow">not</span> <span class="n">is_ppt</span><span class="p">(</span><span class="n">mat</span><span class="p">,</span> <span class="n">sys</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
