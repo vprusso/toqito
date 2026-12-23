@@ -51,3 +51,21 @@ def test_is_mutually_orthogonal_basis_invalid_input(states):
     """Test function works as expected for an invalid input."""
     with np.testing.assert_raises(ValueError):
         is_mutually_orthogonal(states)
+
+
+@pytest.mark.parametrize("shape", [(-1, 1), (1, -1), (-1,)])
+@pytest.mark.parametrize(
+    "states, expected_result",
+    [
+        # Orthogonal vectors.
+        ([np.array([1.0, 0.0]), np.array([0.0, 1.0])], True),
+        # Orthogonal complex-valued vectors.
+        ([np.array([1, 1j]), np.array([1j, 1])], True),
+        # Non-orthogonal vectors.
+        ([np.array([1.0, 0.0]), np.array([1.0, 1.0])], False),
+    ],
+)
+def test_is_mutually_orthogonal_column_row_and_flat_vectors(states, expected_result, shape):
+    """Test column, row and 1-D vectors give the same result."""
+    reshaped_states = [state.reshape(shape) for state in states]
+    np.testing.assert_equal(is_mutually_orthogonal(reshaped_states), expected_result)

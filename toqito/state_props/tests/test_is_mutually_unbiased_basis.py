@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from toqito.state_props import is_mutually_unbiased_basis
-from toqito.states import basis
+from toqito.states import basis, bb84
 
 MUB_2 = [
     np.array([[1], [0]]),
@@ -93,3 +93,47 @@ def test_non_orthonormal_basis():
         is_mutually_unbiased_basis([e0, e1, v, v]),
         False,
     )
+
+
+@pytest.mark.parametrize("shape", [(-1, 1), (1, -1), (-1,)])
+@pytest.mark.parametrize(
+    "states, expected_result",
+    [
+        # MUB of dimension 2.
+        (MUB_2, True),
+        # MUB of dimension 4.
+        (MUB_4, True),
+        # Non-MUB of dimension 2.
+        ([e_0, e_1, 1 / np.sqrt(2) * (e_0 + e_1), e_1], False),
+    ],
+)
+def test_is_mutually_unbiased_column_row_and_flat_vectors(states, expected_result, shape):
+    """Test column, row and 1-D vectors give the same result."""
+    reshaped_states = [state.reshape(shape) for state in states]
+    np.testing.assert_equal(is_mutually_unbiased_basis(reshaped_states), expected_result)
+
+
+@pytest.mark.parametrize(
+    "bases, expected_result",
+    [
+        # The nested list of bases returned by `bb84`.
+        (bb84(), True),
+        # Bases given as tuples of 1-D vectors.
+        ((tuple(MUB_2[0:2]), tuple(MUB_2[2:4]), tuple(MUB_2[4:6])), True),
+        # The second basis is not orthonormal.
+        ([[e_0, e_1], [1 / np.sqrt(2) * (e_0 + e_1), e_1]], False),
+        # A lone basis of the wrong size.
+        ([[e_0]], False),
+    ],
+)
+def test_is_mutually_unbiased_list_of_bases(bases, expected_result):
+    """Test a list of bases is read as the bases concatenated in order."""
+    np.testing.assert_equal(is_mutually_unbiased_basis(bases), expected_result)
+
+
+def test_is_mutually_unbiased_vectors_as_lists_of_numbers():
+    """Test vectors given as lists of numbers are not mistaken for bases."""
+    s = 1 / np.sqrt(2)
+    np.testing.assert_equal(is_mutually_unbiased_basis([[1, 0], [0, 1], [s, s], [s, -s]]), True)
+    # Column vectors written as nested lists.
+    np.testing.assert_equal(is_mutually_unbiased_basis([[[1], [0]], [[0], [1]], [[s], [s]], [[s], [-s]]]), True)

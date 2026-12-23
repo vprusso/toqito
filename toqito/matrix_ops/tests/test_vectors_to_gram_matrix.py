@@ -25,6 +25,23 @@ def test_vectors_to_gram_matrix(vectors, expected_result):
     np.testing.assert_allclose(vectors_to_gram_matrix(vectors), expected_result)
 
 
+@pytest.mark.parametrize("shape", [(-1, 1), (1, -1), (-1,)])
+@pytest.mark.parametrize(
+    "vectors, expected_result",
+    [
+        # Complex vectors, where the conjugate on the first argument matters.
+        ([np.array([1.0, 0.0]), np.array([1.0, 1j])], np.array([[1, 1], [1, 2]])),
+        ([np.array([1, 1j]), np.array([1j, 2])], np.array([[2, -1j], [1j, 5]])),
+        # Real vectors.
+        ([np.array([1, 2]), np.array([3, 4])], np.array([[5, 11], [11, 25]])),
+    ],
+)
+def test_vectors_to_gram_matrix_column_row_and_flat_vectors(vectors, expected_result, shape):
+    """Test column, row and 1-D vectors give the same Gram matrix."""
+    reshaped_vectors = [vector.reshape(shape) for vector in vectors]
+    np.testing.assert_allclose(vectors_to_gram_matrix(reshaped_vectors), expected_result)
+
+
 @pytest.mark.parametrize(
     "states, expected_result",
     [
