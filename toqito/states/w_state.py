@@ -27,6 +27,7 @@ def w_state(num_qubits: int, coeff: list[int] | None = None) -> np.ndarray:
 
     Raises:
         ValueError: The number of qubits must be at least 2.
+        ValueError: Coefficient vector has zero norm.
 
     Examples:
         Using `|toqito⟩`, we can generate the \(3\)-qubit W-state
@@ -70,9 +71,11 @@ def w_state(num_qubits: int, coeff: list[int] | None = None) -> np.ndarray:
     if len(coeff_arr) != num_qubits:
         raise ValueError("InvalidCoeff: The variable `coeff` must be a vector of length equal to `num_qubits`.")
 
-    # Normalize coefficients if necessary.
+    # Normalize coefficients. An exactly unit-norm vector is left as is, so its dtype survives.
     norm = np.linalg.norm(coeff_arr)
-    if not np.isclose(norm, 1.0):
+    if norm == 0:
+        raise ValueError("InvalidCoeff: The variable `coeff` must have nonzero norm.")
+    if norm != 1.0:
         coeff_arr = coeff_arr / norm
 
     # Initialize a dense state vector of appropriate size, matching the coefficient dtype so complex coefficients are
