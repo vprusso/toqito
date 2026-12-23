@@ -71,11 +71,11 @@ def ghz(dim: int, num_qubits: int, coeff: list[int] | None = None) -> np.ndarray
     if len(coeff) != dim:
         raise ValueError("InvalidCoeff: The variable `coeff` must be a vector of length equal to `dim`.")
 
-    # Normalize coefficients if they are not.
+    # Normalize coefficients. An exactly unit-norm vector is left as is, so its dtype survives.
     norm = np.linalg.norm(coeff)
-    if np.isclose(norm, 0.0):
+    if norm == 0:
         raise ValueError("InvalidCoeff: The variable `coeff` must have nonzero norm.")
-    if not np.isclose(norm, 1.0):
+    if norm != 1.0:
         coeff = coeff / norm
 
     # Initialize the GHZ state vector, matching the coefficient dtype so complex coefficients are preserved.
