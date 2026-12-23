@@ -35,13 +35,14 @@ def test_seed_reproducible(func):
 
 
 @pytest.mark.parametrize("dims", [[2, 2], [2, 3]])
-def test_random_ppt_boundary_state(dims):
-    """The boundary state is PPT with a partial-transpose eigenvalue within 2^-20 of zero."""
-    rho = random_ppt_boundary_state(dims, num_steps=20, seed=3)
+@pytest.mark.parametrize("num_steps", [20, 30, 40])
+@pytest.mark.parametrize("seed", range(5))
+def test_random_ppt_boundary_state(dims, num_steps, seed):
+    """No partial-transpose eigenvalue is negative, and the smallest is of order 2^-num_steps."""
+    rho = random_ppt_boundary_state(dims, num_steps=num_steps, seed=seed)
     assert is_density(rho)
-    assert is_ppt(rho, dim=dims)
     min_eig = np.linalg.eigvalsh(partial_transpose(rho, [1], dims)).min()
-    assert -1e-12 < min_eig < 1e-5
+    assert 0 <= min_eig <= 2 * 2.0**-num_steps
 
 
 def test_random_ppt_boundary_state_zero_steps():
