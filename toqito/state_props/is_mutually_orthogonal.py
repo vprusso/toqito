@@ -4,6 +4,8 @@ from typing import Any
 
 import numpy as np
 
+from toqito.matrix_ops._vectors import _to_flat_vectors
+
 
 def is_mutually_orthogonal(vec_list: list[np.ndarray | list[float | Any]]) -> bool:
     r"""Check if list of vectors are mutually orthogonal [@wikipediaorthogonality].
@@ -28,7 +30,8 @@ def is_mutually_orthogonal(vec_list: list[np.ndarray | list[float | Any]]) -> bo
     \(x, x^{\prime} \in \Sigma\).
 
     Args:
-        vec_list: The list of vectors to check.
+        vec_list: The list of vectors to check. Each vector may be a column of shape `(n, 1)`, a row of shape
+            `(1, n)`, or a 1-D array of shape `(n,)`.
 
     Returns:
         `True` if `vec_list` are mutually orthogonal, and `False` otherwise.
@@ -61,8 +64,9 @@ def is_mutually_orthogonal(vec_list: list[np.ndarray | list[float | Any]]) -> bo
     if len(vec_list) <= 1:
         raise ValueError("There must be at least two vectors provided as input.")
 
-    # Convert list of vectors to a 2D array (each vector is a column)
-    mat = np.column_stack(vec_list)
+    # Convert list of vectors to a 2D array (each vector is a column). Flattening first keeps a row vector of shape
+    # `(1, n)` from being stacked as `n` separate columns.
+    mat = np.column_stack(_to_flat_vectors(vec_list))
 
     # Compute the matrix of inner products
     inner_product_matrix = np.dot(mat.T.conj(), mat)
