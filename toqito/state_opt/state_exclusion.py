@@ -416,7 +416,7 @@ def _ppt_min_error_dual(
     probs: list[float] | None = None,
     solver: str = "cvxopt",
     **kwargs,
-) -> tuple[float, list[picos.HermitianVariable]]:
+) -> tuple[float, list[np.ndarray]]:
     """Find the dual problem for minimum-error quantum state exclusion SDP with PPT constraints."""
     problem = picos.Problem()
     y_var = picos.HermitianVariable("Y", (dim, dim))
@@ -435,7 +435,8 @@ def _ppt_min_error_dual(
 
     problem.set_objective("max", picos.trace(y_var))
     solution = _solve_problem(problem, solver, primals=None, **kwargs)
-    measurements = [constraint.dual for constraint in dual_cone_constraints]
+    # picos returns the dual of a complex constraint as the conjugate of the measurement operator.
+    measurements = [np.array(constraint.dual).conj() for constraint in dual_cone_constraints]
 
     return solution.value, measurements
 

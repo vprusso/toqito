@@ -6,6 +6,7 @@ import pytest
 from toqito.matrices import standard_basis
 from toqito.matrix_ops import to_density_matrix
 from toqito.perms import swap
+from toqito.rand import random_state_vector
 from toqito.state_opt import state_exclusion, symmetric_extension_hierarchy
 from toqito.states import basis, bell
 
@@ -371,3 +372,13 @@ def test_state_exclusion_unambiguous_primal_mixed_full_rank_and_subspace():
     assert val == pytest.approx(dual_val, abs=1e-6)
     assert np.allclose(measurements[0], np.zeros((2, 2)), atol=1e-8)
     assert np.allclose(sum(measurements), np.eye(2), atol=1e-6)
+
+
+@pytest.mark.parametrize("primal_dual", ["primal", "dual"])
+@pytest.mark.parametrize("kwargs", [{}, {"measurement": "ppt", "subsystems": [0], "dimensions": [2, 2]}])
+def test_min_error_operators_attain_value_for_complex_states(primal_dual, kwargs):
+    """The returned operators attain the reported value when the states are complex."""
+    states = [random_state_vector(4, seed=seed) for seed in range(5)]
+    value, measurements = state_exclusion(states, primal_dual=primal_dual, **kwargs)
+    attained = sum(np.trace(np.array(m) @ to_density_matrix(s)).real for m, s in zip(measurements, states)) / 5
+    np.testing.assert_allclose(attained, value, atol=1e-5)

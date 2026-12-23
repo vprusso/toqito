@@ -340,7 +340,8 @@ def _min_error_dual(
     problem.add_constraint(Y0 >> a_var * np.eye(dimA))
     problem.set_objective("max", a_var)
     problem.solve(solver=solver, **kwargs)
-    return problem.value, [np.array(constraint.dual) for constraint in dual_constraints]
+    # picos returns the dual of a complex constraint as the conjugate of the optimal operator.
+    return problem.value, [np.array(constraint.dual).conj() for constraint in dual_constraints]
 
 
 def _minimax_dual(

@@ -7,6 +7,7 @@ from toqito.channel_metrics import completely_bounded_trace_norm
 from toqito.channel_ops import kraus_to_choi
 from toqito.channel_opt import channel_exclusion
 from toqito.channels import amplitude_damping, depolarizing
+from toqito.rand import random_superoperator
 from toqito.state_opt import state_exclusion
 
 
@@ -209,3 +210,13 @@ def test_two_channel_exclusion_relates_to_diamond_norm():
     )
 
     assert abs(chan_val - predicted_exclusion) <= 1e-5
+
+
+@pytest.mark.parametrize("primal_dual", ["primal", "dual"])
+def test_channel_exclusion_operators_attain_value_for_complex_channels(primal_dual):
+    """The returned operators attain the reported value when the Choi matrices are complex."""
+    channels = [random_superoperator(2, seed=seed) for seed in range(2)]
+    probs = [3 / 4, 1 / 4]
+    value, operators = channel_exclusion(channels, probs=probs, primal_dual=primal_dual)
+    attained = sum(p * np.trace(np.array(op) @ choi).real for p, op, choi in zip(probs, operators, channels))
+    np.testing.assert_allclose(attained, value, atol=1e-5)
