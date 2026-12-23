@@ -74,10 +74,9 @@ def test_retry_failure_propagates_without_another_attempt():
     assert problem.solve.call_count == 2
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("optimize", [state_exclusion, state_distinguishability])
 def test_complex_ensemble_primal_recovers_and_matches_dual(optimize):
-    """The default Cholesky failure must not prevent a valid eight-state SDP solve."""
+    """Eight-state complex ensembles solve accurately with matching primal and dual."""
     rng = np.random.default_rng(0)
     states = rng.normal(size=(8, 8)) + 1j * rng.normal(size=(8, 8))
     vectors = [(state / np.linalg.norm(state)).reshape(-1, 1) for state in states]

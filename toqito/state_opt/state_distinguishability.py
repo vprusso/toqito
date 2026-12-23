@@ -392,6 +392,10 @@ def _min_error_primal(
     dms = [to_density_matrix(vector) for vector in vectors]
 
     problem.set_objective(sense, np.real(picos.sum([(probs[i] * dms[i] | measurements[i]) for i in range(n)])))
+
+    if solver == "cvxopt" and "cvxopt_kktsolver" not in kwargs:
+        kwargs["cvxopt_kktsolver"] = "ldl"
+
     solution = _solve_problem(problem, solver, **kwargs)
     return solution.value, measurements
 
