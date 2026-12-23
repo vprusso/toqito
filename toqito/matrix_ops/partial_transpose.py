@@ -115,7 +115,7 @@ def partial_transpose(
         ```
 
     """
-    if not isinstance(sys, int):
+    if not isinstance(sys, (int, np.integer)):
         if sys is None:
             sys = [1]
 
@@ -127,7 +127,7 @@ def partial_transpose(
     dim = np.array(dim, ndmin=1)
     if isinstance(sys, list):
         sys = np.array(sys)
-    if isinstance(sys, int):
+    if isinstance(sys, (int, np.integer)):
         sys = np.array([sys])
 
     # Allow the user to enter a single number for dim.

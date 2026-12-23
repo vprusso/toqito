@@ -54,3 +54,8 @@ def test_perfect_matchings_num_6():
     )
     bool_mat = np.isclose(res, expected_res)
     np.testing.assert_equal(np.all(bool_mat), True)
+
+
+def test_perfect_matchings_numpy_integer():
+    """A NumPy integer gives the same result as a Python integer."""
+    np.testing.assert_array_equal(perfect_matchings(np.int64(4)), perfect_matchings(4))
