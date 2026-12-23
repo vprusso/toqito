@@ -30,7 +30,9 @@ def geometric_mean(mat_a: np.ndarray, mat_b: np.ndarray, t: float) -> np.ndarray
 
     Raises:
       ValueError: If the matrices are not the same size, not 2D, or not square.
-      ValueError: If the matrices are not positive definite.
+      ValueError: If the matrices are not positive definite. A Hermitian matrix is rejected
+        when its smallest eigenvalue is at most `n * eps` times its largest, where `n` is
+        the dimension and `eps` the machine epsilon.
       ValueError: If the weight is not in the range `[-1, 2]`.
 
     Returns:
@@ -58,12 +60,18 @@ def geometric_mean(mat_a: np.ndarray, mat_b: np.ndarray, t: float) -> np.ndarray
         raise ValueError(f"The weight t must be in the range [-1, 2]; got {t}.")
     # Deferred import: matrix_ops must stay free of a matrix_props back-edge (avoids a
     # load-time import cycle with state_props/channels).
-    from toqito.matrix_props.is_positive_definite import is_positive_definite  # noqa: PLC0415
+    from toqito.matrix_props.is_hermitian import is_hermitian  # noqa: PLC0415
 
-    if not is_positive_definite(mat_a) or not is_positive_definite(mat_b):
+    if not is_hermitian(mat_a) or not is_hermitian(mat_b):
         raise ValueError("The matrices must be positive definite.")
 
     eigvals_a, eigvecs_a = np.linalg.eigh(mat_a)
+    # Reject only matrices that are singular (or indefinite) to working precision. The
+    # default tolerances of `is_positive_definite` would also turn away every positive
+    # definite matrix with a condition number above about 1e5.
+    if not _is_numerically_positive(eigvals_a) or not _is_numerically_positive(np.linalg.eigvalsh(mat_b)):
+        raise ValueError("The matrices must be positive definite.")
+
     sqrt_eigvals = np.sqrt(eigvals_a)
     sqrt_a = (eigvecs_a * sqrt_eigvals) @ eigvecs_a.conj().T
     a_inv_sqrt = (eigvecs_a * (1 / sqrt_eigvals)) @ eigvecs_a.conj().T
@@ -73,3 +81,10 @@ def geometric_mean(mat_a: np.ndarray, mat_b: np.ndarray, t: float) -> np.ndarray
     eigvals_mid, eigvecs_mid = np.linalg.eigh(middle_term)
     middle_pow = (eigvecs_mid * eigvals_mid**t) @ eigvecs_mid.conj().T
     return sqrt_a @ middle_pow @ sqrt_a
+
+
+def _is_numerically_positive(evals: np.ndarray) -> bool:
+    """Check that ascending eigenvalues are all positive to working precision."""
+    if evals.size == 0:
+        return True
+    return bool(evals[0] > evals.size * np.finfo(evals.dtype).eps * evals[-1])
