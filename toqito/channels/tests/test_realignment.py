@@ -1,6 +1,7 @@
 """Test realignment."""
 
 import numpy as np
+import pytest
 
 from toqito.channels import realignment
 
@@ -66,7 +67,35 @@ def test_realignment_int_dim():
     """Pass in dimension argument as integer."""
     test_input_mat = np.arange(1, 17).reshape(4, 4)
 
-    expected_res = np.array([1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16])
+    expected_res = np.arange(1, 17).reshape(1, 16)
 
     res = realignment(test_input_mat, 1)
     np.testing.assert_array_equal(res, expected_res)
+
+
+@pytest.mark.parametrize(
+    "shape, dim, dims",
+    [
+        ((1, 6), [[1, 1], [2, 3]], (1, 1, 2, 3)),
+        ((6, 1), [[2, 3], [1, 1]], (2, 3, 1, 1)),
+        ((4, 4), 4, (4, 1, 4, 1)),
+        ((4, 9), None, (2, 2, 3, 3)),
+        ((6, 6), 2, (2, 3, 2, 3)),
+    ],
+)
+def test_realignment_unequal_dims(shape, dim, dims):
+    """Entry |i⟩|j⟩⟨k|⟨l| moves to |i⟩|k⟩⟨j|⟨l| when the subsystem dimensions differ."""
+    row_a, row_b, col_a, col_b = dims
+    mat = np.arange(np.prod(shape)).reshape(shape)
+
+    expected_res = np.zeros((row_a * col_a, row_b * col_b), dtype=mat.dtype)
+    for i, j, k, m in np.ndindex(dims):
+        expected_res[i * col_a + k, j * col_b + m] = mat[i * row_b + j, k * col_b + m]
+
+    np.testing.assert_array_equal(realignment(mat, dim), expected_res)
+
+
+def test_realignment_invalid_dim():
+    """Dimensions that do not match the matrix are rejected."""
+    with pytest.raises(ValueError, match="InvalidDim"):
+        realignment(np.eye(4), [3, 3])

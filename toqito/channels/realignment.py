@@ -2,15 +2,12 @@
 
 import numpy as np
 
-from toqito.matrix_ops import partial_transpose
-from toqito.perms import swap
-
 
 def realignment(input_mat: np.ndarray, dim: int | list[int] | np.ndarray | None = None) -> np.ndarray:
     r"""Compute the realignment of a bipartite operator [@lupo2008bipartite].
 
-    Gives the realignment of the matrix `input_mat`, where it is assumed that the number
-    of rows and columns of `input_mat` are both perfect squares and both subsystems have
+    Gives the realignment of the matrix `input_mat`. By default, the number of rows and
+    columns of `input_mat` are assumed to be perfect squares, so that both subsystems have
     equal dimension. The realignment is defined by mapping the operator \(|ij \rangle
     \langle kl |\) to \(|ik \rangle \langle jl |\) and extending linearly.
 
@@ -49,7 +46,8 @@ def realignment(input_mat: np.ndarray, dim: int | list[int] | np.ndarray | None 
     dim_mat = input_mat.shape
     round_dim = np.round(np.sqrt(dim_mat))
     if dim is None:
-        dim_arr = np.transpose(np.array([round_dim]))
+        # One row per matrix side: both row subsystems, then both column subsystems.
+        dim_arr = np.array([round_dim, round_dim]).T
     elif isinstance(dim, list):
         dim_arr = np.array(dim)
     elif isinstance(dim, int):
@@ -68,11 +66,9 @@ def realignment(input_mat: np.ndarray, dim: int | list[int] | np.ndarray | None 
         dim_arr = dim_arr[:].T[0]
         dim_arr = np.array([dim_arr, dim_arr])
 
-    dim_x = np.array([[dim_arr[0][1], dim_arr[0][0]], [dim_arr[1][0], dim_arr[1][1]]])
-    dim_x = dim_x.astype(int)
-    dim_y = np.array([[dim_arr[1][0], dim_arr[0][0]], [dim_arr[0][1], dim_arr[1][1]]])
+    dim_arr = np.asarray(dim_arr).astype(int)
+    if np.any(np.prod(dim_arr, axis=1) != dim_mat):
+        raise ValueError("InvalidDim: The dimensions specified in dim do not agree with the size of input_mat.")
+    (row_a, row_b), (col_a, col_b) = dim_arr
 
-    x_tmp = swap(input_mat, [1, 2], dim_arr, True)
-    y_tmp = partial_transpose(x_tmp, [0], dim_x)
-
-    return swap(y_tmp, [1, 2], dim_y, True)
+    return input_mat.reshape(row_a, row_b, col_a, col_b).transpose(0, 2, 1, 3).reshape(row_a * col_a, row_b * col_b)
