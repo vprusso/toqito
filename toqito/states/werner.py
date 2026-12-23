@@ -4,6 +4,7 @@ Werner states are mixtures of projectors onto the symmetric and permutation oper
 """
 
 import itertools
+import math
 import numbers
 
 import numpy as np
@@ -34,6 +35,10 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
     they are written in lexicographical order (for example, the lexicographical ordering when p = 3 is: `[1, 2, 3], [1,
     3, 2], [2, 1,3], [2, 3, 1], [3, 1, 2], [3, 2, 1],` so P(4) in this case equals permutation_operator(dim, [2, 3, 1]).
 
+    The adjoint of P(i) is the operator of the inverse permutation, so the state is Hermitian only when each permutation
+    and its inverse have equal weights in `alpha`. When p = 3 this means that `alpha(3)` and `alpha(4)`, the weights of
+    the two 3-cycles, must be equal.
+
     Args:
         dim: The dimension of the Werner state.
         alpha: Parameter to specify Werner state.
@@ -42,7 +47,9 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
         A Werner state of dimension `dim`.
 
     Raises:
-        ValueError: Alpha vector does not have the correct length.
+        ValueError: If `alpha` is a vector whose length is not \(p!-1\) for some integer \(p > 1\), if it gives a
+            permutation and its inverse different weights, if a scalar `alpha` is outside \([-1, 1]\), or if `alpha`
+            is neither a real number nor a list.
 
     Examples:
         Computing the qutrit Werner state with \(\alpha = 1/2\) can be done in `|toqito⟩` as
@@ -57,27 +64,30 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
 
         ```python exec="1" source="above" result="text"
         from toqito.states import werner
-        print(werner(2, [0.01, 0.02, 0.03, 0.04, 0.05]))
+        print(werner(2, [0.01, 0.02, 0.03, 0.03, 0.05]))
         ```
 
     """
     # Multipartite Werner state.
     if isinstance(alpha, list):
         n_fac = len(alpha) + 1
-        # Compute the number of parties from `len(alpha)`.
-        n_var = n_fac
-        # We won't actually go all the way to `n_fac`.
-        for i in range(2, n_fac):
-            n_var = n_var // i
-            if n_var == i + 1:
-                break
-            if n_var < i:
-                raise ValueError("InvalidAlpha: The `alpha` vector must contain p!-1 entries for some integer p > 1.")
+        # Compute the number of parties p from `len(alpha) = p! - 1`.
+        n_var = 2
+        while math.factorial(n_var) < n_fac:
+            n_var += 1
+        if math.factorial(n_var) != n_fac:
+            raise ValueError("InvalidAlpha: The `alpha` vector must contain p!-1 entries for some integer p > 1.")
 
-        # Done error checking and computing the number of parties
-        # -- now compute the Werner state.
         # itertools.permutations yields the permutations in lexicographic order, identity first.
         perms = list(itertools.permutations(range(n_var)))
+
+        # The adjoint of a permutation operator is the operator of the inverse permutation, so the state is Hermitian
+        # only when each permutation has the same weight as its inverse.
+        weights = dict(zip(perms[1:], alpha))
+        for perm, weight in weights.items():
+            inverse = tuple(perm.index(i) for i in range(n_var))
+            if not np.isclose(weight, weights[inverse]):
+                raise ValueError("InvalidAlpha: A permutation and its inverse must have equal weights in `alpha`.")
 
         rho = np.identity(dim**n_var)
         for i in range(1, n_fac):
