@@ -37,7 +37,8 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
 
     The adjoint of P(i) is the operator of the inverse permutation, so the state is Hermitian only when each permutation
     and its inverse have equal weights in `alpha`. When p = 3 this means that `alpha(3)` and `alpha(4)`, the weights of
-    the two 3-cycles, must be equal.
+    the two 3-cycles, must be equal. The weights must also give a positive semidefinite matrix. When p = 2 this means
+    that `alpha(1)` is in the interval \([-1, 1]\), as for a scalar `alpha`.
 
     Args:
         dim: The dimension of the Werner state.
@@ -48,8 +49,8 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
 
     Raises:
         ValueError: If `alpha` is a vector whose length is not \(p!-1\) for some integer \(p > 1\), if it gives a
-            permutation and its inverse different weights, if a scalar `alpha` is outside \([-1, 1]\), or if `alpha`
-            is neither a real number nor a list.
+            permutation and its inverse different weights, if its weights do not give a positive semidefinite matrix,
+            if a scalar `alpha` is outside \([-1, 1]\), or if `alpha` is neither a real number nor a list.
 
     Examples:
         Computing the qutrit Werner state with \(\alpha = 1/2\) can be done in `|toqito⟩` as
@@ -92,8 +93,15 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
         rho = np.identity(dim**n_var)
         for i in range(1, n_fac):
             rho -= alpha[i - 1] * permutation_operator(dim, perms[i])
-        rho = rho / np.trace(rho)
-        return rho
+        trace = np.trace(rho)
+        # A matrix with trace zero cannot be normalized, and it has a negative eigenvalue unless it is zero.
+        if not np.isclose(trace, 0):
+            rho = rho / trace
+            evals = np.linalg.eigvalsh(rho)
+            # Weights on the boundary give a zero eigenvalue, which rounding can make slightly negative.
+            if evals[0] >= -1e-8 * evals[-1]:
+                return rho
+        raise ValueError("InvalidAlpha: The weights in `alpha` must give a positive semidefinite matrix.")
 
     # Bipartite Werner state (any real scalar alpha, e.g. werner(d, 1) for the antisymmetric projector). bool is
     # excluded because it is a subclass of int.
