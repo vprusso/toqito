@@ -14,17 +14,16 @@ from toqito.matrices import gen_pauli
 def mutually_unbiased_basis(dim: int) -> list[np.ndarray]:
     r"""Generate list of MUBs for a given dimension [@wikipediamub].
 
-    Note that this function only works if the dimension provided is prime or a power of a prime. Otherwise, we don't
-    know how to generate general MUBs.
+    This function supports only prime dimensions.
 
     Args:
         dim: The dimension of the mutually unbiased bases to produce.
 
     Returns:
-        The set of mutually unbiased bases of dimension `dim` (if known).
+        The set of mutually unbiased bases of dimension `dim`.
 
     Raises:
-        ValueError: If `dim` is a prime power but not prime, or no MUB construction is known for `dim`.
+        ValueError: If `dim` is not prime.
 
     Examples:
         For the case of dimension 2, the three mutually unbiased bases are provided by:

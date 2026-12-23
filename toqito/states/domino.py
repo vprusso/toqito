@@ -18,10 +18,10 @@ def domino(idx: int) -> np.ndarray:
             |\phi_1\rangle = |0 \rangle \left(\frac{|0 \rangle + |1 \rangle}{\sqrt{2}} \right),
             & \qquad
             |\phi_2\rangle = |0\rangle \left(\frac{|0\rangle - |1\rangle}{\sqrt{2}}\right), \\
-            |\phi_3\rangle = |2\rangle \left(\frac{|0\rangle + |1\rangle}{\sqrt{2}}\right), \qquad
-            |\phi_4\rangle = |2\rangle \left(\frac{|0\rangle - |1\rangle}{\sqrt{2}}\right), & \qquad
-            |\phi_5\rangle = \left(\frac{|0\rangle + |1\rangle}{\sqrt{2}}\right) |0\rangle, \\
-            |\phi_6\rangle = \left(\frac{|0\rangle - |1\rangle}{\sqrt{2}}\right) |0\rangle, \qquad
+            |\phi_3\rangle = |2\rangle \left(\frac{|1\rangle + |2\rangle}{\sqrt{2}}\right), \qquad
+            |\phi_4\rangle = |2\rangle \left(\frac{|1\rangle - |2\rangle}{\sqrt{2}}\right), & \qquad
+            |\phi_5\rangle = \left(\frac{|1\rangle + |2\rangle}{\sqrt{2}}\right) |0\rangle, \\
+            |\phi_6\rangle = \left(\frac{|1\rangle - |2\rangle}{\sqrt{2}}\right) |0\rangle, \qquad
             |\phi_7\rangle = \left(\frac{|0\rangle + |1\rangle}{\sqrt{2}}\right) |2\rangle, & \qquad
             |\phi_8\rangle = \left(\frac{|0\rangle - |1\rangle}{\sqrt{2}}\right) |2\rangle.
             \end{aligned}
@@ -43,7 +43,7 @@ def domino(idx: int) -> np.ndarray:
         When `idx = 0`, this produces the following Domino state
 
         \[
-            |\phi_0 \rangle = |11 \rangle |11 \rangle.
+            |\phi_0 \rangle = |1 \rangle |1 \rangle.
         \]
 
         Using `|toqito⟩`, we can see that this yields the proper state.
@@ -57,7 +57,7 @@ def domino(idx: int) -> np.ndarray:
         When `idx = 3`, this produces the following Domino state
 
         \[
-            |\phi_3\rangle = |2\rangle \left(\frac{|0\rangle + |1\rangle}
+            |\phi_3\rangle = |2\rangle \left(\frac{|1\rangle + |2\rangle}
             {\sqrt{2}}\right)
         \]
 
