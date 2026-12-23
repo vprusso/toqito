@@ -99,3 +99,9 @@ def test_realignment_invalid_dim():
     """Dimensions that do not match the matrix are rejected."""
     with pytest.raises(ValueError, match="InvalidDim"):
         realignment(np.eye(4), [3, 3])
+
+
+def test_realignment_column_dim():
+    """A column of dimensions applies to both the rows and the columns."""
+    mat = np.arange(1, 17).reshape(4, 4)
+    np.testing.assert_array_equal(realignment(mat, np.array([[2], [2]])), realignment(mat))
