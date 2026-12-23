@@ -83,3 +83,16 @@ def test_w_state_invalid(idx, coeff):
     """Test function works as expected for an invalid input."""
     with np.testing.assert_raises(ValueError):
         w_state(idx, coeff)
+
+
+@pytest.mark.parametrize("coeff", [[0.70711, 0.70711], [1e-9, 1e-9]])
+def test_w_state_normalizes_small_and_rounded_coefficients(coeff):
+    """Nonzero coefficients are normalized even when very small or almost unit length."""
+    expected = np.array([[0], [1 / np.sqrt(2)], [1 / np.sqrt(2)], [0]])
+    np.testing.assert_allclose(w_state(2, coeff), expected, rtol=0, atol=1e-12)
+
+
+def test_w_state_rejects_zero_norm_coefficients():
+    """The zero vector cannot describe a quantum state."""
+    with pytest.raises(ValueError, match="nonzero norm"):
+        w_state(3, [0, 0, 0])
