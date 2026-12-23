@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from scipy import sparse
 
 from toqito.matrix_ops import tensor
 from toqito.matrix_ops.tensor import _kron
@@ -35,6 +36,7 @@ matrix4 = np.array([[7, 8]])
         ((e_0, 1), 2, e_0),
         # tensor product of vector with n = 2
         ((e_0, 2), 2, np.kron(e_0, e_0)),
+        ((np.eye(2), np.int64(2)), 2, np.eye(4)),
         # tensor product of vector with n = 3
         ((e_0, 3), 2, np.kron(np.kron(e_0, e_0), e_0)),
         # tensor product of vector with n = 3
@@ -71,6 +73,20 @@ def test_tensor_multiple_input(test_input, len_input, expected):
     elif len_input == 4:
         calculated = tensor(test_input[0], test_input[1], test_input[2], test_input[3])
         assert (calculated == expected).all()
+
+
+@pytest.mark.parametrize("sparse_left, sparse_right", [(True, True), (True, False), (False, True)])
+def test_tensor_sparse(sparse_left, sparse_right):
+    """Sparse and mixed products must match the dense Kronecker product."""
+    x = np.array([[0, 1], [1, 0]])
+    z = np.diag([1, -1])
+    left = sparse.csr_array(x) if sparse_left else x
+    right = sparse.csr_array(z) if sparse_right else z
+
+    result = tensor(left, right)
+
+    assert sparse.issparse(result)
+    np.testing.assert_array_equal(sparse.csr_array(result).toarray(), np.kron(x, z))
 
 
 def test_tensor_empty_args():
