@@ -53,6 +53,37 @@ def test_werner_multipartite_unequal_inverse_weights(alpha):
         werner(2, alpha)
 
 
+@pytest.mark.parametrize(
+    "dim, alpha",
+    [
+        # p = 2: outside [-1, 1], as for a scalar alpha.
+        (2, [1.5]),
+        (2, [-1.1]),
+        # p = 2: the matrix has trace zero, so it cannot be normalized.
+        (2, [2.0]),
+        # p = 3: equal weights must lie in [-1, 1/5].
+        (2, [0.9] * 5),
+        (2, [0.21] * 5),
+        (3, [-1.1] * 5),
+    ],
+)
+def test_werner_multipartite_not_positive(dim, alpha):
+    """Weights that give a matrix with a negative eigenvalue are rejected."""
+    with pytest.raises(ValueError, match="positive semidefinite"):
+        werner(dim, alpha)
+
+
+@pytest.mark.parametrize(
+    "dim, alpha",
+    [(2, [1.0]), (2, [-1.0]), (2, [0.2] * 5), (3, [0.2] * 5), (3, [-1.0] * 5), (2, [1 / 23] * 23)],
+)
+def test_werner_multipartite_boundary(dim, alpha):
+    """Weights on the boundary give a singular density operator, which is accepted."""
+    rho = werner(dim, alpha)
+    assert is_density(rho)
+    np.testing.assert_allclose(np.linalg.eigvalsh(rho).min(), 0, atol=1e-12)
+
+
 def test_werner_multipartite_valid():
     """Test multipartite Werner states with valid alpha lengths."""
     # Valid alpha length for p=3 (2!-1 = 1)
