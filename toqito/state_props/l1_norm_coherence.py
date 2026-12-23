@@ -45,4 +45,6 @@ def l1_norm_coherence(rho: np.ndarray) -> float:
 
     """
     rho = to_density_matrix(rho)
-    return float(np.sum(np.abs(rho)) - np.sum(np.abs(np.diag(rho))))
+    # Zero the diagonal before summing. Subtracting the diagonal's sum from the sum of all entries instead leaves a
+    # rounding error of either sign, so an incoherent state could come out slightly negative.
+    return float(np.sum(np.abs(rho - np.diag(np.diag(rho)))))
