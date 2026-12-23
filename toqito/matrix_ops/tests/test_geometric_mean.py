@@ -114,6 +114,9 @@ non_hermitian = np.array([[1.0, 2.0], [0.0, 1.0]])
         (A_diag, B_diag, 2.01, "The weight t must be in the range [-1, 2]; got 2.01."),
         # positive semidefinite but not positive definite
         (rho_psd, sigma_pd, 0.5, "The matrices must be positive definite."),
+        # singular projector onto |+>, which a Cholesky factorization can accept
+        (np.full((2, 2), 0.5), I_2, 0.5, "The matrices must be positive definite."),
+        (I_2, np.full((2, 2), 0.5), 0.5, "The matrices must be positive definite."),
         # non-Hermitian: fails Hermitian check in ``is_positive_definite``).
         (non_hermitian, I_2, 0.5, "The matrices must be positive definite."),
     ],
