@@ -532,11 +532,12 @@ class TestExtendedNonlocalGame(unittest.TestCase):
         self.assertAlmostEqual(ub, 0.8067, delta=5e-3)
 
     def test_four_mub_nonsignaling_value(self):
-        """No-signaling value of the 4-MUB game."""
+        """No-signaling value of the 4-MUB game, with the default solver and with another one."""
         pi, pred_mat = self.four_mub_game()
         game = ExtendedNonlocalGame(pi, pred_mat)
-        ns = game.nonsignaling_value()
-        self.assertAlmostEqual(ns, 0.788675, places=5)
+        expected = (3 + np.sqrt(3)) / 6
+        self.assertAlmostEqual(game.nonsignaling_value(), expected, places=7)
+        self.assertAlmostEqual(game.nonsignaling_value(solver=cvxpy.CLARABEL), expected, places=7)
 
 
 class TestAnswerEventLinearConstraint(unittest.TestCase):

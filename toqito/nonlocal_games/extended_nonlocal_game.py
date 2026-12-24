@@ -184,7 +184,7 @@ class ExtendedNonlocalGame:
         return max_unent_val, (alice_outputs, bob_outputs, np.outer(referee_vector, referee_vector.conj()))
 
     def nonsignaling_value(
-        self, solver: str | None = None, solver_params: dict | None = None, return_strategy: bool = False
+        self, solver: str | None = cvxpy.SCS, solver_params: dict | None = None, return_strategy: bool = False
     ) -> float | tuple[float, np.ndarray]:
         r"""Calculate the non-signaling value of an extended nonlocal game.
 
@@ -223,8 +223,9 @@ class ExtendedNonlocalGame:
         where \(\tau \in \text{D}(\mathcal{R})\) is a density operator.
 
         Args:
-            solver: The cvxpy solver to use (default is cvxpy's choice).
-            solver_params: Extra keyword arguments passed to `cvxpy.Problem.solve`.
+            solver: The cvxpy solver to use (default is SCS).
+            solver_params: Extra keyword arguments passed to `cvxpy.Problem.solve` (default, for SCS, is
+                ``{"eps": 1e-8, "max_iters": 100_000}``).
             return_strategy: If True, also return the optimal non-signaling assemblage \(K\) as an array of shape
                 ``(referee_dim, referee_dim, num_alice_out, num_bob_out, num_alice_in, num_bob_in)`` (default is
                 False).
@@ -234,6 +235,8 @@ class ExtendedNonlocalGame:
             `return_strategy` is True.
 
         """
+        if solver_params is None:
+            solver_params = {"eps": 1e-8, "max_iters": 100_000} if solver == cvxpy.SCS else {}
         dim = self.referee_dim
         alice_out, bob_out, alice_in, bob_in = self.num_alice_out, self.num_bob_out, self.num_alice_in, self.num_bob_in
 
