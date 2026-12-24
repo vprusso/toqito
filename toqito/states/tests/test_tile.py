@@ -33,7 +33,7 @@ def test_tile(tile_idx, expected_result):
     "tile_idx",
     [
         # Invalid idx.
-        (5, 1 / np.sqrt(2) * np.kron(e_0, (e_0 - e_1))),
+        5,
     ],
 )
 def test_tile_invalid(tile_idx):

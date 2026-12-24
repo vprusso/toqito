@@ -23,9 +23,8 @@ from toqito.rand import random_density_matrix
 )
 def test_random_density(dim, is_real, k_param, distance_metric):
     """Test function works as expected for a valid input."""
-    if k_param == dim:
-        mat = random_density_matrix(dim=dim, is_real=is_real, k_param=k_param, distance_metric=distance_metric)
-        np.testing.assert_equal(is_density(mat), True)
+    mat = random_density_matrix(dim=dim, is_real=is_real, k_param=k_param, distance_metric=distance_metric)
+    np.testing.assert_equal(is_density(mat), True)
 
 
 @pytest.mark.parametrize(

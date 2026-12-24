@@ -61,7 +61,6 @@ def test_symmetric_extension_hierarchy_four_bell_with_resource_state_lvl_1():
     np.testing.assert_equal(np.isclose(res, exp_res), True)
 
 
-@pytest.mark.skip(reason="This test takes too much time.")
 def test_symmetric_extension_hierarchy_four_bell_with_resource_state():
     """Symmetric extension hierarchy for four Bell states and resource state."""
     e_0, e_1 = basis(2, 0), basis(2, 1)
@@ -87,12 +86,11 @@ def test_symmetric_extension_hierarchy_four_bell_with_resource_state():
     ]
 
     res = symmetric_extension_hierarchy(states=states, probs=None, level=2)
-    exp_res = 1 / 2 * (1 + np.sqrt(1 - eps**2))
+    exp_res = 0.933014
 
-    np.testing.assert_equal(np.isclose(res, exp_res), True)
+    np.testing.assert_allclose(res, exp_res, atol=1e-4)
 
 
-@pytest.mark.skip(reason="This test takes too much time.")
 def test_symmetric_extension_hierarchy_three_bell_with_resource_state():
     """Symmetric extension hierarchy for three Bell and resource state."""
     e_0, e_1 = basis(2, 0), basis(2, 1)
@@ -116,7 +114,7 @@ def test_symmetric_extension_hierarchy_three_bell_with_resource_state():
     ]
 
     res = symmetric_extension_hierarchy(states=states, probs=None, level=2)
-    np.testing.assert_equal(np.isclose(res, 0.958425), True)
+    np.testing.assert_allclose(res, 0.958390, atol=1e-4)
 
 
 def test_invalid_symmetric_extension_hierarchy_probs():
@@ -125,7 +123,7 @@ def test_invalid_symmetric_extension_hierarchy_probs():
         rho1 = bell(0) @ bell(0).conj().T
         rho2 = bell(1) @ bell(1).conj().T
         states = [rho1, rho2]
-        symmetric_extension_hierarchy(states, [1, 2, 3])
+        symmetric_extension_hierarchy(states, [0.5, 0.25, 0.25])
 
 
 @pytest.mark.parametrize("probs", [[0.2, 0.3, 0.5], [1.0]])

@@ -21,6 +21,32 @@ def test_helstrom_holevo_same_state():
     np.testing.assert_equal(np.isclose(res, 1 / 2), True)
 
 
+def test_helstrom_holevo_orthogonal_states():
+    """Test Helstrom-Holevo distance on orthogonal states."""
+    e_0, e_1 = basis(2, 0), basis(2, 1)
+    rho = e_0 @ e_0.conj().T
+    sigma = e_1 @ e_1.conj().T
+
+    res = helstrom_holevo(rho, sigma)
+
+    np.testing.assert_allclose(res, 1.0)
+
+
+def test_helstrom_holevo_known_overlap():
+    """Test Helstrom-Holevo distance for states with known overlap."""
+    e_0, e_1 = basis(2, 0), basis(2, 1)
+    psi = e_0
+    phi = 1 / np.sqrt(2) * (e_0 + e_1)
+
+    rho = psi @ psi.conj().T
+    sigma = phi @ phi.conj().T
+
+    res = helstrom_holevo(rho, sigma)
+
+    expected = (1 + 1 / np.sqrt(2)) / 2
+    np.testing.assert_allclose(res, expected)
+
+
 def test_helstrom_holevo_non_density_matrix():
     """Test Helstrom-Holevo distance on non-density matrix."""
     rho = np.array([[1, 2], [3, 4]])

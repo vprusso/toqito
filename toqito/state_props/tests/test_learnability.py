@@ -12,18 +12,6 @@ from toqito.states import basis
 learnability_module = import_module("toqito.state_props.learnability")
 
 
-@pytest.fixture(autouse=True)
-def mock_cvxpy_problem_solve(monkeypatch):
-    """Replace CVXPY's solve method to avoid heavy solver calls in tests."""
-
-    def fake_solve(self, *args, **kwargs):
-        self._status = "optimal"
-        self._value = 0.0
-        return self._value
-
-    monkeypatch.setattr("cvxpy.problems.problem.Problem.solve", fake_solve)
-
-
 def test_learnability_accepts_vectors_and_matches_reduced():
     """Pure-state inputs should match reduced SDP verification."""
     e0, e1 = basis(2, 0), basis(2, 1)
@@ -42,6 +30,22 @@ def test_learnability_accepts_vectors_and_matches_reduced():
     assert isinstance(result["measurement_operators"], dict)
     assert isinstance(result["reduced_operators"], dict)
     assert result["total_value"] == pytest.approx(result["value"] * len(states), abs=1e-9)
+
+
+def test_learnability_identical_states_known_value():
+    """Identical states have learnability value (n - k) / n."""
+    state = basis(2, 0)
+    states = [state, state, state]
+
+    result = learnability(
+        states,
+        k=1,
+        solver="SCS",
+        solver_kwargs={"eps": 1e-6, "max_iters": 10_000},
+        verify_reduced=False,
+    )
+
+    assert result["value"] == pytest.approx(2 / 3, abs=1e-4)
 
 
 def test_learnability_handles_mixed_states_and_skips_reduced():

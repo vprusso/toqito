@@ -45,6 +45,17 @@ def test_random_ppt_boundary_state(dims, num_steps, seed):
     assert 0 <= min_eig <= 2 * 2.0**-num_steps
 
 
+@pytest.mark.parametrize("seed", range(40))
+def test_random_ppt_boundary_state_many_steps(seed):
+    """The boundary state remains PPT after many bisection steps."""
+    dims = [2, 2]
+    rho = random_ppt_boundary_state(dims, num_steps=30, seed=seed)
+
+    min_eig = np.linalg.eigvalsh(partial_transpose(rho, [1], dims)).min()
+
+    assert min_eig >= 0
+
+
 def test_random_ppt_boundary_state_zero_steps():
     """With no bisection steps the PPT endpoint itself is returned."""
     rho = random_ppt_boundary_state([2, 2], num_steps=0, seed=1)

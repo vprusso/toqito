@@ -45,7 +45,6 @@ def random_ppt_boundary_state(
         rho = random_ppt_boundary_state([2, 2], num_steps=20, seed=42)
         print(0 <= np.linalg.eigvalsh(partial_transpose(rho, [1], [2, 2])).min() < 1e-5)
         ```
-
     """
     dim_a, dim_b = _check_dims(dims)
     if num_steps < 0:
@@ -55,9 +54,15 @@ def random_ppt_boundary_state(
     npt_state = _rejection_sample(dims, False, max_draws, gen)
     for _ in range(num_steps):
         midpoint = (ppt_state + npt_state) / 2
-        # is_ppt accepts slightly negative eigenvalues, and the bisection would converge to that tolerance instead of 0.
-        if np.linalg.eigvalsh(partial_transpose(midpoint, [1], [dim_a, dim_b])).min() >= 0:
+        # Use an exact non-negative eigenvalue check to avoid the tolerance
+        # used by is_ppt when locating the PPT boundary.
+        min_eig = np.linalg.eigvalsh(
+            partial_transpose(midpoint, [1], [dim_a, dim_b])
+        ).min()
+
+        if min_eig >= 0:
             ppt_state = midpoint
         else:
             npt_state = midpoint
+
     return ppt_state

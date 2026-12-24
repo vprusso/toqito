@@ -483,21 +483,16 @@ def test_rank1_pert_not_full_rank_path():
     assert is_separable(rho, dim=[3, 3], level=1)[0]
 
 
-@pytest.mark.xfail(reason="Rank-1 perturbation for full-rank path may be numerically sensitive.")
 def test_separable_rank1_perturbation_full_rank_catches_xfail():
-    """Separable 3x3 state xfail for full-rank perturbation catch."""
+    """A full-rank diagonal 3x3 state is separable."""
     dim_sys = 3
     prod_dim = dim_sys**2
-    eig_vals = np.zeros(prod_dim)
-    main_eig = 1.0 - (prod_dim - 1) * 1e-9
-    if main_eig <= 0:
-        pytest.skip("Cannot construct valid eigenvalues.")
-    eig_vals[0] = main_eig
-    for i in range(1, prod_dim):
-        eig_vals[i] = 1e-9 + (np.random.rand() * 1e-12)
+    eig_vals = np.full(prod_dim, 1e-9)
+    eig_vals[0] = 1.0 - (prod_dim - 1) * 1e-9
     eig_vals = eig_vals / np.sum(eig_vals)
     eig_vals = np.sort(eig_vals)[::-1]
     rho = np.diag(eig_vals)
+
     assert is_separable(rho, dim=[dim_sys, dim_sys])[0]
 
 
@@ -702,12 +697,6 @@ def test_johnston_spectrum_true_returns_true_v3():
         assert is_separable(rho, dim=[2, 4], tol=1e-8)[0]
 
 
-@pytest.mark.skip(reason="Requires specific 2xN state from Hildebrand paper for homothetic criterion.")
-def test_2xN_hildebrand_homothetic_true_v3():
-    """Placeholder for Hildebrand homothetic criterion."""
-    pass
-
-
 def test_2x4_horodecki_ppt_entangled_caught_by_dps():
     """2x4 Horodecki state is PPT-entangled and caught by the DPS hierarchy.
 
@@ -759,12 +748,6 @@ def test_breuer_hall_on_dA_detects_entangled_2x2werner():
         "PPT criterion first, PPT states are separable."
     )
     # assert not is_separable(rho_w_ent_2x2, dim=[2, 2], tol=1e-8)[0]
-
-
-@pytest.mark.skip(reason="Requires specific rank-deficient state for perturbation test.")
-def test_rank1_pert_skip_for_rank_deficient():
-    """Placeholder for rank-deficient perturbation test."""
-    pass
 
 
 def test_3x3_rank4_block_helper_finds_lower_rank():
