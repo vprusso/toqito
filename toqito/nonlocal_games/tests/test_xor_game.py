@@ -11,6 +11,20 @@ import pytest
 from toqito.nonlocal_games.xor_game import XORGame
 
 
+@pytest.mark.parametrize("invalid", [-1, 2, 0.5, np.nan])
+def test_xor_game_rejects_nonbinary_predicate(invalid):
+    """XOR predicates must contain only zero and one."""
+    with pytest.raises(ValueError, match="binary"):
+        XORGame(np.full((2, 2), 0.25), np.array([[0, 0], [1, invalid]]))
+
+
+@pytest.mark.parametrize("reps", [-1, 0, 1.5, np.int64(0)])
+def test_xor_game_rejects_invalid_repetitions(reps):
+    """A repetition count must be a positive integer."""
+    with pytest.raises(ValueError, match="positive integer"):
+        XORGame(np.full((2, 2), 0.25), np.array([[0, 0], [0, 1]]), reps=reps)
+
+
 class TestXORGame(unittest.TestCase):
     """Unit test for XORGame."""
 
@@ -159,9 +173,10 @@ class TestXORGame(unittest.TestCase):
         prob = 1 / 4 * np.ones((2, 2))
         pred = np.array([[0, 0], [0, 1]])
 
-        xor_chsh = XORGame(pred, prob, reps=1)
+        xor_chsh = XORGame(prob, pred, reps=1)
         nlg_chsh = xor_chsh.to_nonlocal_game()
 
+        self.assertEqual(xor_chsh.classical_value(), 0.75)
         self.assertEqual(xor_chsh.classical_value(), nlg_chsh.classical_value())
 
 
