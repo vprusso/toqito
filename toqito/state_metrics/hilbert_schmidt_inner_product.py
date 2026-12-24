@@ -45,5 +45,5 @@ def hilbert_schmidt_inner_product(a_mat: np.ndarray, b_mat: np.ndarray) -> compl
         and np.issubdtype(np.result_type(a_mat, b_mat), np.inexact)
     ):
         return np.vdot(a_mat, b_mat)
-    # Preserve the trace's widened integer accumulator and historical behavior for other shapes.
+    # The trace also handles sparse operators, and it sums small integer types in a wider one.
     return np.trace(a_mat.conj().T @ b_mat)

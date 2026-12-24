@@ -26,9 +26,9 @@ def bell_inequality_max(
     r"""Compute the maximum value of a Bell inequality.
 
     Calculates the maximum value achievable for a given Bell inequality under classical, quantum,
-    or no-signalling assumptions.
+    or no-signaling assumptions.
 
-    The maximum classical and no-signalling values are computed exactly. The maximum quantum value
+    The maximum classical and no-signaling values are computed exactly. The maximum quantum value
     is upper bounded using the NPA (Navascués-Pironio-Acín) hierarchy
     `Navascues_2008_AConvergent`[@navascues2008convergent].
 
@@ -61,7 +61,7 @@ def bell_inequality_max(
     Examples:
         The CHSH inequality in Full Correlator (FC) notation.
         The classical maximum is 2, the quantum maximum (Tsirelson's bound) is \(2\sqrt{2}\),
-        and the no-signalling maximum is 4.
+        and the no-signaling maximum is 4.
 
         \[
             \langle A_1 B_1 \rangle + \langle A_1 B_2 \rangle + \langle A_2 B_1 \rangle - \langle A_2 B_2 \rangle \le V
@@ -86,7 +86,7 @@ def bell_inequality_max(
 
         The CHSH inequality in Collins-Gisin (CG) notation.
         The classical maximum is 0, the quantum maximum is \(1/\sqrt{2} - 1/2\),
-        and the no-signalling maximum is 1/2.
+        and the no-signaling maximum is 1/2.
 
         \[
             p(00|11)+p(00|12)+p(00|21)-p(00|22)-p_A(0|1)-p_B(0|1) \le V
@@ -109,7 +109,7 @@ def bell_inequality_max(
         ```
 
         The I3322 inequality in Collins-Gisin (CG) notation.
-        Classical max = 1, No-signalling max = 2. Quantum value is between 1 and 2.
+        Classical max = 1, No-signaling max = 2. Quantum value is between 1 and 2.
 
         ```python exec="1" source="above" result="text"
         import numpy as np
@@ -153,7 +153,7 @@ def bell_inequality_max(
             except ValueError as e:
                 raise ValueError(f"Error generating NPA constraints: {e}") from e
             # Level 1 does not force the full probabilities to be non-negative (for example the last-output
-            # ones), so require them explicitly to keep the bound below the no-signalling value.
+            # ones), so require them explicitly to keep the bound below the no-signaling value.
             constraints.append(_cg_to_fp_map(oa, ma) @ p_cg @ _cg_to_fp_map(ob, mb).T >= 0)
 
         problem = cp.Problem(cp.Maximize(cp.sum(cp.multiply(M, p_cg))), constraints)

@@ -117,10 +117,7 @@ def is_k_incoherent(mat: np.ndarray, k: int, rtol: float = 1e-05, atol: float = 
     prob = cp.Problem(cp.Minimize(1), constraints)
     prob.solve(solver=cp.SCS, verbose=False)
 
-    # `mat` is k-incoherent exactly when this feasibility SDP has a solution: a feasible point is a
-    # decomposition of `mat` into PSD operators supported on k-element subsets. So the answer is
-    # whether the SDP is feasible, not the (constant) objective value. The previous
-    # `1 - min(opt_val, 1)` was always 0 for a feasible solve (opt_val == 1) and so always returned
-    # False. OPTIMAL_INACCURATE is treated as feasible; near the boundary of the cone the solver
-    # cannot resolve feasibility exactly, so a definitive answer there is solver-limited.
+    # A feasible point is a decomposition of `mat` into PSD operators supported on k-element subsets, so `mat` is
+    # k-incoherent exactly when the SDP is feasible. OPTIMAL_INACCURATE counts as feasible, since the solver cannot
+    # resolve feasibility exactly near the boundary of the cone.
     return prob.status in (cp.OPTIMAL, cp.OPTIMAL_INACCURATE)

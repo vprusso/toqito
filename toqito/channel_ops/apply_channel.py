@@ -14,7 +14,7 @@ def apply_channel(mat: np.ndarray, phi_op: np.ndarray | list[list[np.ndarray]]) 
 
     \[
         \Phi(X) = \text{Tr}_{\mathcal{X}} \left(J(\Phi)
-                \left(X^{T} \otimes \mathbb{I}_{\mathcal{Y}}\right)\right),
+        \left(X^{T} \otimes \mathbb{I}_{\mathcal{Y}}\right)\right),
     \]
 
     where
