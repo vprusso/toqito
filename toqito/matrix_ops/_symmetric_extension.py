@@ -49,20 +49,23 @@ class SymmetricExtension:
         return _vec_partial_trace(self.dims, sys) @ self.embed
 
     def partial_transpose(self, sys: list[int]) -> cvxpy.Expression:
-        r"""Return \(T_{sys}(\sigma)\) on the full extended space.
+        r"""Return \(T_{sys}(\sigma)\), compressed onto its support where that is smaller.
 
         When ``sys`` is ``[0]``, transposing \(X\) commutes with the embedding and \(T_X(\sigma) \succeq 0\) exactly
-        when \(T_X(Z) \succeq 0\), so the much smaller transposed \(Z\) is returned instead. When ``sys`` is ``[1]``
-        the result is supported on \(X \otimes Y_1 \otimes \mathrm{Sym}^{k-1}(Y)\) and is compressed onto it.
+        when \(T_X(Z) \succeq 0\), so the much smaller transposed \(Z\) is returned instead. When ``sys`` holds
+        \(Y_1, \ldots, Y_m\) with \(m < k\), with or without \(X\), the result is supported on
+        \(X \otimes \mathrm{Sym}^m(Y) \otimes \mathrm{Sym}^{k-m}(Y)\) and is compressed onto it.
         """
         if sys == [0]:
             perm = _vec_partial_transpose_perm([self.dim_x, self.sym_dim], 0)
             return cvxpy.reshape(cvxpy.vec(self.variable, order="C")[perm], self.variable.shape, order="C")
         vec_map = self.embed[_vec_partial_transpose_perm(self.dims, sys)]
-        if sys == [1] and self.level > 1:
-            compress = sparse.kron(
-                sparse.eye_array(self.dim_x * self.dim_y), _symmetric_isometry(self.dim_y, self.level - 1), format="csr"
-            ).T
+        copies = [index for index in sys if index > 0]
+        count = len(copies)
+        if count < self.level and copies == list(range(1, count + 1)):
+            compress = sparse.eye_array(self.dim_x)
+            for size in (count, self.level - count):
+                compress = sparse.kron(compress, _symmetric_isometry(self.dim_y, size).T, format="csr")
             vec_map = sparse.kron(compress, compress, format="csr") @ vec_map
         return _apply_vec_map(vec_map, self.variable, int(np.sqrt(vec_map.shape[0])))
 

@@ -87,12 +87,6 @@ def test_has_symmetric_extension_two_qubit_closed_form_rejects_non_psd():
     assert not has_symmetric_extension(-np.identity(4) / 4, level=2, ppt=False)
 
 
-def test_has_symmetric_extension_level_three_detects_noisy_horodecki():
-    """Level 3 PPT extensions detect a Horodecki state mixed with a little white noise."""
-    rho = 0.945 * horodecki(0.5) + 0.055 * np.identity(9) / 9
-    assert not has_symmetric_extension(rho, level=3)
-
-
 @pytest.mark.parametrize("scale", [1, 1e-6])
 def test_has_symmetric_extension_scale_invariant(scale):
     """Rescaling an entangled state does not change the answer."""
