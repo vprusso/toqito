@@ -385,7 +385,7 @@ def _min_error_primal(
     dms = [to_density_matrix(vector) for vector in vectors]
 
     if n == 1:
-        return float(probs[0] * np.real(np.trace(dms[0]))), [picos.I(dim)]
+        return float(probs[0] * np.real(np.trace(dms[0]))), [picos.Constant("I", np.eye(dim))]
 
     problem = picos.Problem()
     measurements = [picos.HermitianVariable(f"M[{i}]", (dim, dim)) for i in range(n - 1)]
@@ -667,13 +667,17 @@ def _ppt_primal(
     d = calculate_vector_matrix_dimension(vectors[0])
     dms = [to_density_matrix(vector) for vector in vectors]
 
-    num_measurements = n if strategy == "min_error" else n + 1
-    if num_measurements == 1:
-        return float(probs[0] * np.real(np.trace(dms[0]))), [picos.I(d)]
+    if strategy == "min_error":
+        if n == 1:
+            return float(probs[0] * np.real(np.trace(dms[0]))), [picos.Constant("I", np.eye(d))]
 
-    problem = picos.Problem()
-    measurements = [picos.HermitianVariable(f"M[{i}]", (d, d)) for i in range(num_measurements - 1)]
-    measurements.append(picos.I(d) - picos.sum(measurements))
+        problem = picos.Problem()
+        measurements = [picos.HermitianVariable(f"M[{i}]", (d, d)) for i in range(n - 1)]
+        measurements.append(picos.I(d) - picos.sum(measurements))
+    else:
+        problem = picos.Problem()
+        measurements = [picos.HermitianVariable(f"M[{i}]", (d, d)) for i in range(n + 1)]
+        problem.add_constraint(picos.sum(measurements) == picos.I(d))
 
     problem.add_list_of_constraints([meas >> 0 for meas in measurements])
 
