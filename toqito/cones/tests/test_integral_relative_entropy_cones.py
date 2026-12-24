@@ -208,3 +208,14 @@ def test_integral_cones_enclose_relative_entropy_for_other_traces():
 
     assert bounds[0] - 1e-5 <= expected <= bounds[1] + 1e-5
     assert bounds[1] - bounds[0] < 0.02
+
+
+@pytest.mark.parametrize("epsilon", [0.0, -0.01, np.inf, np.nan, 1e-40])
+def test_invalid_refinement(epsilon):
+    """The lower and upper grids must both make forward progress."""
+    x, y = _diag_pair()
+    for cone in (integral_relative_entropy_lower_cone, integral_relative_entropy_upper_cone):
+        with pytest.raises(ValueError, match="epsilon_dec"):
+            cone(cvxpy.Constant(x), cvxpy.Constant(y), cvxpy.Variable(), mu=0.1, lam=2.0, epsilon_dec=epsilon)
+    with pytest.raises(ValueError, match="epsilon_dec"):
+        evaluate_relative_entropy_integral(x, y, epsilon_dec=epsilon)

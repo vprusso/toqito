@@ -47,9 +47,13 @@ def _make_grid(mu: float, lam: float, epsilon: float) -> np.ndarray:
 
     This formula yields \(O(\sqrt{\lambda/\epsilon})\) points in the grid.
     """
+    if not np.isfinite(epsilon) or epsilon <= 0:
+        raise ValueError("epsilon_dec must be finite and strictly positive.")
     grid = [mu]
     curr = mu + np.sqrt(epsilon * mu * 8)
     while curr < lam:
+        if curr <= grid[-1]:
+            raise ValueError("epsilon_dec is too small to advance the grid.")
         grid.append(curr)
         curr = curr + np.sqrt(epsilon * 8 * curr)
     return np.array(grid + [lam])
