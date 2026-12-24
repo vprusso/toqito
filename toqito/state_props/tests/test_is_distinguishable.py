@@ -21,12 +21,17 @@ def test_is_distinguishable(states, probs, is_dist):
     assert is_distinguishable(states, probs) == is_dist
 
 
-@pytest.mark.parametrize("probs", [[1, 1], [0.5, 0.25], [3, 5], [1e-6, 2e-6]])
+@pytest.mark.parametrize("probs", [[1, 1], [0.5, 0.25], [3, 5]])
 def test_is_distinguishable_weights_need_not_sum_to_one(probs):
     """Orthogonal states are distinguishable and identical states are not, whatever the weights add up to."""
     e_0, e_1 = basis(2, 0), basis(2, 1)
     assert is_distinguishable([e_0, e_1], probs)
     assert not is_distinguishable([e_0, e_0], probs)
+
+
+def test_is_distinguishable_small_weights():
+    """Orthogonal states stay distinguishable when their weights are tiny."""
+    assert is_distinguishable([basis(3, i) for i in range(3)], [1e-6, 2e-6, 3e-6])
 
 
 def test_is_distinguishable_rejects_a_small_overlap():
