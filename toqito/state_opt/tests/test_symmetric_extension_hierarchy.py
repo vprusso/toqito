@@ -128,6 +128,14 @@ def test_invalid_symmetric_extension_hierarchy_probs():
         symmetric_extension_hierarchy(states, [1, 2, 3])
 
 
+@pytest.mark.parametrize("probs", [[0.2, 0.3, 0.5], [1.0]])
+def test_symmetric_extension_hierarchy_probability_count(probs):
+    """Every state must have exactly one probability, even when weights sum to one."""
+    states = [bell(i) @ bell(i).conj().T for i in range(2)]
+    with pytest.raises(ValueError, match="number of states"):
+        symmetric_extension_hierarchy(states, probs, level=1)
+
+
 def test_invalid_symmetric_extension_hierarchy_states():
     """Invalid number of states for symmetric_extension_hierarchy."""
     with np.testing.assert_raises(ValueError):
