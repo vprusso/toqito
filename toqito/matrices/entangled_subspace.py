@@ -16,7 +16,7 @@ def entangled_subspace(
     Schmidt rank at least \(r + 1\). Such subspaces are useful for constructing
     entanglement witnesses and bound entangled states.
 
-    An r-entangled subspace of the requested dimension exists if and only if
+    For `r` smaller than both local dimensions, an r-entangled subspace of the requested dimension exists if and only if
 
     \[
         \text{dim} \leq (d_A - r)(d_B - r).
@@ -65,6 +65,8 @@ def entangled_subspace(
         local_dim = [local_dim, local_dim]
 
     d_a, d_b = local_dim[0], local_dim[1]
+    if r > min(d_a, d_b):
+        raise ValueError(f"Entanglement parameter r={r} cannot exceed either local dimension ({d_a}, {d_b}).")
     max_dim = (d_a - r) * (d_b - r)
 
     if dim > max_dim:
