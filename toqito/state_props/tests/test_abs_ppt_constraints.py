@@ -108,3 +108,13 @@ def test_invalid(mat, dim, error_msg):
     """Test error-checking."""
     with pytest.raises(TypeError, match=error_msg):
         abs_ppt_constraints(mat, dim)
+
+
+def test_constraint_prefix():
+    """A limit preserves the order of the full enumeration."""
+    spectrum = np.arange(16, dtype=float)
+    expected = abs_ppt_constraints(spectrum, 4)
+    for count in (0, 1, 3):
+        prefix = abs_ppt_constraints(spectrum, 4, max_constraints=count)
+        assert len(prefix) == count
+        np.testing.assert_allclose(prefix, expected[:count])

@@ -93,3 +93,14 @@ def test_invalid(mat, dim, error, error_msg):
     """Test error-checking."""
     with pytest.raises(error, match=error_msg):
         is_abs_ppt(mat, dim)
+
+
+def test_first_failed_constraint_stops_enumeration(monkeypatch):
+    """A pure product state can fail the absolute PPT test on the first constraint."""
+
+    def constraints(*args):
+        yield -np.eye(3)
+        pytest.fail("No further constraint is needed")
+
+    monkeypatch.setitem(is_abs_ppt.__globals__, "_iter_abs_ppt_constraints", constraints)
+    assert not is_abs_ppt(np.diag([1.0] + [0.0] * 8), 3)
