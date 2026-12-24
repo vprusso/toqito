@@ -57,9 +57,7 @@ def random_ppt_boundary_state(
         midpoint = (ppt_state + npt_state) / 2
         # Use an exact non-negative eigenvalue check to avoid the tolerance
         # used by is_ppt when locating the PPT boundary.
-        min_eig = np.linalg.eigvalsh(
-            partial_transpose(midpoint, [1], [dim_a, dim_b])
-        ).min()
+        min_eig = np.linalg.eigvalsh(partial_transpose(midpoint, [1], [dim_a, dim_b])).min()
 
         if min_eig >= 0:
             ppt_state = midpoint
