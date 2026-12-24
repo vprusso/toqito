@@ -144,7 +144,7 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
     )
 
     min_eig_sigma = float(np.min(np.linalg.eigvalsh((sigma + sigma.conj().T) / 2)))
-    solver_tol = max(1e-12, min(1e-6, eps / 100, eps * min_eig_sigma / 10))
+    solver_tol = max(1e-9, min(1e-6, eps / 100, eps * min_eig_sigma / 10))
     rho = cvx.Constant(rho)
     sigma = cvx.Constant(sigma)
     obj = cvx.Maximize(cvx.real(cvx.trace(theta @ rho) - cvx.trace(w @ sigma) + 1))
