@@ -1,6 +1,7 @@
 """Generates a random circulant Gram matrix."""
 
 import numpy as np
+from scipy.linalg import circulant
 
 
 def random_circulant_gram_matrix(dim: int, seed: int | None = None) -> np.ndarray:
@@ -16,10 +17,8 @@ def random_circulant_gram_matrix(dim: int, seed: int | None = None) -> np.ndarra
 
     For additional information, see [@dspnormdft].
 
-    The function creates a circulant matrix from a random diagonal matrix and the normalized DFT matrix.
-    First, it generates a diagonal matrix with random non-negative entries. Next, it constructs the
-    normalized DFT matrix. Finally, it computes the circulant matrix, which is real due to its origin
-    from the DFT of a real diagonal matrix.
+    The function generates a random non-negative diagonal, computes the real part of its inverse FFT, and
+    uses the result as the first column of the real circulant Gram matrix.
 
     Args:
         dim: int The dimension of the circulant matrix to generate.
@@ -61,12 +60,5 @@ def random_circulant_gram_matrix(dim: int, seed: int | None = None) -> np.ndarra
 
     """
     gen = np.random.default_rng(seed=seed)
-    # Step 1: Generate a random diagonal matrix with non-negative entries
-    diag_mat = np.diag(gen.random(dim))
-
-    # Step 2: Construct the normalized DFT matrix
-    dft_mat = np.fft.fft(np.eye(dim)) / np.sqrt(dim)
-
-    # Step 3: Compute the circulant matrix. Since circ_mat is formed from the DFT of a real
-    # diagonal matrix, it should be real
-    return np.real(np.conj(dft_mat.T) @ diag_mat @ dft_mat)
+    # The first column of the real Fourier-conjugated diagonal matrix is the real inverse FFT of its diagonal.
+    return circulant(np.fft.ifft(gen.random(dim)).real)
