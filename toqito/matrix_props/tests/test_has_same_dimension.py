@@ -1,5 +1,6 @@
 """Tests for has_same_dimension."""
 
+import numpy as np
 import pytest
 
 from toqito.matrix_props import has_same_dimension
@@ -43,3 +44,19 @@ def test_empty_list():
     """
     with pytest.raises(ValueError):
         has_same_dimension([])
+
+
+@pytest.mark.parametrize(
+    "items, expected",
+    [
+        # A pure state and a mixed state of a qubit, in both orders.
+        ([np.array([[1], [0]]), np.eye(2) / 2], True),
+        ([np.eye(2) / 2, np.array([1, 0])], True),
+        ([np.array([[1, 0]]), np.eye(2) / 2], True),
+        # A vector with four entries is not a qubit state, although a 2 x 2 matrix has four entries too.
+        ([np.array([[1], [0], [0], [0]]), np.eye(2) / 2], False),
+    ],
+)
+def test_vector_and_square_matrix(items, expected):
+    """The dimension of a square matrix is its number of rows, so it can match the length of a vector."""
+    assert has_same_dimension(items) is expected
