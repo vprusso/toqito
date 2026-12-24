@@ -67,3 +67,9 @@ def test_has_symmetric_extension_invalid_dim(rho, level, dim, ppt):
     with np.testing.assert_raises(ValueError):
         rho = np.identity(6)
         has_symmetric_extension(rho=rho, level=level, dim=dim, ppt=ppt)
+
+
+@pytest.mark.parametrize("rho", [np.identity(4) / 4, bell(0) @ bell(0).conj().T])
+def test_has_symmetric_extension_numpy_integer_dim(rho):
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    assert has_symmetric_extension(rho, 2, np.int64(2)) == has_symmetric_extension(rho, 2, 2)

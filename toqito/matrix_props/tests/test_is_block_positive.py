@@ -106,3 +106,9 @@ def test_is_block_positive_raises_when_bounds_inconclusive(monkeypatch):
 
     with pytest.raises(RuntimeError, match="Unable to determine k-block positivity"):
         is_block_positive(swap_operator(3), k=1, rtol=1e-5)
+
+
+def test_is_block_positive_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    mat = swap_operator(2)
+    assert is_block_positive(mat, 1, np.int64(2)) == is_block_positive(mat, 1, 2)

@@ -1,5 +1,7 @@
 """Test werner."""
 
+import itertools
+
 import numpy as np
 import pytest
 
@@ -17,8 +19,69 @@ def test_werner_qutrit():
 
 def test_werner_multipartite():
     """Test for multipartite Werner state."""
-    res = werner(2, [0.01, 0.02, 0.03, 0.04, 0.05])
-    np.testing.assert_equal(np.isclose(res[0][0], 0.1127, atol=1e-02), True)
+    res = werner(2, [0.01, 0.02, 0.03, 0.03, 0.05])
+    np.testing.assert_allclose(res[0, 0], 0.86 / 7.56)
+    assert is_density(res)
+
+
+def test_werner_four_parties():
+    """A four-party state is a density operator when each permutation and its inverse have equal weights."""
+    perms = list(itertools.permutations(range(4)))[1:]
+    alpha = [0.001 * (1 + min(i, perms.index(tuple(np.argsort(perm))))) for i, perm in enumerate(perms)]
+    assert is_density(werner(2, alpha))
+
+
+@pytest.mark.parametrize("length", [0, 2, 3, 4, 6, 7, 22, 24, 28, 120])
+def test_werner_multipartite_invalid_length(length):
+    """Lengths other than p! - 1 for an integer p > 1 are rejected."""
+    with pytest.raises(ValueError, match="must contain p!-1 entries"):
+        werner(2, [0.001] * length)
+
+
+@pytest.mark.parametrize(
+    "alpha",
+    [
+        # p = 3: the two 3-cycles are inverses of each other.
+        [0.01, 0.02, 0.03, 0.04, 0.05],
+        # p = 4: distinct weights for every permutation.
+        [0.001 * i for i in range(1, 24)],
+    ],
+)
+def test_werner_multipartite_unequal_inverse_weights(alpha):
+    """Different weights for a permutation and its inverse would give a non-Hermitian matrix and are rejected."""
+    with pytest.raises(ValueError, match="inverse must have equal weights"):
+        werner(2, alpha)
+
+
+@pytest.mark.parametrize(
+    "dim, alpha",
+    [
+        # p = 2: outside [-1, 1], as for a scalar alpha.
+        (2, [1.5]),
+        (2, [-1.1]),
+        # p = 2: the matrix has trace zero, so it cannot be normalized.
+        (2, [2.0]),
+        # p = 3: equal weights must lie in [-1, 1/5].
+        (2, [0.9] * 5),
+        (2, [0.21] * 5),
+        (3, [-1.1] * 5),
+    ],
+)
+def test_werner_multipartite_not_positive(dim, alpha):
+    """Weights that give a matrix with a negative eigenvalue are rejected."""
+    with pytest.raises(ValueError, match="positive semidefinite"):
+        werner(dim, alpha)
+
+
+@pytest.mark.parametrize(
+    "dim, alpha",
+    [(2, [1.0]), (2, [-1.0]), (2, [0.2] * 5), (3, [0.2] * 5), (3, [-1.0] * 5), (2, [1 / 23] * 23)],
+)
+def test_werner_multipartite_boundary(dim, alpha):
+    """Weights on the boundary give a singular density operator, which is accepted."""
+    rho = werner(dim, alpha)
+    assert is_density(rho)
+    np.testing.assert_allclose(np.linalg.eigvalsh(rho).min(), 0, atol=1e-12)
 
 
 def test_werner_multipartite_valid():
@@ -64,7 +127,7 @@ def test_werner_bipartite_alpha_out_of_range():
 def test_werner_multipartite_permutation_weights():
     """Test that alpha weights are applied to the correct permutations."""
     dim = 2
-    alpha = [0.01, 0.02, 0.03, 0.04, 0.05]
+    alpha = [0.01, 0.02, 0.03, 0.03, 0.05]
 
     perms = [
         [0, 1, 2],

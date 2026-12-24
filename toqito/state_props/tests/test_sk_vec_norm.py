@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from toqito.state_props import sk_vector_norm
-from toqito.states import max_entangled
+from toqito.states import bell, max_entangled
 
 
 @pytest.mark.parametrize("n, k", [(4, 1), (4, 2), (5, 2)])
@@ -41,3 +41,9 @@ def test_sk_norm_vector_shapes(k):
     for shaped in (vec, vec.reshape(-1, 1), vec.reshape(1, -1)):
         np.testing.assert_allclose(sk_vector_norm(shaped, k, 3), expected)
         np.testing.assert_allclose(sk_vector_norm(shaped, k), expected)
+
+
+def test_sk_vec_norm_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    vec = bell(0).ravel()
+    np.testing.assert_allclose(sk_vector_norm(vec, 1, np.int64(2)), sk_vector_norm(vec, 1, 2))

@@ -92,7 +92,7 @@ def schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = Non
 
     if dim is None:
         dim = slv
-    if isinstance(dim, int):
+    if isinstance(dim, (int, np.integer)):
         dim = np.array([dim, rho.size / dim], dtype=int)
         dim[1] = np.round(dim[1])
 
@@ -114,7 +114,7 @@ def _operator_schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | 
     if isinstance(dim, list):
         dim = np.array(dim)
 
-    if isinstance(dim, int):
+    if isinstance(dim, (int, np.integer)):
         dim = np.array([dim, len(rho) / dim], dtype=int)
         dim[1] = np.round(dim[1])
 

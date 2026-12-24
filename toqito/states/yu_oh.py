@@ -31,7 +31,7 @@ def yu_oh(dim: int, x_param: float, y_param: float) -> np.ndarray:
         + \sum_{k=1}^{d-1} |\psi_k\rangle\langle\psi_k| \right).
     \]
 
-    The parameters must satisfy \(x^2 + y^2 \leq 1\) and \(\delta > 0\).
+    The parameters must satisfy \(x^2 + y^2 \leq 1\), \(xy \geq 0\), and \(\delta > 0\).
 
     Args:
         dim: The local dimension \(d \geq 3\).
@@ -42,7 +42,7 @@ def yu_oh(dim: int, x_param: float, y_param: float) -> np.ndarray:
         The Yu-Oh state on \(\mathbb{C}^d \otimes \mathbb{C}^d\).
 
     Raises:
-        ValueError: If `dim` is smaller than 3, if \(x^2 + y^2 > 1\), or if \(\delta \leq 0\).
+        ValueError: If `dim` is smaller than 3, if \(x^2 + y^2 > 1\), if \(xy < 0\), or if \(\delta \leq 0\).
 
     Examples:
         The two-qutrit member with \(x = 0.5\) and \(y = 0.1\) is PPT.
@@ -59,6 +59,8 @@ def yu_oh(dim: int, x_param: float, y_param: float) -> np.ndarray:
         raise ValueError("The Yu-Oh state requires local dimension at least 3.")
     if x_param**2 + y_param**2 > 1:
         raise ValueError("The parameters must satisfy x^2 + y^2 <= 1.")
+    if x_param * y_param < 0:
+        raise ValueError("The parameters must satisfy x y >= 0.")
     z_param = np.sqrt(1 - x_param**2 - y_param**2)
     delta = z_param**2 / (dim - 2) - x_param * y_param
     if delta <= 0:

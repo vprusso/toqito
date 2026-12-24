@@ -61,7 +61,7 @@ def entangled_subspace(
         ```
 
     """
-    if isinstance(local_dim, int):
+    if isinstance(local_dim, (int, np.integer)):
         local_dim = [local_dim, local_dim]
 
     d_a, d_b = local_dim[0], local_dim[1]

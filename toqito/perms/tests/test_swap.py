@@ -516,6 +516,14 @@ def test_swap_with_rectangular_dim_counts_subsystems_by_columns():
     assert np.allclose(result, expected_result)
 
 
+@pytest.mark.parametrize("test_vec", [np.arange(6), np.arange(6).reshape(-1, 1), np.arange(6).reshape(1, -1)])
+def test_swap_vector_with_int_dim(test_vec):
+    """Test an integer dim splits a vector into dim and len(vec) / dim, as it does for matrices."""
+    result = swap(test_vec, [1, 2], 2)
+
+    np.testing.assert_array_equal(np.ravel(result), [0, 3, 1, 4, 2, 5])
+
+
 @pytest.mark.parametrize(
     "input_matrix, sys, dim, row_only",
     [
@@ -564,3 +572,9 @@ def test_swap_with_invalid_dim_type():
 
     with pytest.raises(TypeError, match="dim entries must be int or float values."):
         swap(X, sys=[1, 2], dim=[{}])
+
+
+def test_swap_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    mat = np.arange(36).reshape(6, 6)
+    np.testing.assert_array_equal(swap(mat, [1, 2], np.int64(2)), swap(mat, [1, 2], 2))

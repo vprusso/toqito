@@ -786,3 +786,30 @@ def test_partial_transpose_scalar_dim_not_divisor():
     rho = np.arange(16).reshape(4, 4)
     with pytest.raises(ValueError, match="InvalidDim"):
         partial_transpose(rho, dim=3.0)
+
+
+@pytest.mark.parametrize("dim", [2, np.int64(2), 2.0, [2], [2, 2]])
+def test_partial_transpose_scalar_dim(dim):
+    """A scalar `dim` gives the same result as the full vector of dimensions."""
+    mat = np.arange(16).reshape(4, 4)
+    np.testing.assert_array_equal(partial_transpose(mat, [1], dim), partial_transpose(mat, [1], np.array([2, 2])))
+
+
+def test_partial_transpose_does_not_modify_dim():
+    """The caller's `dim` array is left unchanged, so it can be used again."""
+    mat = np.arange(72.0).reshape(6, 12)
+    dim = np.array([[2, 3], [3, 4]])
+    first = partial_transpose(mat, [0], dim)
+    np.testing.assert_array_equal(dim, [[2, 3], [3, 4]])
+    np.testing.assert_array_equal(partial_transpose(mat, [0], dim), first)
+
+
+def test_partial_transpose_numpy_integer_sys():
+    """A NumPy integer `sys` gives the same result as a Python integer, for arrays and cvxpy expressions."""
+    mat = np.arange(36).reshape(6, 6)
+    expected = partial_transpose(mat, 0, [2, 3])
+    np.testing.assert_array_equal(partial_transpose(mat, np.int64(0), [2, 3]), expected)
+
+    var = cvxpy.Variable((6, 6))
+    var.value = mat
+    np.testing.assert_array_equal(partial_transpose(var, np.int64(0), [2, 3]).value, expected)

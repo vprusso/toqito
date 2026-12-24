@@ -94,7 +94,7 @@ def random_state_vector(
         msg = "k_param must be non-negative."
         raise ValueError(msg)
 
-    if isinstance(dim, int):
+    if isinstance(dim, (int, np.integer)):
         dims_seq: list[int] | None = None
         min_dim = dim
         total_dim = dim
@@ -103,14 +103,14 @@ def random_state_vector(
         if len(dims_seq) == 0:
             msg = "dim must not be empty when provided as a sequence."
             raise ValueError(msg)
-        if not all(isinstance(val, int) and val > 0 for val in dims_seq):
+        if not all(isinstance(val, (int, np.integer)) and val > 0 for val in dims_seq):
             msg = "dim entries must be positive integers."
             raise ValueError(msg)
         min_dim = min(dims_seq)
         total_dim = int(np.prod(dims_seq))
 
     if 0 < k_param < min_dim:
-        if isinstance(dim, int):
+        if isinstance(dim, (int, np.integer)):
             dims_pair = [dim, dim]
         else:
             if len(dims_seq) != 2:

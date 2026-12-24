@@ -4,6 +4,8 @@ from typing import Any
 
 import numpy as np
 
+from toqito.matrix_ops._vectors import _to_flat_vectors
+
 
 def is_mutually_unbiased_basis(vectors: list[np.ndarray | list[float | Any]]) -> bool:
     r"""Check if list of vectors constitute a mutually unbiased basis [@wikipediamub].
@@ -28,7 +30,9 @@ def is_mutually_unbiased_basis(vectors: list[np.ndarray | list[float | Any]]) ->
     \(x, x^{\prime} \in \Sigma\).
 
     Args:
-        vectors: The list of vectors to check.
+        vectors: The list of vectors to check, with the vectors of each basis listed together. Each vector may be a
+            column of shape `(n, 1)`, a row of shape `(1, n)`, or a 1-D array of shape `(n,)`. A list of bases, each
+            a list of vectors, is also accepted.
 
     Returns:
         `True` if `vec_list` constitutes a mutually unbiased basis, and `False` otherwise.
@@ -81,9 +85,17 @@ def is_mutually_unbiased_basis(vectors: list[np.ndarray | list[float | Any]]) ->
         ```
 
     """
-    num_vectors = len(vectors)
-    dim_full = np.shape(vectors[0])
-    dim = dim_full[0]
+    # A list of bases, such as the one `bb84()` returns, is read as the bases concatenated in order. An entry is a
+    # basis rather than a vector when it is a sequence whose own entries are arrays.
+    if all(
+        isinstance(entry, (list, tuple)) and len(entry) > 0 and isinstance(entry[0], np.ndarray) for entry in vectors
+    ):
+        vectors = [vector for basis in vectors for vector in basis]
+
+    # Read the dimension from the flattened vectors so that a row vector of shape `(1, n)` has dimension `n`, not 1.
+    flat_vectors = _to_flat_vectors(vectors)
+    num_vectors = len(flat_vectors)
+    dim = flat_vectors[0].size
 
     # We expect the number of vectors to be a multiple of the dimension.
     if num_vectors % dim != 0:
@@ -92,7 +104,7 @@ def is_mutually_unbiased_basis(vectors: list[np.ndarray | list[float | Any]]) ->
     # Stack the vectors as the columns of a `dim x num_vectors` matrix and form the
     # Gram matrix of squared-magnitude inner products in a single BLAS matmul:
     # `gram[a, b] = |<vectors[a], vectors[b]>|^2`.
-    mat = np.column_stack([np.asarray(vector).reshape(-1) for vector in vectors])
+    mat = np.column_stack(flat_vectors)
     gram = np.abs(mat.conj().T @ mat) ** 2
 
     # Check that each consecutive block of `dim` vectors forms an orthonormal basis.

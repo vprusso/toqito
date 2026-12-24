@@ -438,7 +438,7 @@ def is_separable(
                         break
                 if not found_factor:
                     dims_list = [1, state_len]
-    elif isinstance(dim, int):
+    elif isinstance(dim, (int, np.integer)):
         if dim <= 0:
             if state_len == 0 and dim == 0:
                 dims_list = [0, 0]

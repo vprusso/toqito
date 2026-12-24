@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from toqito.state_props import is_ppt
+from toqito.state_props import is_npt, is_ppt
 from toqito.states import bell, horodecki
 
 
@@ -33,3 +33,12 @@ def test_is_ppt_dimension_not_a_perfect_square():
 
     with pytest.raises(ValueError, match="cannot reshape"):
         is_ppt(mat)
+
+
+@pytest.mark.parametrize("sys, dim", [(2, 2), (2, np.int64(2)), ([2], [2, 2]), (np.array([2]), np.array([2, 2]))])
+def test_is_ppt_scalar_dim_and_vector_sys(sys, dim):
+    """A scalar `dim` and a vector `sys` agree with the default arguments."""
+    rho = bell(0) @ bell(0).conj().T
+    assert not is_ppt(rho, sys, dim)
+    assert is_npt(rho, sys, dim)
+    assert is_ppt(np.identity(4), sys, dim)

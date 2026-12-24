@@ -32,7 +32,7 @@ def perfect_matchings(num: list[int] | int | np.ndarray) -> np.ndarray:
         ```
 
     """
-    if isinstance(num, int):
+    if isinstance(num, (int, np.integer)):
         num = np.arange(num)
     if isinstance(num, list):
         num = np.array(num)
