@@ -161,3 +161,36 @@ def test_quantum_relative_entropy_epi_cone_apx_invalid() -> None:
     t = cvxpy.Variable()
     with pytest.raises(ValueError, match=re.escape("apx must be -1, 0, or 1")):
         quantum_relative_entropy_epi_cone(mat_x, mat_y, t, apx=2)
+
+
+@pytest.mark.parametrize("hermitian", [False, True])
+@pytest.mark.parametrize("apx", [-1, 0, 1])
+@pytest.mark.parametrize("kind", ["variable", "parameter"])
+def test_quantum_relative_entropy_epi_cone_nonconstant_mat_y(kind: str, apx: int, hermitian: bool) -> None:
+    """The Kronecker lifting for a ``mat_y`` that is not a plain constant agrees with the shortcut for a constant."""
+    mat_a = _rand_psd_normalized(2, 5, hermitian=hermitian)
+    mat_b = _rand_psd_normalized(2, 6, hermitian=hermitian)
+    symmetry = {"hermitian": True} if hermitian else {"symmetric": True}
+
+    t_const = cvxpy.Variable()
+    shortcut = quantum_relative_entropy_epi_cone(cvxpy.Constant(mat_a), cvxpy.Constant(mat_b), t_const, apx=apx)
+    expected = cvxpy.Problem(cvxpy.Minimize(t_const), shortcut).solve(solver=cvxpy.CLARABEL)
+
+    t = cvxpy.Variable()
+    if kind == "variable":
+        mat_y = cvxpy.Variable((2, 2), **symmetry)
+        cons = [*quantum_relative_entropy_epi_cone(cvxpy.Constant(mat_a), mat_y, t, apx=apx), mat_y == mat_b]
+    else:
+        # The value is only set after the constraints are built.
+        mat_y = cvxpy.Parameter((2, 2), **symmetry)
+        cons = quantum_relative_entropy_epi_cone(cvxpy.Constant(mat_a), mat_y, t, apx=apx)
+        mat_y.value = mat_b
+    assert cvxpy.Problem(cvxpy.Minimize(t), cons).solve(solver=cvxpy.CLARABEL) == pytest.approx(expected, abs=1e-3)
+
+
+def test_quantum_relative_entropy_epi_cone_singular_constant_mat_y() -> None:
+    """A singular constant ``mat_y`` has no logarithm, so it still goes through the lifting."""
+    mat = np.diag([0.5, 0.5, 0.0])
+    t = cvxpy.Variable()
+    cons = quantum_relative_entropy_epi_cone(cvxpy.Constant(mat), cvxpy.Constant(mat), t)
+    assert cvxpy.Problem(cvxpy.Minimize(t), cons).solve(solver=cvxpy.CLARABEL) == pytest.approx(0.0, abs=1e-4)

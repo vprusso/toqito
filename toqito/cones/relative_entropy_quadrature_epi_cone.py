@@ -6,9 +6,7 @@
 import cvxpy
 import numpy as np
 
-from toqito.cones.operator_relative_entropy_epi_cone import (
-    operator_relative_entropy_epi_cone,
-)
+from toqito.cones.operator_relative_entropy_epi_cone import _quadrature_nodes
 
 
 def _expr_size(expr: cvxpy.Expression) -> int:
@@ -41,6 +39,11 @@ def _broadcast_expressions(
     return vec_x, vec_y, sz
 
 
+def _elementwise_psd_blocks(a: cvxpy.Expression, b: cvxpy.Expression, c: cvxpy.Expression) -> cvxpy.Constraint:
+    r"""Require \([[a_i, b_i], [b_i, c_i]] \succeq 0\) for every entry i, as one second-order cone constraint."""
+    return cvxpy.SOC(a + c, cvxpy.vstack([2 * b, a - c]), axis=0)
+
+
 def relative_entropy_quadrature_epi_cone(
     vec_x: cvxpy.Expression,
     vec_y: cvxpy.Expression,
@@ -64,9 +67,11 @@ def relative_entropy_quadrature_epi_cone(
         z \geqslant x \odot \log(x \oslash y)
     \]
 
-    element-wise by wrapping ``operator_relative_entropy_epi_cone`` on each
-    scalar as a ``1 x 1`` block, matching CVXQUAD ``rel_entr_quad.m``
-    [@fawzi2015matrixgeometric].
+    element-wise with the approximation of ``operator_relative_entropy_epi_cone``
+    for ``1 x 1`` blocks, matching CVXQUAD ``rel_entr_quad.m``
+    [@fawzi2015matrixgeometric]. Each second-order cone constraint covers all
+    entries, so their number depends on ``m`` and ``k`` but not on the length of
+    the vectors.
 
     Args:
         vec_x: A CVXPY expression for a positive vector / array.
@@ -128,19 +133,23 @@ def relative_entropy_quadrature_epi_cone(
     z_flat = cvxpy.reshape(z, (n,), order="F")
 
     constraints: list[cvxpy.Constraint] = []
-    for i in range(n):
-        x_i = cvxpy.reshape(x_flat[i], (1, 1), order="F")
-        y_i = cvxpy.reshape(y_flat[i], (1, 1), order="F")
-        z_i = cvxpy.reshape(z_flat[i], (1, 1), order="F")
-        constraints.extend(
-            operator_relative_entropy_epi_cone(
-                x_i,
-                y_i,
-                z_i,
-                m=m,
-                k=k,
-                apx=apx,
-                hermitian=False,
+
+    # After k steps, mean is at most the weighted geometric mean x^(1 - 2^-k) y^(2^-k).
+    mean = y_flat
+    for _ in range(k):
+        next_mean = cvxpy.Variable(n)
+        constraints.append(_elementwise_psd_blocks(x_flat, next_mean, mean))
+        mean = next_mean
+
+    # The scalar case of the quadrature blocks in operator_relative_entropy_epi_cone.
+    slices = [cvxpy.Variable(n) for _ in range(m)]
+    for node, weight, t_j in zip(*_quadrature_nodes(m, apx), slices, strict=True):
+        if node < 1e-6:
+            constraints.append(mean - x_flat >= t_j / weight)
+        else:
+            constraints.append(
+                _elementwise_psd_blocks(x_flat - (node / weight) * t_j, x_flat, (1 - node) * x_flat + node * mean)
             )
-        )
+
+    constraints.append(2.0**k * sum(slices) + z_flat >= 0)
     return constraints

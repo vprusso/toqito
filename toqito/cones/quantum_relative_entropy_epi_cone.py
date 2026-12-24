@@ -5,6 +5,7 @@
 
 import cvxpy
 import numpy as np
+import scipy.sparse
 
 from toqito.cones._utils import _infer_hermitian, _require_square_2d, _symmetric_like_variable
 from toqito.cones.operator_relative_entropy_epi_cone import (
@@ -42,6 +43,10 @@ def quantum_relative_entropy_epi_cone(
     \]
 
     with the vectorization weight \(e = \operatorname{vec}(I)\).
+
+    When ``mat_y`` is a constant positive definite matrix, the lifting is not needed:
+    \(\operatorname{tr}(X \log Y)\) is linear in \(X\), and only
+    \(D_{\mathrm{op}}(X\|I)\) is approximated, with ``n x n`` matrices.
 
     Args:
         mat_x: A CVXPY expression for an ``n x n`` PSD matrix.
@@ -94,6 +99,19 @@ def quantum_relative_entropy_epi_cone(
 
     n = int(mat_x.shape[0])
     hermitian = _infer_hermitian(hermitian, mat_x, mat_y)
+    log_y = _constant_matrix_log(mat_y)
+    if log_y is not None:
+        # D(X||Y) = tr(X log X) - tr(X log Y). The second term is linear in X, and the first needs no lifting.
+        tau = _symmetric_like_variable(n, hermitian=hermitian)
+        constraints = operator_relative_entropy_epi_cone(
+            mat_x, cvxpy.Constant(np.eye(n)), tau, m=m, k=k, apx=apx, hermitian=hermitian
+        )
+        bound = cvxpy.trace(tau) - cvxpy.trace(mat_x @ log_y)
+        if hermitian:
+            bound = cvxpy.real(bound)
+        constraints.append(t >= bound)
+        return constraints
+
     tau = _symmetric_like_variable(1, hermitian=hermitian)
     e = np.reshape(np.eye(n), (-1, 1), order="F")
     mat_x_kron = cvxpy.kron(mat_x, np.eye(n))
@@ -113,3 +131,15 @@ def quantum_relative_entropy_epi_cone(
         bound = cvxpy.real(bound)
     constraints.append(t >= bound)
     return constraints
+
+
+def _constant_matrix_log(mat: cvxpy.Expression) -> np.ndarray | None:
+    """Return the logarithm of a constant positive definite matrix, or `None` for any other expression."""
+    # A parameter also counts as constant, but its value can change before the problem is solved.
+    if not mat.is_constant() or mat.parameters():
+        return None
+    value = mat.value.toarray() if scipy.sparse.issparse(mat.value) else np.asarray(mat.value)
+    eigvals, eigvecs = np.linalg.eigh(value)
+    if eigvals[0] <= 1e-10 * eigvals[-1]:
+        return None
+    return (eigvecs * np.log(eigvals)) @ eigvecs.conj().T
