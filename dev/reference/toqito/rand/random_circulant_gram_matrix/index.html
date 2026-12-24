@@ -61,13 +61,13 @@
     
       <link rel="stylesheet" href="../../../../assets/extra.css">
     
-      <link rel="stylesheet" href="../../../../sg_gallery-dataframe.css">
+      <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
     
       <link rel="stylesheet" href="../../../../sg_gallery.css">
     
       <link rel="stylesheet" href="../../../../sg_gallery-rendered-html.css">
     
-      <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
+      <link rel="stylesheet" href="../../../../sg_gallery-dataframe.css">
     
     <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -11036,10 +11036,8 @@ Fourier Transform (DFT).</p>
 <p>For more information on circulant matrices, see <sup><a id="cite-toqito-rand-random_circulant_gram_matrix-random_circulant_gram_matrix-1" href="#ref-toqito-rand-random_circulant_gram_matrix-random_circulant_gram_matrix-1">1</a></sup>. This function utilizes the
 normalized DFT, a variation of DFT with normalized basis vectors.</p>
 <p>For additional information, see <sup><a id="cite-toqito-rand-random_circulant_gram_matrix-random_circulant_gram_matrix-2" href="#ref-toqito-rand-random_circulant_gram_matrix-random_circulant_gram_matrix-2">2</a></sup>.</p>
-<p>The function creates a circulant matrix from a random diagonal matrix and the normalized DFT matrix.
-First, it generates a diagonal matrix with random non-negative entries. Next, it constructs the
-normalized DFT matrix. Finally, it computes the circulant matrix, which is real due to its origin
-from the DFT of a real diagonal matrix.</p>
+<p>The function generates a random non-negative diagonal, computes the real part of its inverse FFT, and
+uses the result as the first column of the real circulant Gram matrix.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -11094,10 +11092,10 @@ from the DFT of a real diagonal matrix.</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">circulant_matrix</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[[ 0.49909179  0.09290849 -0.07159893  0.09290849]
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> [ 0.09290849  0.49909179  0.09290849 -0.07159893]
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> [-0.07159893  0.09290849  0.49909179  0.09290849]
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> [ 0.09290849 -0.07159893  0.09290849  0.49909179]]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[[0.66446493 0.10919259 0.00860439 0.10919259]
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> [0.10919259 0.66446493 0.10919259 0.00860439]
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> [0.00860439 0.10919259 0.66446493 0.10919259]
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> [0.10919259 0.00860439 0.10919259 0.66446493]]
 </code></pre></div>
 <p>It is also possible to pass a seed to this function for reproducibility.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">toqito.rand</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_circulant_gram_matrix</span>
@@ -11118,8 +11116,7 @@ from the DFT of a real diagonal matrix.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/rand/random_circulant_gram_matrix.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-6"> 6</a></span>
-<span class="normal"><a href="#__codelineno-0-7"> 7</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-7"> 7</a></span>
 <span class="normal"><a href="#__codelineno-0-8"> 8</a></span>
 <span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
 <span class="normal"><a href="#__codelineno-0-10">10</a></span>
@@ -11176,81 +11173,64 @@ from the DFT of a real diagonal matrix.</p>
 <span class="normal"><a href="#__codelineno-0-61">61</a></span>
 <span class="normal"><a href="#__codelineno-0-62">62</a></span>
 <span class="normal"><a href="#__codelineno-0-63">63</a></span>
-<span class="normal"><a href="#__codelineno-0-64">64</a></span>
-<span class="normal"><a href="#__codelineno-0-65">65</a></span>
-<span class="normal"><a href="#__codelineno-0-66">66</a></span>
-<span class="normal"><a href="#__codelineno-0-67">67</a></span>
-<span class="normal"><a href="#__codelineno-0-68">68</a></span>
-<span class="normal"><a href="#__codelineno-0-69">69</a></span>
-<span class="normal"><a href="#__codelineno-0-70">70</a></span>
-<span class="normal"><a href="#__codelineno-0-71">71</a></span>
-<span class="normal"><a href="#__codelineno-0-72">72</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">random_circulant_gram_matrix</span><span class="p">(</span><span class="n">dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Generate a random circulant Gram matrix of specified dimension.</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="sd">    A circulant matrix is a square matrix where the elements of each row are identical to the elements of the</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="sd">    previous row such that the elements in one row are relocated by 1 position (in a cyclic manner) compared</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    to the previous row. The eigenvalues and eigenvectors of this matrix are derived from the Discrete</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    Fourier Transform (DFT).</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    For more information on circulant matrices, see [@wikipediacirculant]. This function utilizes the</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    normalized DFT, a variation of DFT with normalized basis vectors.</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    For additional information, see [@dspnormdft].</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    The function creates a circulant matrix from a random diagonal matrix and the normalized DFT matrix.</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">    First, it generates a diagonal matrix with random non-negative entries. Next, it constructs the</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    normalized DFT matrix. Finally, it computes the circulant matrix, which is real due to its origin</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    from the DFT of a real diagonal matrix.</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">        dim: int The dimension of the circulant matrix to generate.</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        seed: int | None A seed used to instantiate numpy&#39;s random number generator.</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        numpy.ndarray A `dim` x `dim` real, symmetric, circulant matrix.</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        Generate a random circulant Gram matrix of dimension 4.</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot; session=&quot;random_circulant_gram_matrix_example&quot;</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        from toqito.rand import random_circulant_gram_matrix</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        circulant_matrix = random_circulant_gram_matrix(4)</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        print(f&quot;Shape of circulant matrix is {circulant_matrix.shape}&quot;)</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot; session=&quot;random_circulant_gram_matrix_example&quot;</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        print(np.allclose(circulant_matrix, circulant_matrix.T))</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot; session=&quot;random_circulant_gram_matrix_example&quot;</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        print(circulant_matrix)</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        It is also possible to pass a seed to this function for reproducibility.</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        from toqito.rand import random_circulant_gram_matrix</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        circulant_matrix = random_circulant_gram_matrix(4, seed=42)</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        print(circulant_matrix)</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        ```</span>
+<span class="normal"><a href="#__codelineno-0-64">64</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">random_circulant_gram_matrix</span><span class="p">(</span><span class="n">dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Generate a random circulant Gram matrix of specified dimension.</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="sd">    A circulant matrix is a square matrix where the elements of each row are identical to the elements of the</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    previous row such that the elements in one row are relocated by 1 position (in a cyclic manner) compared</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    to the previous row. The eigenvalues and eigenvectors of this matrix are derived from the Discrete</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    Fourier Transform (DFT).</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    For more information on circulant matrices, see [@wikipediacirculant]. This function utilizes the</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    normalized DFT, a variation of DFT with normalized basis vectors.</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    For additional information, see [@dspnormdft].</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">    The function generates a random non-negative diagonal, computes the real part of its inverse FFT, and</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    uses the result as the first column of the real circulant Gram matrix.</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        dim: int The dimension of the circulant matrix to generate.</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">        seed: int | None A seed used to instantiate numpy&#39;s random number generator.</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        numpy.ndarray A `dim` x `dim` real, symmetric, circulant matrix.</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        Generate a random circulant Gram matrix of dimension 4.</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot; session=&quot;random_circulant_gram_matrix_example&quot;</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        from toqito.rand import random_circulant_gram_matrix</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        circulant_matrix = random_circulant_gram_matrix(4)</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        print(f&quot;Shape of circulant matrix is {circulant_matrix.shape}&quot;)</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot; session=&quot;random_circulant_gram_matrix_example&quot;</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        print(np.allclose(circulant_matrix, circulant_matrix.T))</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot; session=&quot;random_circulant_gram_matrix_example&quot;</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        print(circulant_matrix)</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">        It is also possible to pass a seed to this function for reproducibility.</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a>
+<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        from toqito.rand import random_circulant_gram_matrix</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">        circulant_matrix = random_circulant_gram_matrix(4, seed=42)</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        print(circulant_matrix)</span>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a>
 <a id="__codelineno-0-60" name="__codelineno-0-60"></a>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a>    <span class="n">gen</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a>    <span class="c1"># Step 1: Generate a random diagonal matrix with non-negative entries</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a>    <span class="n">diag_mat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">gen</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">dim</span><span class="p">))</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a>    <span class="c1"># Step 2: Construct the normalized DFT matrix</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a>    <span class="n">dft_mat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">dim</span><span class="p">))</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dim</span><span class="p">)</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a>    <span class="c1"># Step 3: Compute the circulant matrix. Since circ_mat is formed from the DFT of a real</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a>    <span class="c1"># diagonal matrix, it should be real</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">conj</span><span class="p">(</span><span class="n">dft_mat</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">@</span> <span class="n">diag_mat</span> <span class="o">@</span> <span class="n">dft_mat</span><span class="p">)</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a>    <span class="n">gen</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a>    <span class="c1"># The first column of the real Fourier-conjugated diagonal matrix is the real inverse FFT of its diagonal.</span>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a>    <span class="k">return</span> <span class="n">circulant</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">ifft</span><span class="p">(</span><span class="n">gen</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">dim</span><span class="p">))</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
