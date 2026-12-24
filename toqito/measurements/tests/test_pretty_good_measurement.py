@@ -107,3 +107,13 @@ def test_pgm_is_povm(states):
     for operator in operators:
         assert np.linalg.eigvalsh(operator).min() > -1e-7
     np.testing.assert_allclose(sum(operators), np.identity(len(states[0])), atol=1e-7)
+
+
+def test_pgm_explicit_tol():
+    """An eigenvalue of the average state that is at most `tol` is treated as zero."""
+    states = _nearly_parallel_pair()
+    # The small eigenvalue is about 2.5e-9, so only one direction is left and the two states look the same.
+    for operator in pretty_good_measurement(states, tol=1e-8):
+        np.testing.assert_allclose(operator, np.identity(2) / 2, atol=1e-7)
+    # The default cutoff keeps that eigenvalue, so the operators tell the states apart.
+    assert not np.allclose(pretty_good_measurement(states)[0], np.identity(2) / 2, atol=1e-1)
