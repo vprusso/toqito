@@ -375,7 +375,7 @@ def _min_error_primal(
     sense: str = "max",
     solver: str = "cvxopt",
     **kwargs,
-) -> tuple[float, list[picos.HermitianVariable]]:
+) -> tuple[float, list[picos.HermitianVariable] | list[np.ndarray]]:
     """Find the primal problem for the minimum-error quantum state discrimination SDP.
 
     The ``sense`` argument selects the objective sense: ``"max"`` for minimum-error
@@ -385,7 +385,7 @@ def _min_error_primal(
     dms = [to_density_matrix(vector) for vector in vectors]
 
     if n == 1:
-        return float(probs[0] * np.real(np.trace(dms[0]))), [picos.Constant("I", np.eye(dim))]
+        return float(probs[0] * np.real(np.trace(dms[0]))), [np.eye(dim)]
 
     problem = picos.Problem()
     measurements = [picos.HermitianVariable(f"M[{i}]", (dim, dim)) for i in range(n - 1)]
@@ -669,7 +669,7 @@ def _ppt_primal(
 
     if strategy == "min_error":
         if n == 1:
-            return float(probs[0] * np.real(np.trace(dms[0]))), [picos.Constant("I", np.eye(d))]
+            return float(probs[0] * np.real(np.trace(dms[0]))), [np.eye(d)]
 
         problem = picos.Problem()
         measurements = [picos.HermitianVariable(f"M[{i}]", (d, d)) for i in range(n - 1)]

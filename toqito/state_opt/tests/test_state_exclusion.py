@@ -7,7 +7,7 @@ from toqito.matrices import standard_basis
 from toqito.matrix_ops import to_density_matrix
 from toqito.perms import swap
 from toqito.rand import random_state_vector
-from toqito.state_opt import state_exclusion, symmetric_extension_hierarchy
+from toqito.state_opt import state_distinguishability, state_exclusion, symmetric_extension_hierarchy
 from toqito.states import basis, bell
 
 e_0, e_1 = standard_basis(2)
@@ -398,3 +398,20 @@ def test_single_state_min_error_primal():
     assert value == pytest.approx(0.7, abs=1e-7)
     assert len(measurements) == 1
     assert np.allclose(measurements[0], np.eye(2), atol=1e-7)
+
+
+@pytest.mark.parametrize("function", [state_distinguishability, state_exclusion])
+@pytest.mark.parametrize("kwargs", [{}, {"measurement": "ppt", "subsystems": [0], "dimensions": [2, 2]}])
+def test_single_state_operator_is_array(function, kwargs):
+    """A single state needs no solver, and its operator is a NumPy array."""
+    _, measurements = function([bell(0)], primal_dual="primal", **kwargs)
+    assert isinstance(measurements[0], np.ndarray)
+    np.testing.assert_allclose(measurements[0], np.eye(4))
+
+
+def test_unambiguous_full_rank_operators_are_arrays():
+    """States without a kernel can only give the inconclusive outcome, which needs no solver."""
+    value, measurements = state_exclusion([np.eye(2) / 2] * 2, strategy="unambiguous", primal_dual="primal")
+    assert value == pytest.approx(1)
+    assert all(isinstance(mat, np.ndarray) for mat in measurements)
+    np.testing.assert_allclose(measurements, [np.zeros((2, 2))] * 2 + [np.eye(2)])
