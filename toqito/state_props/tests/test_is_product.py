@@ -1,5 +1,7 @@
 """Test is_product_vector."""
 
+import functools
+
 import numpy as np
 import pytest
 
@@ -71,3 +73,35 @@ def test_is_product_operator_rectangular_subsystems():
     rho = np.kron(rng.random((2, 3)), rng.random((3, 2)))
     ipv, _ = is_product(rho, [[2, 3], [3, 2]])
     assert np.all(ipv)
+
+
+def test_is_product_random_product_states():
+    """Rounding error in a tensor product of random vectors does not make it entangled."""
+    rng = np.random.default_rng(176)
+    for _ in range(1000):
+        factors = rng.normal(size=(5, 2)) + 1j * rng.normal(size=(5, 2))
+        state = functools.reduce(np.kron, [vec / np.linalg.norm(vec) for vec in factors])
+        assert is_product(state, [2] * 5)[0]
+
+
+@pytest.mark.parametrize(
+    "rho, dim",
+    [
+        # A row vector.
+        (np.kron([[1.0, 0.0]], [[0.6, 0.8]]), 2),
+        (np.kron([[1.0, 0.0]], [[0.6, 0.8]]), None),
+        # An operator on three subsystems, with row and column dimensions.
+        (np.kron(np.kron(np.diag([0.3, 0.7]), np.eye(3) / 3), np.eye(2) / 2), [[2, 3, 2], [2, 3, 2]]),
+        # A subsystem of dimension one.
+        (np.kron([1.0, 0.0], [0.6, 0.8]), [2, 1, 2]),
+    ],
+)
+def test_is_product_input_forms(rho, dim):
+    """Product states are recognized for every documented form of `rho` and `dim`."""
+    assert is_product(rho, dim)[0]
+
+
+def test_is_product_three_subsystems_entangled_operator():
+    """An entangled pair next to a third subsystem is not product when row and column dimensions are given."""
+    rho = np.kron(bell(0) @ bell(0).conj().T, np.eye(3) / 3)
+    assert not is_product(rho, [[2, 2, 3], [2, 2, 3]])[0]

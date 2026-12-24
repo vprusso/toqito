@@ -1,6 +1,7 @@
 """Test is_separable."""
 
 import inspect
+import itertools
 from unittest import mock
 
 import numpy as np
@@ -2191,3 +2192,11 @@ def test_numpy_integer_dim():
     assert is_separable(rho, np.int64(2)) == is_separable(rho, 2)
     with pytest.raises(ValueError, match="must evenly divide the length of the state"):
         is_separable(rho, np.int64(4))
+
+
+def test_pure_product_states_of_integer_vectors_are_separable():
+    """Rounding error in the state vector does not raise its Schmidt rank."""
+    for entries in itertools.product((1, 2, 3, 5, 7), repeat=4):
+        vec_a, vec_b = np.array(entries[:2]), np.array(entries[2:])
+        psi = np.kron(vec_a / np.linalg.norm(vec_a), vec_b / np.linalg.norm(vec_b))
+        assert is_separable(np.outer(psi, psi)) == (True, "pure state with Schmidt rank 1")

@@ -13,7 +13,6 @@ from toqito.state_props import is_ppt
 from toqito.state_props.has_symmetric_extension import has_symmetric_extension
 from toqito.state_props.has_symmetric_inner_extension import has_symmetric_inner_extension
 from toqito.state_props.in_separable_ball import in_separable_ball
-from toqito.state_props.schmidt_rank import schmidt_rank
 from toqito.states.max_entangled import max_entangled
 from toqito.states.tile import tile
 
@@ -493,14 +492,14 @@ def is_separable(
     # if they are determined to be "weakly irreducible", as per Cariello [@cariello2013separability]
     # and QETLAB's implementation. This is distinct from this pure state check.)
     if state_rank == 1:
-        # Recover the state vector and compute its Schmidt rank. Passing the density matrix itself
-        # to `schmidt_rank` would return the operator Schmidt rank, which for a pure state is the
-        # square of the Schmidt rank (e.g. 4 instead of 2 for a Bell state).
+        # Recover the state vector and count its Schmidt coefficients. The computed eigenvector carries
+        # rounding error, so `schmidt_rank`, whose cutoff is at machine precision, can overcount them.
         _, eigenvectors = np.linalg.eigh(current_state)
-        s_rank = schmidt_rank(eigenvectors[:, -1], dims_list)
+        schmidt_coeffs = np.linalg.svd(eigenvectors[:, -1].reshape(dims_list), compute_uv=False)
+        s_rank = int(np.count_nonzero(schmidt_coeffs > tol * schmidt_coeffs[0]))
         if s_rank == 1:
             return True, "pure state with Schmidt rank 1"
-        return False, f"pure state with Schmidt rank {int(s_rank)} > 1"
+        return False, f"pure state with Schmidt rank {s_rank} > 1"
 
     # --- 4. Gurvits-Barnum Separable Ball ---
     if in_separable_ball(current_state):
