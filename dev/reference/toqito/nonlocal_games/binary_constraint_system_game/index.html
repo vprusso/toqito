@@ -11379,9 +11379,9 @@ in <sup><a id="cite-toqito-nonlocal_games-binary_constraint_system_game-generate
 <a id="__codelineno-0-85" name="__codelineno-0-85"></a>    <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
 <a id="__codelineno-0-86" name="__codelineno-0-86"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
 <a id="__codelineno-0-87" name="__codelineno-0-87"></a>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="c1"># Create an array of powers of 2 for each column: [1, 2, 4, ..., 2^(n-1)].</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>    <span class="n">powers</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">M</span> <span class="o">*</span> <span class="n">powers</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">b</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="c1"># Python integers keep the high bits even for systems wider than a machine word.</span>
+<a id="__codelineno-0-89" name="__codelineno-0-89"></a>    <span class="n">masks</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="nb">int</span><span class="p">(</span><span class="n">col</span><span class="p">)</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">M</span><span class="p">]</span>
+<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="k">return</span> <span class="n">masks</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -11409,12 +11409,13 @@ exactly when the element <span class="arithmatex">\(J\)</span> of its solution g
 here.</p>
 <ol>
 <li>If the system has a classical solution, that solution is a perfect strategy.</li>
-<li>Otherwise, variables appearing in no constraint are dropped and variables appearing in exactly one constraint
-   are solved out together with that constraint, which leaves the solution group unchanged. If every remaining
+<li>Otherwise, variables appearing in no constraint are dropped and a variable unique to a constraint
+   can be solved out when at most one other variable in that constraint occurs elsewhere.
+   Otherwise, the constraint still imposes commutation relations between the shared variables. If every remaining
    variable then appears in exactly two constraints, the system is an incidence system of the multigraph whose
    vertices are the constraints and whose edges are the variables. For such systems a perfect strategy exists
    if and only if every connected component with odd total parity is non-planar <sup><a id="cite-toqito-nonlocal_games-binary_constraint_system_game-check_perfect_commuting_strategy-2" href="#ref-toqito-nonlocal_games-binary_constraint_system_game-check_perfect_commuting_strategy-2">2</a></sup>.</li>
-<li>If some variable still appears in three or more constraints, the solution group of the reduced system is
+<li>If some remaining variable does not appear exactly twice, the solution group of the reduced system is
    enumerated by the Todd-Coxeter procedure, which decides whether <span class="arithmatex">\(J\)</span> is trivial whenever the group is
    finite and small enough to enumerate within <code>max_cosets</code> cosets.</li>
 </ol>
@@ -11609,7 +11610,13 @@ after reduction, and its solution group could not be enumerated within <code>max
 <span class="normal"><a href="#__codelineno-0-344">344</a></span>
 <span class="normal"><a href="#__codelineno-0-345">345</a></span>
 <span class="normal"><a href="#__codelineno-0-346">346</a></span>
-<span class="normal"><a href="#__codelineno-0-347">347</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-246" name="__codelineno-0-246"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_perfect_commuting_strategy</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">max_cosets</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100_000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="normal"><a href="#__codelineno-0-347">347</a></span>
+<span class="normal"><a href="#__codelineno-0-348">348</a></span>
+<span class="normal"><a href="#__codelineno-0-349">349</a></span>
+<span class="normal"><a href="#__codelineno-0-350">350</a></span>
+<span class="normal"><a href="#__codelineno-0-351">351</a></span>
+<span class="normal"><a href="#__codelineno-0-352">352</a></span>
+<span class="normal"><a href="#__codelineno-0-353">353</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-246" name="__codelineno-0-246"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_perfect_commuting_strategy</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">max_cosets</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100_000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <a id="__codelineno-0-247" name="__codelineno-0-247"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Determine whether a perfect commuting-operator strategy exists for a linear BCS game.</span>
 <a id="__codelineno-0-248" name="__codelineno-0-248"></a>
 <a id="__codelineno-0-249" name="__codelineno-0-249"></a><span class="sd">    A linear binary constraint system ``Mx = b`` over \(\mathrm{GF}(2)\) has a perfect commuting-operator strategy</span>
@@ -11617,100 +11624,106 @@ after reduction, and its solution group could not be enumerated within <code>max
 <a id="__codelineno-0-251" name="__codelineno-0-251"></a><span class="sd">    here.</span>
 <a id="__codelineno-0-252" name="__codelineno-0-252"></a>
 <a id="__codelineno-0-253" name="__codelineno-0-253"></a><span class="sd">    1. If the system has a classical solution, that solution is a perfect strategy.</span>
-<a id="__codelineno-0-254" name="__codelineno-0-254"></a><span class="sd">    2. Otherwise, variables appearing in no constraint are dropped and variables appearing in exactly one constraint</span>
-<a id="__codelineno-0-255" name="__codelineno-0-255"></a><span class="sd">       are solved out together with that constraint, which leaves the solution group unchanged. If every remaining</span>
-<a id="__codelineno-0-256" name="__codelineno-0-256"></a><span class="sd">       variable then appears in exactly two constraints, the system is an incidence system of the multigraph whose</span>
-<a id="__codelineno-0-257" name="__codelineno-0-257"></a><span class="sd">       vertices are the constraints and whose edges are the variables. For such systems a perfect strategy exists</span>
-<a id="__codelineno-0-258" name="__codelineno-0-258"></a><span class="sd">       if and only if every connected component with odd total parity is non-planar [@arkhipov2012extending].</span>
-<a id="__codelineno-0-259" name="__codelineno-0-259"></a><span class="sd">    3. If some variable still appears in three or more constraints, the solution group of the reduced system is</span>
-<a id="__codelineno-0-260" name="__codelineno-0-260"></a><span class="sd">       enumerated by the Todd-Coxeter procedure, which decides whether \(J\) is trivial whenever the group is</span>
-<a id="__codelineno-0-261" name="__codelineno-0-261"></a><span class="sd">       finite and small enough to enumerate within `max_cosets` cosets.</span>
-<a id="__codelineno-0-262" name="__codelineno-0-262"></a>
-<a id="__codelineno-0-263" name="__codelineno-0-263"></a><span class="sd">    The word problem for solution groups is undecidable in general, so a system whose enumeration does not close</span>
-<a id="__codelineno-0-264" name="__codelineno-0-264"></a><span class="sd">    within the cap raises `NotImplementedError`.</span>
-<a id="__codelineno-0-265" name="__codelineno-0-265"></a>
-<a id="__codelineno-0-266" name="__codelineno-0-266"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-267" name="__codelineno-0-267"></a><span class="sd">        M: A binary matrix of shape ``(m, n)`` representing a system of parity constraints.</span>
-<a id="__codelineno-0-268" name="__codelineno-0-268"></a><span class="sd">        b: A binary vector of length ``m`` giving the right-hand side of each constraint.</span>
-<a id="__codelineno-0-269" name="__codelineno-0-269"></a><span class="sd">        max_cosets: The largest number of cosets the enumeration of the solution group may define (default is</span>
-<a id="__codelineno-0-270" name="__codelineno-0-270"></a><span class="sd">            100 000).</span>
-<a id="__codelineno-0-271" name="__codelineno-0-271"></a>
-<a id="__codelineno-0-272" name="__codelineno-0-272"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-273" name="__codelineno-0-273"></a><span class="sd">        NotImplementedError: If the system is classically unsatisfiable, is not an incidence system of a multigraph</span>
-<a id="__codelineno-0-274" name="__codelineno-0-274"></a><span class="sd">            after reduction, and its solution group could not be enumerated within `max_cosets` cosets.</span>
-<a id="__codelineno-0-275" name="__codelineno-0-275"></a>
-<a id="__codelineno-0-276" name="__codelineno-0-276"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-277" name="__codelineno-0-277"></a><span class="sd">        ``True`` if a perfect commuting-operator strategy exists; otherwise, ``False``.</span>
-<a id="__codelineno-0-278" name="__codelineno-0-278"></a>
-<a id="__codelineno-0-279" name="__codelineno-0-279"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-280" name="__codelineno-0-280"></a><span class="sd">        The CHSH system ``x + y = 0``, ``x + y = 1`` has no perfect strategy, while the magic square does.</span>
-<a id="__codelineno-0-281" name="__codelineno-0-281"></a>
-<a id="__codelineno-0-282" name="__codelineno-0-282"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-283" name="__codelineno-0-283"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-284" name="__codelineno-0-284"></a><span class="sd">        from toqito.nonlocal_games.binary_constraint_system_game import check_perfect_commuting_strategy</span>
-<a id="__codelineno-0-285" name="__codelineno-0-285"></a>
-<a id="__codelineno-0-286" name="__codelineno-0-286"></a><span class="sd">        print(check_perfect_commuting_strategy(np.array([[1, 1], [1, 1]]), np.array([0, 1])))</span>
-<a id="__codelineno-0-287" name="__codelineno-0-287"></a>
-<a id="__codelineno-0-288" name="__codelineno-0-288"></a><span class="sd">        magic_square = np.array(</span>
-<a id="__codelineno-0-289" name="__codelineno-0-289"></a><span class="sd">            [</span>
-<a id="__codelineno-0-290" name="__codelineno-0-290"></a><span class="sd">                [1, 1, 1, 0, 0, 0, 0, 0, 0],</span>
-<a id="__codelineno-0-291" name="__codelineno-0-291"></a><span class="sd">                [0, 0, 0, 1, 1, 1, 0, 0, 0],</span>
-<a id="__codelineno-0-292" name="__codelineno-0-292"></a><span class="sd">                [0, 0, 0, 0, 0, 0, 1, 1, 1],</span>
-<a id="__codelineno-0-293" name="__codelineno-0-293"></a><span class="sd">                [1, 0, 0, 1, 0, 0, 1, 0, 0],</span>
-<a id="__codelineno-0-294" name="__codelineno-0-294"></a><span class="sd">                [0, 1, 0, 0, 1, 0, 0, 1, 0],</span>
-<a id="__codelineno-0-295" name="__codelineno-0-295"></a><span class="sd">                [0, 0, 1, 0, 0, 1, 0, 0, 1],</span>
-<a id="__codelineno-0-296" name="__codelineno-0-296"></a><span class="sd">            ]</span>
-<a id="__codelineno-0-297" name="__codelineno-0-297"></a><span class="sd">        )</span>
-<a id="__codelineno-0-298" name="__codelineno-0-298"></a><span class="sd">        print(check_perfect_commuting_strategy(magic_square, np.array([0, 0, 0, 0, 0, 1])))</span>
-<a id="__codelineno-0-299" name="__codelineno-0-299"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-300" name="__codelineno-0-300"></a>
-<a id="__codelineno-0-301" name="__codelineno-0-301"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-302" name="__codelineno-0-302"></a>    <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
-<a id="__codelineno-0-303" name="__codelineno-0-303"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
-<a id="__codelineno-0-304" name="__codelineno-0-304"></a>    <span class="k">if</span> <span class="n">_is_satisfiable_gf2</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
-<a id="__codelineno-0-305" name="__codelineno-0-305"></a>        <span class="k">return</span> <span class="kc">True</span>
-<a id="__codelineno-0-306" name="__codelineno-0-306"></a>
-<a id="__codelineno-0-307" name="__codelineno-0-307"></a>    <span class="c1"># Solve out variables that appear in exactly one constraint, together with that constraint.</span>
-<a id="__codelineno-0-308" name="__codelineno-0-308"></a>    <span class="n">supports</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">set</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">M</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])}</span>
-<a id="__codelineno-0-309" name="__codelineno-0-309"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-<a id="__codelineno-0-310" name="__codelineno-0-310"></a>        <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">variable</span> <span class="k">for</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span>
-<a id="__codelineno-0-311" name="__codelineno-0-311"></a>        <span class="n">free_constraint</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
-<a id="__codelineno-0-312" name="__codelineno-0-312"></a>            <span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">variable</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)),</span> <span class="kc">None</span>
-<a id="__codelineno-0-313" name="__codelineno-0-313"></a>        <span class="p">)</span>
-<a id="__codelineno-0-314" name="__codelineno-0-314"></a>        <span class="k">if</span> <span class="n">free_constraint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-315" name="__codelineno-0-315"></a>            <span class="k">break</span>
-<a id="__codelineno-0-316" name="__codelineno-0-316"></a>        <span class="k">del</span> <span class="n">supports</span><span class="p">[</span><span class="n">free_constraint</span><span class="p">]</span>
-<a id="__codelineno-0-317" name="__codelineno-0-317"></a>
-<a id="__codelineno-0-318" name="__codelineno-0-318"></a>    <span class="c1"># A constraint with no variables left reads 0 = b_i; parity one is the relation J = e.</span>
-<a id="__codelineno-0-319" name="__codelineno-0-319"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">supports</span><span class="p">):</span>
-<a id="__codelineno-0-320" name="__codelineno-0-320"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
-<a id="__codelineno-0-321" name="__codelineno-0-321"></a>            <span class="k">if</span> <span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-<a id="__codelineno-0-322" name="__codelineno-0-322"></a>                <span class="k">return</span> <span class="kc">False</span>
-<a id="__codelineno-0-323" name="__codelineno-0-323"></a>            <span class="k">del</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-<a id="__codelineno-0-324" name="__codelineno-0-324"></a>
-<a id="__codelineno-0-325" name="__codelineno-0-325"></a>    <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">variable</span> <span class="k">for</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span>
-<a id="__codelineno-0-326" name="__codelineno-0-326"></a>    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">count</span> <span class="o">&gt;</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
-<a id="__codelineno-0-327" name="__codelineno-0-327"></a>        <span class="c1"># Not an incidence system: enumerate the solution group of the reduced system instead.</span>
-<a id="__codelineno-0-328" name="__codelineno-0-328"></a>        <span class="n">rows</span><span class="p">,</span> <span class="n">variables</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">supports</span><span class="p">),</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
-<a id="__codelineno-0-329" name="__codelineno-0-329"></a>        <span class="n">reduced</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="nb">int</span><span class="p">(</span><span class="n">variable</span> <span class="ow">in</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">variables</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
-<a id="__codelineno-0-330" name="__codelineno-0-330"></a>        <span class="n">enumeration</span> <span class="o">=</span> <span class="n">_enumerate_solution_group</span><span class="p">(</span><span class="n">reduced</span><span class="p">,</span> <span class="n">b</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">max_cosets</span><span class="p">)</span>
-<a id="__codelineno-0-331" name="__codelineno-0-331"></a>        <span class="k">if</span> <span class="n">enumeration</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-332" name="__codelineno-0-332"></a>            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-<a id="__codelineno-0-333" name="__codelineno-0-333"></a>                <span class="sa">f</span><span class="s2">&quot;The solution group of this system did not close within </span><span class="si">{</span><span class="n">max_cosets</span><span class="si">}</span><span class="s2"> cosets, so whether a perfect &quot;</span>
-<a id="__codelineno-0-334" name="__codelineno-0-334"></a>                <span class="s2">&quot;commuting-operator strategy exists could not be decided.&quot;</span>
-<a id="__codelineno-0-335" name="__codelineno-0-335"></a>            <span class="p">)</span>
-<a id="__codelineno-0-336" name="__codelineno-0-336"></a>        <span class="k">return</span> <span class="ow">not</span> <span class="n">enumeration</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-<a id="__codelineno-0-337" name="__codelineno-0-337"></a>
-<a id="__codelineno-0-338" name="__codelineno-0-338"></a>    <span class="n">graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">Graph</span><span class="p">()</span>
-<a id="__codelineno-0-339" name="__codelineno-0-339"></a>    <span class="n">graph</span><span class="o">.</span><span class="n">add_nodes_from</span><span class="p">(</span><span class="n">supports</span><span class="p">)</span>
-<a id="__codelineno-0-340" name="__codelineno-0-340"></a>    <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">:</span>
-<a id="__codelineno-0-341" name="__codelineno-0-341"></a>        <span class="n">endpoints</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">]</span>
-<a id="__codelineno-0-342" name="__codelineno-0-342"></a>        <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="o">*</span><span class="n">endpoints</span><span class="p">)</span>
+<a id="__codelineno-0-254" name="__codelineno-0-254"></a><span class="sd">    2. Otherwise, variables appearing in no constraint are dropped and a variable unique to a constraint</span>
+<a id="__codelineno-0-255" name="__codelineno-0-255"></a><span class="sd">       can be solved out when at most one other variable in that constraint occurs elsewhere.</span>
+<a id="__codelineno-0-256" name="__codelineno-0-256"></a><span class="sd">       Otherwise, the constraint still imposes commutation relations between the shared variables. If every remaining</span>
+<a id="__codelineno-0-257" name="__codelineno-0-257"></a><span class="sd">       variable then appears in exactly two constraints, the system is an incidence system of the multigraph whose</span>
+<a id="__codelineno-0-258" name="__codelineno-0-258"></a><span class="sd">       vertices are the constraints and whose edges are the variables. For such systems a perfect strategy exists</span>
+<a id="__codelineno-0-259" name="__codelineno-0-259"></a><span class="sd">       if and only if every connected component with odd total parity is non-planar [@arkhipov2012extending].</span>
+<a id="__codelineno-0-260" name="__codelineno-0-260"></a><span class="sd">    3. If some remaining variable does not appear exactly twice, the solution group of the reduced system is</span>
+<a id="__codelineno-0-261" name="__codelineno-0-261"></a><span class="sd">       enumerated by the Todd-Coxeter procedure, which decides whether \(J\) is trivial whenever the group is</span>
+<a id="__codelineno-0-262" name="__codelineno-0-262"></a><span class="sd">       finite and small enough to enumerate within `max_cosets` cosets.</span>
+<a id="__codelineno-0-263" name="__codelineno-0-263"></a>
+<a id="__codelineno-0-264" name="__codelineno-0-264"></a><span class="sd">    The word problem for solution groups is undecidable in general, so a system whose enumeration does not close</span>
+<a id="__codelineno-0-265" name="__codelineno-0-265"></a><span class="sd">    within the cap raises `NotImplementedError`.</span>
+<a id="__codelineno-0-266" name="__codelineno-0-266"></a>
+<a id="__codelineno-0-267" name="__codelineno-0-267"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-268" name="__codelineno-0-268"></a><span class="sd">        M: A binary matrix of shape ``(m, n)`` representing a system of parity constraints.</span>
+<a id="__codelineno-0-269" name="__codelineno-0-269"></a><span class="sd">        b: A binary vector of length ``m`` giving the right-hand side of each constraint.</span>
+<a id="__codelineno-0-270" name="__codelineno-0-270"></a><span class="sd">        max_cosets: The largest number of cosets the enumeration of the solution group may define (default is</span>
+<a id="__codelineno-0-271" name="__codelineno-0-271"></a><span class="sd">            100 000).</span>
+<a id="__codelineno-0-272" name="__codelineno-0-272"></a>
+<a id="__codelineno-0-273" name="__codelineno-0-273"></a><span class="sd">    Raises:</span>
+<a id="__codelineno-0-274" name="__codelineno-0-274"></a><span class="sd">        NotImplementedError: If the system is classically unsatisfiable, is not an incidence system of a multigraph</span>
+<a id="__codelineno-0-275" name="__codelineno-0-275"></a><span class="sd">            after reduction, and its solution group could not be enumerated within `max_cosets` cosets.</span>
+<a id="__codelineno-0-276" name="__codelineno-0-276"></a>
+<a id="__codelineno-0-277" name="__codelineno-0-277"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-278" name="__codelineno-0-278"></a><span class="sd">        ``True`` if a perfect commuting-operator strategy exists; otherwise, ``False``.</span>
+<a id="__codelineno-0-279" name="__codelineno-0-279"></a>
+<a id="__codelineno-0-280" name="__codelineno-0-280"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-281" name="__codelineno-0-281"></a><span class="sd">        The CHSH system ``x + y = 0``, ``x + y = 1`` has no perfect strategy, while the magic square does.</span>
+<a id="__codelineno-0-282" name="__codelineno-0-282"></a>
+<a id="__codelineno-0-283" name="__codelineno-0-283"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-284" name="__codelineno-0-284"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-285" name="__codelineno-0-285"></a><span class="sd">        from toqito.nonlocal_games.binary_constraint_system_game import check_perfect_commuting_strategy</span>
+<a id="__codelineno-0-286" name="__codelineno-0-286"></a>
+<a id="__codelineno-0-287" name="__codelineno-0-287"></a><span class="sd">        print(check_perfect_commuting_strategy(np.array([[1, 1], [1, 1]]), np.array([0, 1])))</span>
+<a id="__codelineno-0-288" name="__codelineno-0-288"></a>
+<a id="__codelineno-0-289" name="__codelineno-0-289"></a><span class="sd">        magic_square = np.array(</span>
+<a id="__codelineno-0-290" name="__codelineno-0-290"></a><span class="sd">            [</span>
+<a id="__codelineno-0-291" name="__codelineno-0-291"></a><span class="sd">                [1, 1, 1, 0, 0, 0, 0, 0, 0],</span>
+<a id="__codelineno-0-292" name="__codelineno-0-292"></a><span class="sd">                [0, 0, 0, 1, 1, 1, 0, 0, 0],</span>
+<a id="__codelineno-0-293" name="__codelineno-0-293"></a><span class="sd">                [0, 0, 0, 0, 0, 0, 1, 1, 1],</span>
+<a id="__codelineno-0-294" name="__codelineno-0-294"></a><span class="sd">                [1, 0, 0, 1, 0, 0, 1, 0, 0],</span>
+<a id="__codelineno-0-295" name="__codelineno-0-295"></a><span class="sd">                [0, 1, 0, 0, 1, 0, 0, 1, 0],</span>
+<a id="__codelineno-0-296" name="__codelineno-0-296"></a><span class="sd">                [0, 0, 1, 0, 0, 1, 0, 0, 1],</span>
+<a id="__codelineno-0-297" name="__codelineno-0-297"></a><span class="sd">            ]</span>
+<a id="__codelineno-0-298" name="__codelineno-0-298"></a><span class="sd">        )</span>
+<a id="__codelineno-0-299" name="__codelineno-0-299"></a><span class="sd">        print(check_perfect_commuting_strategy(magic_square, np.array([0, 0, 0, 0, 0, 1])))</span>
+<a id="__codelineno-0-300" name="__codelineno-0-300"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-301" name="__codelineno-0-301"></a>
+<a id="__codelineno-0-302" name="__codelineno-0-302"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-303" name="__codelineno-0-303"></a>    <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+<a id="__codelineno-0-304" name="__codelineno-0-304"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+<a id="__codelineno-0-305" name="__codelineno-0-305"></a>    <span class="k">if</span> <span class="n">_is_satisfiable_gf2</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<a id="__codelineno-0-306" name="__codelineno-0-306"></a>        <span class="k">return</span> <span class="kc">True</span>
+<a id="__codelineno-0-307" name="__codelineno-0-307"></a>
+<a id="__codelineno-0-308" name="__codelineno-0-308"></a>    <span class="c1"># Eliminating a private variable must preserve commutation between shared variables.</span>
+<a id="__codelineno-0-309" name="__codelineno-0-309"></a>    <span class="n">supports</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">set</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">M</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])}</span>
+<a id="__codelineno-0-310" name="__codelineno-0-310"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<a id="__codelineno-0-311" name="__codelineno-0-311"></a>        <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">variable</span> <span class="k">for</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span>
+<a id="__codelineno-0-312" name="__codelineno-0-312"></a>        <span class="n">free_constraint</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+<a id="__codelineno-0-313" name="__codelineno-0-313"></a>            <span class="p">(</span>
+<a id="__codelineno-0-314" name="__codelineno-0-314"></a>                <span class="n">i</span>
+<a id="__codelineno-0-315" name="__codelineno-0-315"></a>                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<a id="__codelineno-0-316" name="__codelineno-0-316"></a>                <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">variable</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">min</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">support</span><span class="p">))</span>
+<a id="__codelineno-0-317" name="__codelineno-0-317"></a>            <span class="p">),</span>
+<a id="__codelineno-0-318" name="__codelineno-0-318"></a>            <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-319" name="__codelineno-0-319"></a>        <span class="p">)</span>
+<a id="__codelineno-0-320" name="__codelineno-0-320"></a>        <span class="k">if</span> <span class="n">free_constraint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-0-321" name="__codelineno-0-321"></a>            <span class="k">break</span>
+<a id="__codelineno-0-322" name="__codelineno-0-322"></a>        <span class="k">del</span> <span class="n">supports</span><span class="p">[</span><span class="n">free_constraint</span><span class="p">]</span>
+<a id="__codelineno-0-323" name="__codelineno-0-323"></a>
+<a id="__codelineno-0-324" name="__codelineno-0-324"></a>    <span class="c1"># A constraint with no variables left reads 0 = b_i; parity one is the relation J = e.</span>
+<a id="__codelineno-0-325" name="__codelineno-0-325"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">supports</span><span class="p">):</span>
+<a id="__codelineno-0-326" name="__codelineno-0-326"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+<a id="__codelineno-0-327" name="__codelineno-0-327"></a>            <span class="k">if</span> <span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+<a id="__codelineno-0-328" name="__codelineno-0-328"></a>                <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-0-329" name="__codelineno-0-329"></a>            <span class="k">del</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<a id="__codelineno-0-330" name="__codelineno-0-330"></a>
+<a id="__codelineno-0-331" name="__codelineno-0-331"></a>    <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">variable</span> <span class="k">for</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span>
+<a id="__codelineno-0-332" name="__codelineno-0-332"></a>    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">count</span> <span class="o">!=</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+<a id="__codelineno-0-333" name="__codelineno-0-333"></a>        <span class="c1"># Not an incidence system: enumerate the solution group of the reduced system instead.</span>
+<a id="__codelineno-0-334" name="__codelineno-0-334"></a>        <span class="n">rows</span><span class="p">,</span> <span class="n">variables</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">supports</span><span class="p">),</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
+<a id="__codelineno-0-335" name="__codelineno-0-335"></a>        <span class="n">reduced</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="nb">int</span><span class="p">(</span><span class="n">variable</span> <span class="ow">in</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">variables</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<a id="__codelineno-0-336" name="__codelineno-0-336"></a>        <span class="n">enumeration</span> <span class="o">=</span> <span class="n">_enumerate_solution_group</span><span class="p">(</span><span class="n">reduced</span><span class="p">,</span> <span class="n">b</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">max_cosets</span><span class="p">)</span>
+<a id="__codelineno-0-337" name="__codelineno-0-337"></a>        <span class="k">if</span> <span class="n">enumeration</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-0-338" name="__codelineno-0-338"></a>            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+<a id="__codelineno-0-339" name="__codelineno-0-339"></a>                <span class="sa">f</span><span class="s2">&quot;The solution group of this system did not close within </span><span class="si">{</span><span class="n">max_cosets</span><span class="si">}</span><span class="s2"> cosets, so whether a perfect &quot;</span>
+<a id="__codelineno-0-340" name="__codelineno-0-340"></a>                <span class="s2">&quot;commuting-operator strategy exists could not be decided.&quot;</span>
+<a id="__codelineno-0-341" name="__codelineno-0-341"></a>            <span class="p">)</span>
+<a id="__codelineno-0-342" name="__codelineno-0-342"></a>        <span class="k">return</span> <span class="ow">not</span> <span class="n">enumeration</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 <a id="__codelineno-0-343" name="__codelineno-0-343"></a>
-<a id="__codelineno-0-344" name="__codelineno-0-344"></a>    <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">connected_components</span><span class="p">(</span><span class="n">graph</span><span class="p">):</span>
-<a id="__codelineno-0-345" name="__codelineno-0-345"></a>        <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">component</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">nx</span><span class="o">.</span><span class="n">check_planarity</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">component</span><span class="p">))[</span><span class="mi">0</span><span class="p">]:</span>
-<a id="__codelineno-0-346" name="__codelineno-0-346"></a>            <span class="k">return</span> <span class="kc">False</span>
-<a id="__codelineno-0-347" name="__codelineno-0-347"></a>    <span class="k">return</span> <span class="kc">True</span>
+<a id="__codelineno-0-344" name="__codelineno-0-344"></a>    <span class="n">graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">Graph</span><span class="p">()</span>
+<a id="__codelineno-0-345" name="__codelineno-0-345"></a>    <span class="n">graph</span><span class="o">.</span><span class="n">add_nodes_from</span><span class="p">(</span><span class="n">supports</span><span class="p">)</span>
+<a id="__codelineno-0-346" name="__codelineno-0-346"></a>    <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">:</span>
+<a id="__codelineno-0-347" name="__codelineno-0-347"></a>        <span class="n">endpoints</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">]</span>
+<a id="__codelineno-0-348" name="__codelineno-0-348"></a>        <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="o">*</span><span class="n">endpoints</span><span class="p">)</span>
+<a id="__codelineno-0-349" name="__codelineno-0-349"></a>
+<a id="__codelineno-0-350" name="__codelineno-0-350"></a>    <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">connected_components</span><span class="p">(</span><span class="n">graph</span><span class="p">):</span>
+<a id="__codelineno-0-351" name="__codelineno-0-351"></a>        <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">component</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">nx</span><span class="o">.</span><span class="n">check_planarity</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">component</span><span class="p">))[</span><span class="mi">0</span><span class="p">]:</span>
+<a id="__codelineno-0-352" name="__codelineno-0-352"></a>            <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-0-353" name="__codelineno-0-353"></a>    <span class="k">return</span> <span class="kc">True</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

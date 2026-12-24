@@ -11115,7 +11115,8 @@ an equal superposition of all possible states with the specified number of excit
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/states/dicke.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
 <span class="normal"><a href="#__codelineno-0-10">10</a></span>
 <span class="normal"><a href="#__codelineno-0-11">11</a></span>
 <span class="normal"><a href="#__codelineno-0-12">12</a></span>
@@ -11158,64 +11159,51 @@ an equal superposition of all possible states with the specified number of excit
 <span class="normal"><a href="#__codelineno-0-49">49</a></span>
 <span class="normal"><a href="#__codelineno-0-50">50</a></span>
 <span class="normal"><a href="#__codelineno-0-51">51</a></span>
-<span class="normal"><a href="#__codelineno-0-52">52</a></span>
-<span class="normal"><a href="#__codelineno-0-53">53</a></span>
-<span class="normal"><a href="#__codelineno-0-54">54</a></span>
-<span class="normal"><a href="#__codelineno-0-55">55</a></span>
-<span class="normal"><a href="#__codelineno-0-56">56</a></span>
-<span class="normal"><a href="#__codelineno-0-57">57</a></span>
-<span class="normal"><a href="#__codelineno-0-58">58</a></span>
-<span class="normal"><a href="#__codelineno-0-59">59</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">dicke</span><span class="p">(</span><span class="n">num_qubit</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">num_excited</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">return_dm</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Produce a Dicke state with specified excitations.</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    The Dicke state is a quantum state with a fixed number of excitations (i.e., `num_excited`)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    distributed across the given number of qubits (i.e., `num_qubit`). It is symmetric and represents</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    an equal superposition of all possible states with the specified number of excited qubits.</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">        Consider generating a Dicke state with 3 qubits and 1 excitation:</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">        from toqito.states import dicke</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">        print(dicke(3, 1))</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        If we request the density matrix for this state, the return value is:</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        from toqito.states import dicke</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        print(dicke(3, 1, return_dm=True))</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        ```</span>
+<span class="normal"><a href="#__codelineno-0-52">52</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">dicke</span><span class="p">(</span><span class="n">num_qubit</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">num_excited</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">return_dm</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Produce a Dicke state with specified excitations.</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    The Dicke state is a quantum state with a fixed number of excitations (i.e., `num_excited`)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    distributed across the given number of qubits (i.e., `num_qubit`). It is symmetric and represents</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    an equal superposition of all possible states with the specified number of excited qubits.</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">        Consider generating a Dicke state with 3 qubits and 1 excitation:</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        from toqito.states import dicke</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">        print(dicke(3, 1))</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        If we request the density matrix for this state, the return value is:</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        from toqito.states import dicke</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        print(dicke(3, 1, return_dm=True))</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a>
 <a id="__codelineno-0-30" name="__codelineno-0-30"></a>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        ValueError: If the number of excitations exceeds the number of qubits.</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        num_qubit: The total number of qubits in the system.</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        num_excited: The number of qubits that are in the excited state.</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        return_dm: If True, returns the state as a density matrix (default is False).</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        The Dicke state vector or density matrix as a NumPy array.</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a>    <span class="k">if</span> <span class="n">num_excited</span> <span class="o">&gt;</span> <span class="n">num_qubit</span><span class="p">:</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Number of excitations cannot exceed the number of qubits.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a>    <span class="n">num_term</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">scipy</span><span class="o">.</span><span class="n">special</span><span class="o">.</span><span class="n">comb</span><span class="p">(</span><span class="n">num_qubit</span><span class="p">,</span> <span class="n">num_excited</span><span class="p">))</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a>    <span class="n">d_base_excited_pos</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">combinations</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">num_qubit</span><span class="p">),</span> <span class="n">num_excited</span><span class="p">))</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    Raises:</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        ValueError: If the number of excitations exceeds the number of qubits.</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        num_qubit: The total number of qubits in the system.</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        num_excited: The number of qubits that are in the excited state.</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        return_dm: If True, returns the state as a density matrix (default is False).</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        The Dicke state vector or density matrix as a NumPy array.</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a>    <span class="k">if</span> <span class="n">num_excited</span> <span class="o">&gt;</span> <span class="n">num_qubit</span><span class="p">:</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Number of excitations cannot exceed the number of qubits.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a>    <span class="c1"># The basis states with `num_excited` ones in their binary form.</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a>    <span class="n">dicke_state</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bitwise_count</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="n">num_qubit</span><span class="p">))</span> <span class="o">==</span> <span class="n">num_excited</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a>    <span class="n">dicke_state</span> <span class="o">/=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">comb</span><span class="p">(</span><span class="n">num_qubit</span><span class="p">,</span> <span class="n">num_excited</span><span class="p">))</span>
 <a id="__codelineno-0-49" name="__codelineno-0-49"></a>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a>    <span class="n">index_excited_pos</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">pos</span><span class="p">)</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">d_base_excited_pos</span><span class="p">]</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a>    <span class="n">dicke_state</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="n">num_qubit</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a>    <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">index_excited_pos</span><span class="p">:</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a>        <span class="n">dicke_state</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a>    <span class="n">dicke_state</span> <span class="o">/=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">num_term</span><span class="p">)</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a>    <span class="k">if</span> <span class="n">return_dm</span><span class="p">:</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a>        <span class="k">return</span> <span class="n">dicke_state</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span> <span class="o">@</span> <span class="n">dicke_state</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="p">:]</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a>    <span class="k">return</span> <span class="n">dicke_state</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a>    <span class="k">if</span> <span class="n">return_dm</span><span class="p">:</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a>        <span class="k">return</span> <span class="n">dicke_state</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span> <span class="o">@</span> <span class="n">dicke_state</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="p">:]</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52"></a>    <span class="k">return</span> <span class="n">dicke_state</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

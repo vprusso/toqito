@@ -11107,7 +11107,8 @@ The state is invariant under partial transposition across that cut and entangled
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/states/private_singlet.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-10">10</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-0-10">10</a></span>
 <span class="normal"><a href="#__codelineno-0-11">11</a></span>
 <span class="normal"><a href="#__codelineno-0-12">12</a></span>
 <span class="normal"><a href="#__codelineno-0-13">13</a></span>
@@ -11179,97 +11180,80 @@ The state is invariant under partial transposition across that cut and entangled
 <span class="normal"><a href="#__codelineno-0-79">79</a></span>
 <span class="normal"><a href="#__codelineno-0-80">80</a></span>
 <span class="normal"><a href="#__codelineno-0-81">81</a></span>
-<span class="normal"><a href="#__codelineno-0-82">82</a></span>
-<span class="normal"><a href="#__codelineno-0-83">83</a></span>
-<span class="normal"><a href="#__codelineno-0-84">84</a></span>
-<span class="normal"><a href="#__codelineno-0-85">85</a></span>
-<span class="normal"><a href="#__codelineno-0-86">86</a></span>
-<span class="normal"><a href="#__codelineno-0-87">87</a></span>
-<span class="normal"><a href="#__codelineno-0-88">88</a></span>
-<span class="normal"><a href="#__codelineno-0-89">89</a></span>
-<span class="normal"><a href="#__codelineno-0-90">90</a></span>
-<span class="normal"><a href="#__codelineno-0-91">91</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">private_singlet</span><span class="p">(</span><span class="n">shield_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Produce the private-singlet bound entangled state [@badziag2014bound].</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    This is the first family of PPT singlet-like states, \(\rho_{F1}\), of [@pal2021bound], originally</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    constructed in [@badziag2014bound] from private states. It lives on</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    \(\mathbb{C}^2 \otimes \mathbb{C}^2 \otimes \mathbb{C}^d \otimes \mathbb{C}^d\), a two-qubit pair</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    \(AB\) and a shield pair \(A&#39;B&#39;\) of local dimension \(d\). Writing</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    \(|ij, kl\rangle = |i\rangle_A |j\rangle_B |k\rangle_{A&#39;} |l\rangle_{B&#39;}\), with weights</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    \[</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">        p_1 = \frac{\sqrt{d}}{1 + \sqrt{d}}, \qquad p_2 = 1 - p_1,</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    \]</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    and the Fourier matrix \(u_{ij} = \omega^{ij}/\sqrt{d}\), \(\omega = e^{2\pi i/d}\), the state is the sum</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">    of the two branches</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    \[</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        \frac{p_1}{2d^2} \sum_{i,j} \big(|00,ij\rangle\langle 00,ij| + |11,ij\rangle\langle 11,ij|\big)</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        + \frac{p_1}{2d\sqrt{d}} \sum_{i,j} \big(u_{ij} |00,ij\rangle\langle 11,ji| + \text{h.c.}\big)</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    \]</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    and</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">    \[</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        \frac{p_2}{2d} \sum_{i} \big(|01,ii\rangle\langle 01,ii| + |10,ii\rangle\langle 10,ii|\big)</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        + \frac{p_2}{2d} \sum_{i,j} \big(u_{ij} |01,ii\rangle\langle 10,jj| + \text{h.c.}\big).</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">    \]</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">    The returned matrix is reordered to \(AA&#39;BB&#39;\), so the cut between Alice \((A, A&#39;)\) and Bob</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">    \((B, B&#39;)\), each of dimension \(2d\), can be tested directly with `dim=[2 * shield_dim, 2 * shield_dim]`.</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">    The state is invariant under partial transposition across that cut and entangled for every</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">    \(d \geq 2\). The construction matches the `BES_private` routine of QUBIT4MATLAB</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">    [@toth2008qubit4matlab].</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        shield_dim: The shield dimension \(d \geq 2\).</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        The private-singlet state on \(\mathbb{C}^{2d} \otimes \mathbb{C}^{2d}\) in \(AA&#39;BB&#39;\) order.</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        ValueError: If `shield_dim` is smaller than 2.</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        For \(d = 2\) the state acts on \(\mathbb{C}^4 \otimes \mathbb{C}^4\) and is PPT.</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        from toqito.states import private_singlet</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        from toqito.state_props import is_ppt</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        rho = private_singlet(2)</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        print(rho.shape, is_ppt(rho, dim=[4, 4]))</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a>    <span class="k">if</span> <span class="n">shield_dim</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The shield dimension must be at least 2.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a>    <span class="n">d</span> <span class="o">=</span> <span class="n">shield_dim</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a>    <span class="n">p_1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a>    <span class="n">p_2</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">p_1</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a>    <span class="n">u_mat</span> <span class="o">=</span> <span class="n">fourier</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">ket</span><span class="p">(</span><span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">j</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">kron</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">kron</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">kron</span><span class="p">(</span><span class="n">basis</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">i</span><span class="p">),</span> <span class="n">basis</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">j</span><span class="p">)),</span> <span class="n">basis</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">)),</span> <span class="n">basis</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">m</span><span class="p">))</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a>    <span class="n">rho</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">4</span> <span class="o">*</span> <span class="n">d</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">d</span> <span class="o">*</span> <span class="n">d</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">complex</span><span class="p">)</span>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a>        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a>            <span class="n">ket_00</span> <span class="o">=</span> <span class="n">ket</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a>            <span class="n">ket_11</span> <span class="o">=</span> <span class="n">ket</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a>            <span class="n">rho</span> <span class="o">+=</span> <span class="n">p_1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">d</span> <span class="o">*</span> <span class="n">d</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">ket_00</span> <span class="o">@</span> <span class="n">ket_00</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">ket</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span> <span class="o">@</span> <span class="n">ket</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a>            <span class="n">cross</span> <span class="o">=</span> <span class="n">u_mat</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="n">ket_00</span> <span class="o">@</span> <span class="n">ket_11</span><span class="o">.</span><span class="n">T</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a>            <span class="n">rho</span> <span class="o">+=</span> <span class="n">p_1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">d</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">cross</span> <span class="o">+</span> <span class="n">cross</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
-<a id="__codelineno-0-82" name="__codelineno-0-82"></a>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a>        <span class="n">ket_01</span> <span class="o">=</span> <span class="n">ket</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
-<a id="__codelineno-0-85" name="__codelineno-0-85"></a>        <span class="n">ket_10</span> <span class="o">=</span> <span class="n">ket</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
-<a id="__codelineno-0-86" name="__codelineno-0-86"></a>        <span class="n">rho</span> <span class="o">+=</span> <span class="n">p_2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">d</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">ket_01</span> <span class="o">@</span> <span class="n">ket_01</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">ket_10</span> <span class="o">@</span> <span class="n">ket_10</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
-<a id="__codelineno-0-87" name="__codelineno-0-87"></a>        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>            <span class="n">cross</span> <span class="o">=</span> <span class="n">u_mat</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="n">ket_01</span> <span class="o">@</span> <span class="n">ket</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>            <span class="n">rho</span> <span class="o">+=</span> <span class="n">p_2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">d</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">cross</span> <span class="o">+</span> <span class="n">cross</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>
-<a id="__codelineno-0-91" name="__codelineno-0-91"></a>    <span class="k">return</span> <span class="n">permute_systems</span><span class="p">(</span><span class="n">rho</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">])</span>
+<span class="normal"><a href="#__codelineno-0-82">82</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">private_singlet</span><span class="p">(</span><span class="n">shield_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Produce the private-singlet bound entangled state [@badziag2014bound].</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    This is the first family of PPT singlet-like states, \(\rho_{F1}\), of [@pal2021bound], originally</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    constructed in [@badziag2014bound] from private states. It lives on</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    \(\mathbb{C}^2 \otimes \mathbb{C}^2 \otimes \mathbb{C}^d \otimes \mathbb{C}^d\), a two-qubit pair</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    \(AB\) and a shield pair \(A&#39;B&#39;\) of local dimension \(d\). Writing</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    \(|ij, kl\rangle = |i\rangle_A |j\rangle_B |k\rangle_{A&#39;} |l\rangle_{B&#39;}\), with weights</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    \[</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        p_1 = \frac{\sqrt{d}}{1 + \sqrt{d}}, \qquad p_2 = 1 - p_1,</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">    \]</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    and the Fourier matrix \(u_{ij} = \omega^{ij}/\sqrt{d}\), \(\omega = e^{2\pi i/d}\), the state is the sum</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    of the two branches</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    \[</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        \frac{p_1}{2d^2} \sum_{i,j} \big(|00,ij\rangle\langle 00,ij| + |11,ij\rangle\langle 11,ij|\big)</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        + \frac{p_1}{2d\sqrt{d}} \sum_{i,j} \big(u_{ij} |00,ij\rangle\langle 11,ji| + \text{h.c.}\big)</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    \]</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    and</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    \[</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        \frac{p_2}{2d} \sum_{i} \big(|01,ii\rangle\langle 01,ii| + |10,ii\rangle\langle 10,ii|\big)</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        + \frac{p_2}{2d} \sum_{i,j} \big(u_{ij} |01,ii\rangle\langle 10,jj| + \text{h.c.}\big).</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">    \]</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">    The returned matrix is reordered to \(AA&#39;BB&#39;\), so the cut between Alice \((A, A&#39;)\) and Bob</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">    \((B, B&#39;)\), each of dimension \(2d\), can be tested directly with `dim=[2 * shield_dim, 2 * shield_dim]`.</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">    The state is invariant under partial transposition across that cut and entangled for every</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">    \(d \geq 2\). The construction matches the `BES_private` routine of QUBIT4MATLAB</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">    [@toth2008qubit4matlab].</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        shield_dim: The shield dimension \(d \geq 2\).</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        The private-singlet state on \(\mathbb{C}^{2d} \otimes \mathbb{C}^{2d}\) in \(AA&#39;BB&#39;\) order.</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">    Raises:</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">        ValueError: If `shield_dim` is smaller than 2.</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a>
+<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        For \(d = 2\) the state acts on \(\mathbb{C}^4 \otimes \mathbb{C}^4\) and is PPT.</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        from toqito.states import private_singlet</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        from toqito.state_props import is_ppt</span>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        rho = private_singlet(2)</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        print(rho.shape, is_ppt(rho, dim=[4, 4]))</span>
+<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61"></a>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a>    <span class="k">if</span> <span class="n">shield_dim</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The shield dimension must be at least 2.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-65" name="__codelineno-0-65"></a>    <span class="n">d</span> <span class="o">=</span> <span class="n">shield_dim</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a>    <span class="n">p_1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
+<a id="__codelineno-0-67" name="__codelineno-0-67"></a>    <span class="n">p_2</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">p_1</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68"></a>    <span class="n">u_mat</span> <span class="o">=</span> <span class="n">fourier</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-0-69" name="__codelineno-0-69"></a>
+<a id="__codelineno-0-70" name="__codelineno-0-70"></a>    <span class="c1"># The key blocks are in the order 00, 01, 10, 11, each of size d^2.</span>
+<a id="__codelineno-0-71" name="__codelineno-0-71"></a>    <span class="n">n</span> <span class="o">=</span> <span class="n">d</span> <span class="o">*</span> <span class="n">d</span>
+<a id="__codelineno-0-72" name="__codelineno-0-72"></a>    <span class="n">ij</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>  <span class="c1"># positions of |i j&gt; on the shield</span>
+<a id="__codelineno-0-73" name="__codelineno-0-73"></a>    <span class="n">ji</span> <span class="o">=</span> <span class="n">ij</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74"></a>    <span class="n">ii</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># positions of |i i&gt;</span>
+<a id="__codelineno-0-75" name="__codelineno-0-75"></a>    <span class="n">rho</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">4</span> <span class="o">*</span> <span class="n">n</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">n</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">complex</span><span class="p">)</span>
+<a id="__codelineno-0-76" name="__codelineno-0-76"></a>    <span class="n">rho</span><span class="p">[</span><span class="n">ij</span><span class="p">,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="n">ji</span><span class="p">]</span> <span class="o">=</span> <span class="n">p_1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">d</span><span class="p">))</span> <span class="o">*</span> <span class="n">u_mat</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a>    <span class="n">rho</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ix_</span><span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="n">ii</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="n">ii</span><span class="p">)]</span> <span class="o">=</span> <span class="n">p_2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">d</span><span class="p">)</span> <span class="o">*</span> <span class="n">u_mat</span>
+<a id="__codelineno-0-78" name="__codelineno-0-78"></a>    <span class="n">rho</span> <span class="o">+=</span> <span class="n">rho</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+<a id="__codelineno-0-79" name="__codelineno-0-79"></a>    <span class="n">rho</span><span class="p">[</span><span class="n">ij</span><span class="p">,</span> <span class="n">ij</span><span class="p">]</span> <span class="o">=</span> <span class="n">rho</span><span class="p">[</span><span class="mi">3</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="n">ij</span><span class="p">,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="n">ij</span><span class="p">]</span> <span class="o">=</span> <span class="n">p_1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80"></a>    <span class="n">rho</span><span class="p">[</span><span class="n">n</span> <span class="o">+</span> <span class="n">ii</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="n">ii</span><span class="p">]</span> <span class="o">=</span> <span class="n">rho</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="n">ii</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="n">ii</span><span class="p">]</span> <span class="o">=</span> <span class="n">p_2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-0-81" name="__codelineno-0-81"></a>
+<a id="__codelineno-0-82" name="__codelineno-0-82"></a>    <span class="k">return</span> <span class="n">permute_systems</span><span class="p">(</span><span class="n">rho</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">])</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

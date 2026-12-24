@@ -11029,8 +11029,8 @@
     <div class="doc doc-contents ">
 
         <p>Raise a positive semidefinite matrix to a real power on its support.</p>
-<p>The matrix is diagonalized and each eigenvalue greater than <code>tol</code> is raised
-to <code>power</code>; eigenvalues at or below <code>tol</code> are treated as zero and left at
+<p>The matrix is diagonalized and each eigenvalue greater than <code>tol</code> times the
+largest one is raised to <code>power</code>; the others are treated as zero and left at
 zero. Restricting to the support keeps negative and fractional powers well
 defined for rank-deficient matrices.</p>
 
@@ -11060,7 +11060,8 @@ defined for rank-deficient matrices.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Eigenvalues at or below this threshold are treated as zero.</p>
+            <p>Eigenvalues at or below this fraction of the largest eigenvalue are
+treated as zero.</p>
           </div>
         </li>
     </ul>
@@ -11125,39 +11126,41 @@ defined for rank-deficient matrices.</p>
 <span class="normal"><a href="#__codelineno-0-35">35</a></span>
 <span class="normal"><a href="#__codelineno-0-36">36</a></span>
 <span class="normal"><a href="#__codelineno-0-37">37</a></span>
-<span class="normal"><a href="#__codelineno-0-38">38</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">psd_matrix_power</span><span class="p">(</span><span class="n">mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">power</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-12</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="normal"><a href="#__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#__codelineno-0-39">39</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">psd_matrix_power</span><span class="p">(</span><span class="n">mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">power</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-12</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Raise a positive semidefinite matrix to a real power on its support.</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="sd">    The matrix is diagonalized and each eigenvalue greater than ``tol`` is raised</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="sd">    to ``power``; eigenvalues at or below ``tol`` are treated as zero and left at</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="sd">    The matrix is diagonalized and each eigenvalue greater than ``tol`` times the</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="sd">    largest one is raised to ``power``; the others are treated as zero and left at</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    zero. Restricting to the support keeps negative and fractional powers well</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    defined for rank-deficient matrices.</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13"></a>
 <a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    Args:</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">        mat: A positive semidefinite matrix.</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">        power: The real exponent to apply.</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">        tol: Eigenvalues at or below this threshold are treated as zero.</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">        The matrix ``mat`` raised to ``power`` on its support.</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        The square root of a rank-deficient PSD matrix stays on its support:</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        from toqito.matrix_ops import psd_matrix_power</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        mat = np.array([[4.0, 0.0], [0.0, 0.0]])</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        print(psd_matrix_power(mat, 0.5))</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a>    <span class="n">eigvals</span><span class="p">,</span> <span class="n">eigvecs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">((</span><span class="n">mat</span> <span class="o">+</span> <span class="n">mat</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a>    <span class="n">powered</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">eigvals</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a>    <span class="n">positive</span> <span class="o">=</span> <span class="n">eigvals</span> <span class="o">&gt;</span> <span class="n">tol</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a>    <span class="n">powered</span><span class="p">[</span><span class="n">positive</span><span class="p">]</span> <span class="o">=</span> <span class="n">eigvals</span><span class="p">[</span><span class="n">positive</span><span class="p">]</span> <span class="o">**</span> <span class="n">power</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a>    <span class="k">return</span> <span class="n">eigvecs</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">powered</span><span class="p">)</span> <span class="o">@</span> <span class="n">eigvecs</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">        tol: Eigenvalues at or below this fraction of the largest eigenvalue are</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">            treated as zero.</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">        The matrix ``mat`` raised to ``power`` on its support.</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        The square root of a rank-deficient PSD matrix stays on its support:</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        from toqito.matrix_ops import psd_matrix_power</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        mat = np.array([[4.0, 0.0], [0.0, 0.0]])</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        print(psd_matrix_power(mat, 0.5))</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a>    <span class="n">eigvals</span><span class="p">,</span> <span class="n">eigvecs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">((</span><span class="n">mat</span> <span class="o">+</span> <span class="n">mat</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a>    <span class="n">powered</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">eigvals</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a>    <span class="n">positive</span> <span class="o">=</span> <span class="n">eigvals</span> <span class="o">&gt;</span> <span class="n">tol</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="n">eigvals</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a>    <span class="n">powered</span><span class="p">[</span><span class="n">positive</span><span class="p">]</span> <span class="o">=</span> <span class="n">eigvals</span><span class="p">[</span><span class="n">positive</span><span class="p">]</span> <span class="o">**</span> <span class="n">power</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a>    <span class="k">return</span> <span class="n">eigvecs</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">powered</span><span class="p">)</span> <span class="o">@</span> <span class="n">eigvecs</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

@@ -11060,8 +11060,8 @@ subspace when one support contains the other.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Eigenvalues at or below this threshold are treated as zero when
-forming the support projectors.</p>
+            <p>Eigenvalues at or below this fraction of the largest eigenvalue are
+treated as zero when forming the support projectors.</p>
           </div>
         </li>
     </ul>
@@ -11137,8 +11137,8 @@ forming the support projectors.</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    Args:</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">        mat_1: A positive semidefinite matrix.</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">        mat_2: A positive semidefinite matrix of the same size.</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        tol: Eigenvalues at or below this threshold are treated as zero when</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">            forming the support projectors.</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        tol: Eigenvalues at or below this fraction of the largest eigenvalue are</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">            treated as zero when forming the support projectors.</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21"></a>
 <a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    Returns:</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        The overlap of the two supports.</span>

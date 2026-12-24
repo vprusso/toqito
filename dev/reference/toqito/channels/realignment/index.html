@@ -11022,16 +11022,16 @@
 
 <a href="#toqito.channels.realignment.realignment" class="headerlink" title="Permanent link">&para;</a></h2>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">realignment</span><span class="p">(</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">input_mat</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span><span class="p">,</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">input_mat</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="cvxpy.expressions.expression.Expression">Expression</span></span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">dim</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="n"><span title="cvxpy.expressions.expression.Expression">Expression</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
         <p>Compute the realignment of a bipartite operator <sup><a id="cite-toqito-channels-realignment-realignment-1" href="#ref-toqito-channels-realignment-realignment-1">1</a></sup>.</p>
-<p>Gives the realignment of the matrix <code>input_mat</code>, where it is assumed that the number
-of rows and columns of <code>input_mat</code> are both perfect squares and both subsystems have
+<p>Gives the realignment of the matrix <code>input_mat</code>. By default, the number of rows and
+columns of <code>input_mat</code> are assumed to be perfect squares, so that both subsystems have
 equal dimension. The realignment is defined by mapping the operator <span class="arithmatex">\(|ij \rangle
 \langle kl |\)</span> to <span class="arithmatex">\(|ik \rangle \langle jl |\)</span> and extending linearly.</p>
 <p>If <code>input_mat</code> is non-square, different row and column dimensions can be specified by
@@ -11043,10 +11043,10 @@ second row of <code>dim</code>.</p>
     <ul>
         <li class="doc-section-item field-body">
             <b><code>input_mat</code></b>
-              (<code><span title="numpy.ndarray">ndarray</span></code>)
+              (<code><span title="numpy.ndarray">ndarray</span> | <span title="cvxpy.expressions.expression.Expression">Expression</span></code>)
           –
           <div class="doc-md-description">
-            <p>The input matrix.</p>
+            <p>The input matrix, as a numpy array or a cvxpy expression.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -11065,7 +11065,7 @@ second row of <code>dim</code>.</p>
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-              <code><span title="numpy.ndarray">ndarray</span></code>
+              <code><span title="numpy.ndarray">ndarray</span> | <span title="cvxpy.expressions.expression.Expression">Expression</span></code>
           –
           <div class="doc-md-description">
             <p>The realignment map matrix.</p>
@@ -11179,76 +11179,92 @@ small example:</p>
 <span class="normal"><a href="#__codelineno-0-75">75</a></span>
 <span class="normal"><a href="#__codelineno-0-76">76</a></span>
 <span class="normal"><a href="#__codelineno-0-77">77</a></span>
-<span class="normal"><a href="#__codelineno-0-78">78</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">realignment</span><span class="p">(</span><span class="n">input_mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Compute the realignment of a bipartite operator [@lupo2008bipartite].</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    Gives the realignment of the matrix `input_mat`, where it is assumed that the number</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    of rows and columns of `input_mat` are both perfect squares and both subsystems have</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    equal dimension. The realignment is defined by mapping the operator \(|ij \rangle</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    \langle kl |\) to \(|ik \rangle \langle jl |\) and extending linearly.</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    If `input_mat` is non-square, different row and column dimensions can be specified by</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    putting the row dimensions in the first row of `dim` and the column dimensions in the</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    second row of `dim`.</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">        input_mat: The input matrix.</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        dim: Default has all equal dimensions.</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        The realignment map matrix.</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        ValueError: If dimension of matrix is invalid.</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        The standard realignment map</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        Using `|toqito⟩`, we can generate the standard realignment map as follows. When viewed as a</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        map on block matrices, the realignment map takes each block of the original matrix and makes</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        its vectorization the rows of the realignment matrix. This is illustrated by the following</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        small example:</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        from toqito.channels import realignment</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        test_input_mat = np.arange(1, 17).reshape(4, 4)</span>
+<span class="normal"><a href="#__codelineno-0-78">78</a></span>
+<span class="normal"><a href="#__codelineno-0-79">79</a></span>
+<span class="normal"><a href="#__codelineno-0-80">80</a></span>
+<span class="normal"><a href="#__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#__codelineno-0-82">82</a></span>
+<span class="normal"><a href="#__codelineno-0-83">83</a></span>
+<span class="normal"><a href="#__codelineno-0-84">84</a></span>
+<span class="normal"><a href="#__codelineno-0-85">85</a></span>
+<span class="normal"><a href="#__codelineno-0-86">86</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">realignment</span><span class="p">(</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10"></a>    <span class="n">input_mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">Expression</span><span class="p">,</span> <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">Expression</span><span class="p">:</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Compute the realignment of a bipartite operator [@lupo2008bipartite].</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    Gives the realignment of the matrix `input_mat`. By default, the number of rows and</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    columns of `input_mat` are assumed to be perfect squares, so that both subsystems have</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    equal dimension. The realignment is defined by mapping the operator \(|ij \rangle</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    \langle kl |\) to \(|ik \rangle \langle jl |\) and extending linearly.</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    If `input_mat` is non-square, different row and column dimensions can be specified by</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">    putting the row dimensions in the first row of `dim` and the column dimensions in the</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    second row of `dim`.</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        input_mat: The input matrix, as a numpy array or a cvxpy expression.</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">        dim: Default has all equal dimensions.</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        The realignment map matrix.</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    Raises:</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        ValueError: If dimension of matrix is invalid.</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        The standard realignment map</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        Using `|toqito⟩`, we can generate the standard realignment map as follows. When viewed as a</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        map on block matrices, the realignment map takes each block of the original matrix and makes</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        its vectorization the rows of the realignment matrix. This is illustrated by the following</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        small example:</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        from toqito.channels import realignment</span>
 <a id="__codelineno-0-44" name="__codelineno-0-44"></a>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        print(realignment(test_input_mat))</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a>    <span class="n">dim_mat</span> <span class="o">=</span> <span class="n">input_mat</span><span class="o">.</span><span class="n">shape</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a>    <span class="n">round_dim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dim_mat</span><span class="p">))</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a>    <span class="k">if</span> <span class="n">dim</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">round_dim</span><span class="p">]))</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a>    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">dim</span><span class="p">)</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a>    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">dim</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">dim_mat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">dim</span><span class="p">)])</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a>        <span class="n">dim_arr</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">dim_arr</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a>    <span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">dim</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a>    <span class="c1"># Dimension if row vector.</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dim_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">dim_arr</span><span class="p">[:]</span><span class="o">.</span><span class="n">T</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">dim_arr</span><span class="p">,</span> <span class="n">dim_arr</span><span class="p">])</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a>    <span class="c1"># Dimension is column vector.</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a>    <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">dim_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">dim_arr</span><span class="p">[:]</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">dim_arr</span><span class="p">,</span> <span class="n">dim_arr</span><span class="p">])</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        test_input_mat = np.arange(1, 17).reshape(4, 4)</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        print(realignment(test_input_mat))</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a>    <span class="c1"># Realigning only moves entries, so realign the row-major positions and index the expression with them.</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">input_mat</span><span class="p">,</span> <span class="n">Expression</span><span class="p">):</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a>        <span class="n">positions</span> <span class="o">=</span> <span class="n">realignment</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">input_mat</span><span class="o">.</span><span class="n">size</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">input_mat</span><span class="o">.</span><span class="n">shape</span><span class="p">),</span> <span class="n">dim</span><span class="p">)</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a>        <span class="k">return</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">vec</span><span class="p">(</span><span class="n">input_mat</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="s2">&quot;C&quot;</span><span class="p">)[</span><span class="n">positions</span><span class="p">]</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a>    <span class="k">if</span> <span class="n">sparse</span><span class="o">.</span><span class="n">issparse</span><span class="p">(</span><span class="n">input_mat</span><span class="p">):</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a>        <span class="n">input_mat</span> <span class="o">=</span> <span class="n">input_mat</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a>    <span class="n">dim_mat</span> <span class="o">=</span> <span class="n">input_mat</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a>    <span class="n">round_dim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dim_mat</span><span class="p">))</span>
+<a id="__codelineno-0-60" name="__codelineno-0-60"></a>    <span class="k">if</span> <span class="n">dim</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61"></a>        <span class="c1"># One row per matrix side: both row subsystems, then both column subsystems.</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">round_dim</span><span class="p">,</span> <span class="n">round_dim</span><span class="p">])</span><span class="o">.</span><span class="n">T</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a>    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">dim</span><span class="p">)</span>
+<a id="__codelineno-0-65" name="__codelineno-0-65"></a>    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">)):</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">dim</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">dim_mat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">dim</span><span class="p">)])</span>
+<a id="__codelineno-0-67" name="__codelineno-0-67"></a>        <span class="n">dim_arr</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">dim_arr</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-0-69" name="__codelineno-0-69"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">dim</span>
 <a id="__codelineno-0-70" name="__codelineno-0-70"></a>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a>    <span class="n">dim_x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">dim_arr</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">dim_arr</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]],</span> <span class="p">[</span><span class="n">dim_arr</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">dim_arr</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]]])</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a>    <span class="n">dim_x</span> <span class="o">=</span> <span class="n">dim_x</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a>    <span class="n">dim_y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">dim_arr</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">dim_arr</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]],</span> <span class="p">[</span><span class="n">dim_arr</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">dim_arr</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]]])</span>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a>    <span class="n">x_tmp</span> <span class="o">=</span> <span class="n">swap</span><span class="p">(</span><span class="n">input_mat</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">dim_arr</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a>    <span class="n">y_tmp</span> <span class="o">=</span> <span class="n">partial_transpose</span><span class="p">(</span><span class="n">x_tmp</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dim_x</span><span class="p">)</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a>    <span class="k">return</span> <span class="n">swap</span><span class="p">(</span><span class="n">y_tmp</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">dim_y</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-71" name="__codelineno-0-71"></a>    <span class="c1"># Dimension if row vector.</span>
+<a id="__codelineno-0-72" name="__codelineno-0-72"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dim_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+<a id="__codelineno-0-73" name="__codelineno-0-73"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">dim_arr</span><span class="p">[:]</span><span class="o">.</span><span class="n">T</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">dim_arr</span><span class="p">,</span> <span class="n">dim_arr</span><span class="p">])</span>
+<a id="__codelineno-0-75" name="__codelineno-0-75"></a>
+<a id="__codelineno-0-76" name="__codelineno-0-76"></a>    <span class="c1"># Dimension is column vector.</span>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a>    <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">dim_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+<a id="__codelineno-0-78" name="__codelineno-0-78"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">dim_arr</span><span class="p">[:]</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-0-79" name="__codelineno-0-79"></a>        <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">dim_arr</span><span class="p">,</span> <span class="n">dim_arr</span><span class="p">])</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80"></a>
+<a id="__codelineno-0-81" name="__codelineno-0-81"></a>    <span class="n">dim_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dim_arr</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<a id="__codelineno-0-82" name="__codelineno-0-82"></a>    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">dim_arr</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">!=</span> <span class="n">dim_mat</span><span class="p">):</span>
+<a id="__codelineno-0-83" name="__codelineno-0-83"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;InvalidDim: The dimensions specified in dim do not agree with the size of input_mat.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-84" name="__codelineno-0-84"></a>    <span class="p">(</span><span class="n">row_a</span><span class="p">,</span> <span class="n">row_b</span><span class="p">),</span> <span class="p">(</span><span class="n">col_a</span><span class="p">,</span> <span class="n">col_b</span><span class="p">)</span> <span class="o">=</span> <span class="n">dim_arr</span>
+<a id="__codelineno-0-85" name="__codelineno-0-85"></a>
+<a id="__codelineno-0-86" name="__codelineno-0-86"></a>    <span class="k">return</span> <span class="n">input_mat</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">row_a</span><span class="p">,</span> <span class="n">row_b</span><span class="p">,</span> <span class="n">col_a</span><span class="p">,</span> <span class="n">col_b</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">row_a</span> <span class="o">*</span> <span class="n">col_a</span><span class="p">,</span> <span class="n">row_b</span> <span class="o">*</span> <span class="n">col_b</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

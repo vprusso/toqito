@@ -11060,9 +11060,9 @@ part of <span class="arithmatex">\(P_1\)</span> leaks outside <span class="arith
 )
           –
           <div class="doc-md-description">
-            <p>Eigenvalues at or below this threshold are treated as zero when
-forming the support projectors, and the same threshold bounds the
-allowed leakage.</p>
+            <p>Eigenvalues at or below this fraction of the largest eigenvalue are
+treated as zero when forming the support projectors, and the same
+number bounds the allowed leakage.</p>
           </div>
         </li>
     </ul>
@@ -11138,9 +11138,9 @@ allowed leakage.</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    Args:</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">        mat_1: A positive semidefinite matrix.</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">        mat_2: A positive semidefinite matrix of the same size.</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        tol: Eigenvalues at or below this threshold are treated as zero when</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">            forming the support projectors, and the same threshold bounds the</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">            allowed leakage.</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        tol: Eigenvalues at or below this fraction of the largest eigenvalue are</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">            treated as zero when forming the support projectors, and the same</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">            number bounds the allowed leakage.</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22"></a>
 <a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    Returns:</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        ``True`` if the support of ``mat_1`` is contained in that of ``mat_2``.</span>
