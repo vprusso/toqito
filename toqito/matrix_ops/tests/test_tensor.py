@@ -83,10 +83,12 @@ def test_tensor_sparse(sparse_left, sparse_right):
     left = sparse.csr_array(x) if sparse_left else x
     right = sparse.csr_array(z) if sparse_right else z
 
+    expected = np.kron(x, z)
     result = tensor(left, right)
 
     assert sparse.issparse(result)
-    np.testing.assert_array_equal(sparse.csr_array(result).toarray(), np.kron(x, z))
+    assert result.nnz == np.count_nonzero(expected)
+    np.testing.assert_array_equal(sparse.csr_array(result).toarray(), expected)
 
 
 def test_tensor_empty_args():
