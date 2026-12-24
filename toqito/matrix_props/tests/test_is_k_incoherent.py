@@ -256,3 +256,10 @@ def test_nonpositive_matrix_is_not_k_incoherent(k):
     """Negative diagonal matrices cannot be positive decompositions."""
     assert not is_k_incoherent(-np.eye(3), k)
     assert is_k_incoherent(np.eye(3), k)
+
+
+def test_large_trace_roundoff():
+    """Round-off in a scaled sum of two-coordinate projectors preserves 2-incoherence."""
+    mat = np.array([[500.0, 100.0, 0.0], [100.0, 300.0, 0.0], [0.0, 0.0, 200.0]])
+    mat[0, 2] = np.spacing(mat[0, 0])
+    assert is_k_incoherent(mat, 2)

@@ -62,7 +62,7 @@ def is_k_incoherent(mat: np.ndarray, k: int, rtol: float = 1e-05, atol: float = 
         raise ValueError("k must be a positive integer.")
     if not is_square(mat):
         raise ValueError("Input matrix must be square.")
-    if not is_positive_semidefinite(mat, rtol=rtol, atol=atol):
+    if not is_positive_semidefinite(mat):
         return False
     d = mat.shape[0]
 
