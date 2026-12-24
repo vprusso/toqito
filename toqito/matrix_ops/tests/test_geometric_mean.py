@@ -148,3 +148,9 @@ def test_geometric_mean_ill_conditioned_positive_definite(small_eval):
     expected = np.diag([1.0, np.sqrt(small_eval)])
     np.testing.assert_allclose(geometric_mean(mat, np.eye(2), 0.5), expected, rtol=1e-10, atol=0)
     np.testing.assert_allclose(geometric_mean(np.eye(2), mat, 0.5), expected, rtol=1e-10, atol=0)
+
+
+def test_geometric_mean_empty_matrices():
+    """Empty matrices are vacuously positive definite and give an empty mean."""
+    empty = np.zeros((0, 0))
+    assert geometric_mean(empty, empty, 0.5).shape == (0, 0)
