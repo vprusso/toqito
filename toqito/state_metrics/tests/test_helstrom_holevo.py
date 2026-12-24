@@ -21,6 +21,15 @@ def test_helstrom_holevo_same_state():
     np.testing.assert_equal(np.isclose(res, 1 / 2), True)
 
 
+def test_helstrom_holevo_distinct_pure_states():
+    """Orthogonal states are perfectly distinguishable; a known overlap gives an intermediate value."""
+    zero, one = basis(2, 0), basis(2, 1)
+    plus = (zero + one) / np.sqrt(2)
+    rho = zero @ zero.conj().T
+    np.testing.assert_allclose(helstrom_holevo(rho, one @ one.conj().T), 1.0)
+    np.testing.assert_allclose(helstrom_holevo(rho, plus @ plus.conj().T), (1 + 1 / np.sqrt(2)) / 2)
+
+
 def test_helstrom_holevo_non_density_matrix():
     """Test Helstrom-Holevo distance on non-density matrix."""
     rho = np.array([[1, 2], [3, 4]])
