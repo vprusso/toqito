@@ -64,7 +64,7 @@ def test_symmetric_extension_sdp_shapes(level, ppt):
     sym_dim = symmetric_projection(3, level, partial=True).shape[1]
     assert z_var.shape == (2 * sym_dim, 2 * sym_dim)
     assert marginal.shape == (6, 6)
-    assert len(constraints) == 1 + ppt * (1 + (level > 1))
+    assert len(constraints) == 1 + ppt * level
 
 
 def test_symmetric_extension_sdp_marginal():

@@ -96,6 +96,11 @@ def has_symmetric_inner_extension(
     if min(dim_x, dim_y) == 1:
         return is_positive_semidefinite(rho)
 
+    # The inner cone is closed under positive scaling, so solve for the unit-trace operator.
+    trace = float(np.real(np.trace(rho)))
+    if trace > 0:
+        rho = rho / trace
+
     # The extension sigma lives on X (x) Sym^level(Y); its marginals on X (x) Y and on X enter the affine image
     # through one sparse map each, so the whole image is a single linear map of the variable.
     extension = SymmetricExtension(dim_x, dim_y, level)

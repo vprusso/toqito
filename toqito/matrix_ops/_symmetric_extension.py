@@ -73,8 +73,9 @@ def symmetric_extension_sdp(
     r"""Build a (PPT) symmetric extension of an operator on \(X \otimes Y\) on the symmetric subspace.
 
     PPT constraints are reduced to the inequivalent ones. Since \(\sigma\) is invariant under
-    permutations of the \(Y\) copies, transposing any single copy is unitarily equivalent to transposing
-    \(Y_1\), and \(T_X(\sigma) \succeq 0\) if and only if \(T_X(Z) \succeq 0\).
+    permutations of the \(Y\) copies, transposing any set of \(m\) copies is unitarily equivalent to transposing
+    \(Y_1, \ldots, Y_m\), so one constraint is imposed for each \(m = 1, \ldots, k - 1\). Also
+    \(T_X(\sigma) \succeq 0\) if and only if \(T_X(Z) \succeq 0\).
 
     Args:
         dim_x: Dimension of the unextended subsystem \(X\).
@@ -91,6 +92,6 @@ def symmetric_extension_sdp(
     constraints = [extension.variable >> 0]
     if ppt:
         constraints.append(extension.partial_transpose([0]) >> 0)
-        if level > 1:
-            constraints.append(extension.partial_transpose([1]) >> 0)
+        for count in range(1, level):
+            constraints.append(extension.partial_transpose(list(range(1, count + 1))) >> 0)
     return extension.partial_trace(list(range(2, level + 1))), constraints
