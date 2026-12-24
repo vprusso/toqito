@@ -226,6 +226,9 @@ def sk_operator_norm(
             # k Tr_Y(rho) (x) 1_Y >= rho, with the left-hand side as one sparse map of vec(rho).
             reduction = _vec_kron_identity(dim[0], dim[1]) @ _vec_partial_trace(dim.tolist(), [1])
             constraints.append(k * _apply_vec_map(reduction, rho, prod_dim) >> rho)
+            # k 1_X (x) Tr_X(rho) >= rho
+            traced = cvxpy.partial_trace(rho, (int(dim[0]), int(dim[1])), axis=0)
+            constraints.append(k * cvxpy.kron(np.eye(int(dim[0])), traced) >> rho)
 
         cvx_optval = solve_sdp(cvxpy.Problem(objective, constraints))
 
