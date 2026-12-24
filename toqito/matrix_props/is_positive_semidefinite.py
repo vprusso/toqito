@@ -78,5 +78,8 @@ def is_positive_semidefinite(mat: np.ndarray, rtol: float = 1e-05, atol: float =
         pass
 
     evals = np.linalg.eigvalsh(mat)
-    scale = max(1.0, np.max(np.abs(evals)))
+    # No floor on the scale: `max(1.0, ...)` would turn `rtol` into an absolute
+    # tolerance for matrices whose eigenvalues are all small, so that, for example,
+    # `1e-5 * diag(1, -1)` would pass as positive semidefinite.
+    scale = np.max(np.abs(evals))
     return bool(np.min(evals) >= -(atol + rtol * scale))
