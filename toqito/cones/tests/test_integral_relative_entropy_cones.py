@@ -5,6 +5,7 @@ import re
 import cvxpy
 import numpy as np
 import pytest
+from scipy.linalg import logm
 
 from toqito.cones._integral_relative_entropy_helpers import _sandwich_parameters
 from toqito.cones.integral_relative_entropy_lower_cone import (
@@ -190,3 +191,20 @@ def test_integral_relative_entropy_cones_degenerate_sandwich() -> None:
             mu=1.0,
             lam=1.0,
         )
+
+
+def test_integral_cones_enclose_relative_entropy_for_other_traces():
+    """The lower and upper bounds enclose the exact value when the traces are not one."""
+    mat_x = np.array([[1.2, 0.3 - 0.1j], [0.3 + 0.1j, 0.5]])
+    mat_y = np.array([[0.6, -0.2j], [0.2j, 1.5]])
+    expected = np.trace(mat_x @ (logm(mat_x) - logm(mat_y))).real
+
+    bounds = []
+    for cone in (integral_relative_entropy_lower_cone, integral_relative_entropy_upper_cone):
+        t = cvxpy.Variable()
+        constraints = cone(cvxpy.Constant(mat_x), cvxpy.Constant(mat_y), t, hermitian=True)
+        cvxpy.Problem(cvxpy.Minimize(t), constraints).solve(solver=cvxpy.CLARABEL)
+        bounds.append(float(t.value))
+
+    assert bounds[0] - 1e-5 <= expected <= bounds[1] + 1e-5
+    assert bounds[1] - bounds[0] < 0.02
