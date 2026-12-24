@@ -22,6 +22,23 @@ def test_yu_oh_bound_entangled(dim, x_param, y_param):
     assert "inconclusive" not in witness
 
 
+@pytest.mark.parametrize("dim", [3, 4])
+@pytest.mark.parametrize("x_param, y_param", [(0, 0), (0.5, 0), (0, 0.5), (-0.5, 0), (0, -0.5), (-0.5, -0.1)])
+def test_yu_oh_zero_or_same_sign(dim, x_param, y_param):
+    """Parameters that are zero or share a sign give a PPT density operator."""
+    rho = yu_oh(dim, x_param, y_param)
+    assert is_density(rho)
+    assert is_ppt(rho, dim=[dim, dim])
+
+
+@pytest.mark.parametrize("dim", [3, 4])
+@pytest.mark.parametrize("x_param, y_param", [(0.5, -0.1), (-0.1, 0.5), (-0.5, 0.1), (0.1, -0.5)])
+def test_yu_oh_opposite_signs(dim, x_param, y_param):
+    """Parameters of opposite sign would give a negative eigenvalue and are rejected."""
+    with pytest.raises(ValueError, match="x y >= 0"):
+        yu_oh(dim, x_param, y_param)
+
+
 def test_yu_oh_rank():
     """The two-qutrit member has rank 1 + 1 + 2 = 4: Phi, one antisymmetric vector, and two psi_k."""
     assert np.linalg.matrix_rank(yu_oh(3, 0.5, 0.1)) == 4

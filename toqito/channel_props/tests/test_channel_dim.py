@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from toqito.channel_props.channel_dim import channel_dim
+from toqito.channels import depolarizing
 from toqito.matrices import pauli
 from toqito.perms import swap_operator
 
@@ -112,3 +113,10 @@ def test_channel_dim_with_compute_env_dim_disabled():
     """Test channel dim without computing the environment dimension."""
     din, dout, de = channel_dim(swap_operator(2), compute_env_dim=False)
     np.testing.assert_equal((din, dout, de), (2, 2, None))
+
+
+def test_channel_dim_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    choi = depolarizing(2)
+    for actual, expected in zip(channel_dim(choi, dim=np.int64(2)), channel_dim(choi, dim=2)):
+        np.testing.assert_array_equal(actual, expected)

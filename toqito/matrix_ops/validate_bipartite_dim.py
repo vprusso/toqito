@@ -47,7 +47,7 @@ def validate_bipartite_dim(rho: np.ndarray, dim: int | list[int] | tuple | np.nd
             raise ValueError("Cannot infer bipartite subsystem dimensions directly. Please provide `dim`.")
         return np.array([d, d], dtype=int)
 
-    if isinstance(dim, int):
+    if isinstance(dim, (int, np.integer)):
         if dim <= 0 or n % dim != 0:
             raise ValueError("If `dim` is a scalar, it must be a positive divisor of the matrix dimension.")
         return np.array([dim, n // dim], dtype=int)

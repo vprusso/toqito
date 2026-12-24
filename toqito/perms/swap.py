@@ -114,7 +114,7 @@ def swap(
 
 
     """
-    if dim is not None and not isinstance(dim, (int, list, np.ndarray)):
+    if dim is not None and not isinstance(dim, (int, np.integer, list, np.ndarray)):
         raise TypeError("dim must be None, int, list, or np.ndarray.")
 
     if len(rho.shape) == 1:
@@ -131,11 +131,11 @@ def swap(
         # Assume square subsystems inferred from rho_dims.
         dim = np.array([[round_dim[0], round_dim[0]], [round_dim[1], round_dim[1]]], dtype=int)
         num_sys = len(dim)
-    elif isinstance(dim, int):
-        # Split dimensions into two factors: dim and rho_dim/dim.
-        if rho_dims[0] % dim != 0 or rho_dims[1] % dim != 0:
+    elif isinstance(dim, (int, np.integer)):
+        # Split dimensions into two factors: dim and rho_dim/dim. The length-1 side of a vector stays 1 x 1.
+        if any(side != 1 and side % dim != 0 for side in rho_dims):
             raise ValueError("InvalidDim: The value of dim must evenly divide the number of rows and columns of rho.")
-        dim = np.array([[dim, rho_dims[0] // dim], [dim, rho_dims[1] // dim]], dtype=int)
+        dim = np.array([[dim, side // dim] if side != 1 else [1, 1] for side in rho_dims], dtype=int)
         num_sys = 2
     else:
         # `dim` is a list or ndarray here; other types are rejected by the check above.

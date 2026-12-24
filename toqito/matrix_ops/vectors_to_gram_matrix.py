@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from toqito.matrix_ops._vectors import _to_flat_vectors
+
 
 def vectors_to_gram_matrix(vectors: list[np.ndarray]) -> np.ndarray:
     r"""Construct the Gram matrix from a list of vectors or density matrices [@wikipediagram].
@@ -13,7 +15,8 @@ def vectors_to_gram_matrix(vectors: list[np.ndarray]) -> np.ndarray:
     For density matrices \(\rho_i\): \(G[i, j] = \mathrm{Tr}(\rho_i \rho_j)\).
 
     Args:
-        vectors: A list of vectors (1D/column arrays for pure states) or density matrices (2D arrays for mixed states).
+        vectors: A list of vectors (1D, column or row arrays for pure states) or density matrices (2D arrays for mixed
+            states).
 
     Returns:
         The Gram matrix with entries \(G[i,j] = \langle v_i | v_j \rangle\) for vectors,
@@ -68,11 +71,12 @@ def vectors_to_gram_matrix(vectors: list[np.ndarray]) -> np.ndarray:
 
     first_input = vectors[0]
 
-    # Check if inputs are vectors (1D or column vectors) or density matrices (2D with d > 1)
-    if first_input.ndim == 1 or (first_input.ndim == 2 and first_input.shape[1] == 1):
+    # Check if inputs are vectors (1D, column or row vectors) or density matrices (2D with d > 1). An input whose
+    # smaller side is 1 is a vector, so a row of shape `(1, n)` is not mistaken for a density matrix.
+    if first_input.ndim == 1 or min(first_input.shape) == 1:
         # Pure states: use standard Gram matrix construction
         # Stack vectors into a matrix
-        stacked_vectors = np.column_stack(vectors)
+        stacked_vectors = np.column_stack(_to_flat_vectors(vectors))
         # Compute Gram matrix using vectorized operations
         return np.dot(stacked_vectors.conj().T, stacked_vectors)
     else:

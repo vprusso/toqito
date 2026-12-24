@@ -76,3 +76,26 @@ def test_tight_frame_does_not_use_default_relative_tolerance():
     e1 = np.array([0, 1 + 5e-6])
 
     assert not is_tight_frame([e0, e1], tol=1e-8)
+
+
+@pytest.mark.parametrize("shape", [(-1, 1), (1, -1), (-1,)])
+@pytest.mark.parametrize(
+    "vectors, expected_result",
+    [
+        # Standard basis.
+        ([np.array([1.0, 0.0]), np.array([0.0, 1.0])], True),
+        # Mercedes-Benz (trine) vectors.
+        ([np.array([0, 1]), np.array([np.sqrt(3) / 2, -1 / 2]), np.array([-np.sqrt(3) / 2, -1 / 2])], True),
+        # Two non-orthogonal vectors.
+        ([np.array([1, 0]), np.array([1, 1]) / np.sqrt(2)], False),
+    ],
+)
+def test_column_row_and_flat_vectors_agree(vectors, expected_result, shape):
+    """Column, row and 1-D vectors give the same result."""
+    assert is_tight_frame([vector.reshape(shape) for vector in vectors]) is expected_result
+
+
+def test_inconsistent_row_vector_dimensions_raises():
+    """Row vectors of different dimensions should raise ValueError."""
+    with pytest.raises(ValueError, match="same dimension"):
+        is_tight_frame([np.array([[1, 0]]), np.array([[1, 0, 0]])])

@@ -719,3 +719,17 @@ def test_partial_trace_invalid_inputs(input_mat, sys_value, dim_value, error_msg
     """Test various invalid parameter combinations."""
     with pytest.raises(ValueError, match=error_msg):
         partial_trace(input_mat, sys_value, dim_value)
+
+
+def test_partial_trace_numpy_integers():
+    """NumPy integer `sys` and `dim` give the same result as Python integers."""
+    mat = np.arange(36).reshape(6, 6)
+    np.testing.assert_array_equal(partial_trace(mat, np.int64(0), np.int64(2)), partial_trace(mat, 0, 2))
+    np.testing.assert_array_equal(partial_trace(mat, np.int64(1), np.int64(2)), partial_trace(mat, 1, 2))
+
+
+@pytest.mark.parametrize("sys_value", [np.int64(2), np.int64(-1)])
+def test_partial_trace_numpy_integer_sys_out_of_bounds(sys_value):
+    """A NumPy integer `sys` is range checked like a Python integer."""
+    with pytest.raises(ValueError, match="is out of bounds"):
+        partial_trace(np.eye(4), sys_value)

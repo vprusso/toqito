@@ -42,11 +42,11 @@ def cyclic_permutation(n: int, k: int = 1) -> np.ndarray:
 
 
     """
-    if not isinstance(n, int):
+    if not isinstance(n, (int, np.integer)):
         raise TypeError("'n' must be an integer.")
     if n <= 0:
         raise ValueError("'n' must be a positive integer.")
-    if not isinstance(k, int):
+    if not isinstance(k, (int, np.integer)):
         raise TypeError("'k' must be an integer.")
 
     # P^k cyclically shifts the rows of the identity down by k, equivalent to rolling the identity

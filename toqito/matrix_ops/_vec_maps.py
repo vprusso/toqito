@@ -31,7 +31,7 @@ def _vec_partial_transpose_perm(dims: list[int], sys: int | list[int]) -> np.nda
     num = len(dims)
     dim_total = int(np.prod(dims))
     idx = np.arange(dim_total**2).reshape(dims + dims)
-    for system in [sys] if isinstance(sys, int) else sys:
+    for system in [sys] if isinstance(sys, (int, np.integer)) else sys:
         idx = np.swapaxes(idx, system, num + system)
     return idx.ravel()
 

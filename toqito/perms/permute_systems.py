@@ -143,9 +143,13 @@ def permute_systems(
     num_sys = len(perm)
 
     if dim is None:
-        x_tmp = input_mat_dims[0] ** (1 / num_sys) * np.ones(num_sys)
-        y_tmp = input_mat_dims[1] ** (1 / num_sys) * np.ones(num_sys)
-        dim_arr = np.array([x_tmp, y_tmp])
+        # Round the root, as e.g. `64 ** (1 / 3)` is slightly below 4.
+        roots = [round(size ** (1 / num_sys)) for size in input_mat_dims]
+        if roots[0] ** num_sys != input_mat_dims[0] or (not row_only and roots[1] ** num_sys != input_mat_dims[1]):
+            raise ValueError(
+                "InvalidDim: Cannot infer equal subsystem dimensions from input_mat. Please provide `dim`."
+            )
+        dim_arr = np.array([[root] * num_sys for root in roots])
     elif isinstance(dim, list):
         dim_arr = np.array(dim)
     else:

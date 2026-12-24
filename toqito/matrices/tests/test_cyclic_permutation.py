@@ -67,3 +67,8 @@ def test_cyclic_permutation_k_invalid(n, k):
     """Test function raises TypeError for invalid input 'k'."""
     with pytest.raises(TypeError, match="'k' must be an integer."):
         cyclic_permutation(n=n, k=k)
+
+
+def test_cyclic_permutation_numpy_integers():
+    """NumPy integers give the same result as Python integers."""
+    np.testing.assert_array_equal(cyclic_permutation(np.int64(4), np.int64(3)), cyclic_permutation(4, 3))
