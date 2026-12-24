@@ -28,7 +28,7 @@ pytestmark = [
         (np.diag([0.6, 0.3, 0.1]), 2, True),
         # For k == 1 and non-diagonal state, return False.
         (np.array([[0.4, 0.6], [0.3, 0.3]]), 1, False),
-        (np.array([[0.6, -0.1], [-0.2, 0.4]]), 2, True),
+        (np.array([[0.6, -0.1], [-0.2, 0.4]]), 2, False),
         (np.array([[0.3, 0.8, 0], [0.7, 0.5, 0], [0, 0, 0.2]]), 2, False),
     ],
 )
@@ -103,7 +103,7 @@ def test_dephasing_condition(mat, k, expected):
         # :footcite:`Johnston_2022_Absolutely` (8): Check if trace(mat^2) <= 1/(d - 1) (for k > 2).
         # ruff: noqa: E501
         (
-            np.array([[0.25, 0.24, 0.0, 0.0], [0.10, 0.25, 0.0, 0.0], [0.0, 0.0, 0.25, 0.0], [0.0, 0.0, 0.0, 0.25]]),
+            np.array([[0.25, 0.24, 0.0, 0.0], [0.24, 0.25, 0.0, 0.0], [0.0, 0.0, 0.25, 0.0], [0.0, 0.0, 0.0, 0.25]]),
             3,
             True,
         ),
@@ -188,7 +188,7 @@ def test_hierarchical_recursion(monkeypatch):
     """Hierarchical recursion: for k >= 2 check incoherence for k-1."""
     # Construct a 4x4 non-diagonal density matrix.
     A = np.array(
-        [[0.36, 0.10, 0.05, 0.02], [0.08, 0.28, 0.04, 0.03], [0.05, 0.04, 0.20, 0.06], [0.02, 0.03, 0.06, 0.16]]
+        [[0.36, 0.10, 0.05, 0.02], [0.10, 0.28, 0.04, 0.03], [0.05, 0.04, 0.20, 0.06], [0.02, 0.03, 0.06, 0.16]]
     )
     # A is non-diagonal and has trace close to 1.
     A = A / np.trace(A)
@@ -211,12 +211,10 @@ def test_hierarchical_recursion(monkeypatch):
     assert result is True
 
 
-def test_hierarchical_recursion_branch():
+def test_hierarchical_recursion_branch(monkeypatch):
     """Hierarchical recursion: for k =3 check incoherence for k-1."""
-    # Candidate 4x4 density matrix (non-diagonal, trace normalized to 1).
-    A2 = np.array(
-        [[0.35, 0.30, 0.00, 0.00], [0.30, 0.25, 0.00, 0.00], [0.00, 0.00, 0.25, 0.05], [0.00, 0.00, 0.05, 0.15]]
-    )
+    # A PSD sum of two rank-one states, each supported on three coordinates.
+    A2 = (np.outer([1, 1, 1, 0], [1, 1, 1, 0]) + np.outer([0, 1, 1, 1], [0, 1, 1, 1])).astype(float)
     A2 = A2 / np.trace(A2)
     k = 3
 
@@ -231,21 +229,18 @@ def test_hierarchical_recursion_branch():
             return orig_is_k_incoherent(mat, k, rtol=rtol, atol=atol)
 
     # Patch the global lookup so that recursive calls use fake_is_k_incoherent.
-    is_k_incoherent.__globals__["is_k_incoherent"] = fake_is_k_incoherent
+    monkeypatch.setitem(is_k_incoherent.__globals__, "is_k_incoherent", fake_is_k_incoherent)
 
     result = is_k_incoherent(A2, k)
     # The hierarchical recursion branch should now trigger and return True.
     assert result is True
-
-    # Restore the original function reference.
-    is_k_incoherent.__globals__["is_k_incoherent"] = orig_is_k_incoherent
 
 
 def test_is_k_incoherent_solver_returns_none(monkeypatch):
     """A failed solve (solver returns None) yields False instead of raising a TypeError."""
     monkeypatch.setattr(cp.Problem, "solve", lambda self, *a, **k: None)
     # This 4x4 matrix reaches the SDP fallback; with the guard it must not raise.
-    mat = np.array([[0.35, 0.30, 0.0, 0.0], [0.30, 0.25, 0.0, 0.0], [0.0, 0.0, 0.25, 0.05], [0.0, 0.0, 0.05, 0.15]])
+    mat = np.full((4, 4), 0.25)
     assert is_k_incoherent(mat, 3) is False
 
 
@@ -254,3 +249,17 @@ def test_is_k_incoherent_positive_scaling(scale):
     """Positive scaling must not change k-incoherence via the purity bound."""
     rho = np.full((4, 4), 0.25)
     assert is_k_incoherent(scale * rho, 3) is False
+
+
+@pytest.mark.parametrize("k", [1, 2, 3, 5])
+def test_nonpositive_matrix_is_not_k_incoherent(k):
+    """Negative diagonal matrices cannot be positive decompositions."""
+    assert not is_k_incoherent(-np.eye(3), k)
+    assert is_k_incoherent(np.eye(3), k)
+
+
+def test_large_trace_roundoff():
+    """Round-off in a scaled sum of two-coordinate projectors preserves 2-incoherence."""
+    mat = np.array([[500.0, 100.0, 0.0], [100.0, 300.0, 0.0], [0.0, 0.0, 200.0]])
+    mat[0, 2] = np.spacing(mat[0, 0])
+    assert is_k_incoherent(mat, 2)
