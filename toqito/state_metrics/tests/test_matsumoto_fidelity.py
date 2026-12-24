@@ -4,6 +4,7 @@ import cvxpy
 import numpy as np
 import pytest
 
+from toqito.rand import random_unitary
 from toqito.state_metrics import matsumoto_fidelity
 from toqito.states import basis
 
@@ -80,8 +81,19 @@ def test_matsumoto_fidelity_distinct_pure_states_dim_four():
     psi = np.array([[1], [1j], [0], [1]]) / np.sqrt(3)
     phi = np.array([[1], [0], [2], [-1j]]) / np.sqrt(6)
 
-    np.testing.assert_allclose(matsumoto_fidelity(psi @ psi.conj().T, phi @ phi.conj().T), 0, atol=1e-7)
+    np.testing.assert_allclose(matsumoto_fidelity(psi @ psi.conj().T, phi @ phi.conj().T), 0, atol=1e-12)
     np.testing.assert_allclose(matsumoto_fidelity(psi @ psi.conj().T, psi @ psi.conj().T), 1)
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_matsumoto_fidelity_rank_deficient_full_precision(seed):
+    """Rank-deficient states retain full precision instead of losing half their digits (#2150)."""
+    u_mat = random_unitary(3, seed=seed)
+    p, q = (np.outer(u_mat[:, i], u_mat[:, i].conj()) for i in range(2))
+    expected = 1 / np.sqrt(2)
+    np.testing.assert_allclose(matsumoto_fidelity(p, (p + q) / 2), expected, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(matsumoto_fidelity((p + q) / 2, p), expected, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(matsumoto_fidelity(p, q), 0.0, rtol=0, atol=1e-12)
 
 
 def test_matsumoto_fidelity_commuting_rank_deficient_dim_four():

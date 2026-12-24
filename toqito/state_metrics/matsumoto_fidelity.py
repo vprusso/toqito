@@ -138,12 +138,19 @@ def matsumoto_fidelity(rho: np.ndarray, sigma: np.ndarray) -> float | np.floatin
     sq_rho = (eigvecs * sqrt_eigvals) @ eigvecs.conj().T
     sqinv_rho = (eigvecs / sqrt_eigvals) @ eigvecs.conj().T
 
-    # The inner matrix `M = rho^{-1/2} sigma rho^{-1/2}` is Hermitian positive semidefinite, so its
-    # principal square root follows from an eigendecomposition. This is cheaper and more stable than
-    # a general `scipy.linalg.sqrtm`, and avoids the LinAlgWarning it raises on rank-deficient `sigma`.
-    m_mat = sqinv_rho @ sigma @ sqinv_rho
-    m_mat = (m_mat + m_mat.conj().T) / 2
-    m_eigvals, m_eigvecs = np.linalg.eigh(m_mat)
-    sqrt_m = (m_eigvecs * np.sqrt(np.maximum(m_eigvals, 0))) @ m_eigvecs.conj().T
+    # Factor `sigma = B @ B^*` and drop eigenvalues that are only rounding noise before taking any
+    # square root. Taking `sqrt` of clipped eigenvalues of `rho^{-1/2} @ sigma @ rho^{-1/2}` turns
+    # O(eps) rounding noise on rank-deficient states (or after the Schur complement above) into
+    # O(sqrt(eps)) ~ 1e-8 errors. Computing singular values of `rho^{-1/2} @ B` avoids that root.
+    # Use the original density-matrix scale (10x `tol`, matching `_psd_factor`) so noise left after
+    # the Schur complement on orthogonal-support pairs is dropped cleanly.
+    sigma_herm = (sigma + sigma.conj().T) / 2
+    s_eigvals, s_eigvecs = np.linalg.eigh(sigma_herm)
+    s_keep = s_eigvals > 10 * tol
+    if not np.any(s_keep):
+        return 0.0
+    sigma_factor = s_eigvecs[:, s_keep] * np.sqrt(s_eigvals[s_keep])
+    u_mat, sing_vals, _ = np.linalg.svd(sqinv_rho @ sigma_factor, full_matrices=False)
+    sqrt_m = (u_mat * sing_vals) @ u_mat.conj().T
     sq_mfid = sq_rho @ sqrt_m @ sq_rho
     return np.real(np.trace(sq_mfid))
