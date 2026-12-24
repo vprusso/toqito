@@ -191,6 +191,8 @@ def _find_mk(rho: np.ndarray, sigma: np.ndarray, eps: float) -> tuple[int, int]:
     else:
         eps = eps / 2
         a = max(upper, trace_sigma / eps)
+    # Widen the spectral interval so the nested logarithms remain defined near a = 1.
+    a = max(a, np.e)
     k1 = int(np.ceil(np.log2(np.log(a))) + 1)
     k2 = int(2 * np.ceil(np.sqrt(np.log2(32 * np.log(a) / eps)) / 2))
     k = k1 + k2
