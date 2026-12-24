@@ -475,7 +475,7 @@ class NonlocalGame:
 
         Args:
             k: The level of the NPA hierarchy to use (default=1).
-            no_signaling: Whether to enforce the no-signaling constraints (default=True). Keep it True for a useful bound.
+            no_signaling: Enforce no-signaling constraints (default=True). Keep True for a useful bound.
             Setting it to False can give the trivial bound 1.0, as it does for CHSH at levels 1, 2, and 3.
             constraints: Optional linear constraints on answer probabilities.
             solver: The cvxpy solver to use (default is cvxpy's choice).
