@@ -110,3 +110,11 @@ def test_has_symmetric_inner_extension_numpy_integer_dim():
     for rho in (max_mixed(4, is_sparse=False), max_entangled(2) @ max_entangled(2).T / 2):
         expected = has_symmetric_inner_extension(rho, level=2, dim=2)
         assert has_symmetric_inner_extension(rho, level=2, dim=np.int64(2)) == expected
+
+
+@pytest.mark.parametrize("scale", [1, 1e-4])
+def test_has_symmetric_inner_extension_scale_invariant(scale):
+    """Rescaling a maximally entangled qutrit state does not change the answer."""
+    psi = max_entangled(3)
+
+    assert not has_symmetric_inner_extension(scale * psi @ psi.conj().T)

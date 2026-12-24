@@ -73,3 +73,27 @@ def test_has_symmetric_extension_invalid_dim(rho, level, dim, ppt):
 def test_has_symmetric_extension_numpy_integer_dim(rho):
     """A NumPy integer `dim` gives the same result as a Python integer."""
     assert has_symmetric_extension(rho, 2, np.int64(2)) == has_symmetric_extension(rho, 2, 2)
+
+
+@pytest.mark.parametrize("level", [2, 3])
+def test_has_symmetric_extension_rank_deficient_two_qubit_product_state(level):
+    """A rank-deficient two-qubit product state has a symmetric extension at every level."""
+    psi = np.kron(np.array([1.0, 2.0]) / np.sqrt(5), [1.0, 0.0])
+    assert has_symmetric_extension(np.outer(psi, psi), level=level, ppt=False)
+
+
+def test_has_symmetric_extension_two_qubit_closed_form_rejects_non_psd():
+    """The two-qubit closed form must not report an extension for an operator that is not positive semidefinite."""
+    assert not has_symmetric_extension(-np.identity(4) / 4, level=2, ppt=False)
+
+
+def test_has_symmetric_extension_level_three_detects_noisy_horodecki():
+    """Level 3 PPT extensions detect a Horodecki state mixed with a little white noise."""
+    rho = 0.945 * horodecki(0.5) + 0.055 * np.identity(9) / 9
+    assert not has_symmetric_extension(rho, level=3)
+
+
+@pytest.mark.parametrize("scale", [1, 1e-6])
+def test_has_symmetric_extension_scale_invariant(scale):
+    """Rescaling an entangled state does not change the answer."""
+    assert not has_symmetric_extension(scale * _rho_qutrit_ent)
