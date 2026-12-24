@@ -85,6 +85,13 @@ def test_max_dimension_rectangular():
     assert E.shape == (12, 6)
 
 
+@pytest.mark.parametrize("local_dim,r", [(2, 3), ([2, 3], 4)])
+def test_entanglement_parameter_exceeds_local_dimensions(local_dim, r):
+    """No vector can have Schmidt rank larger than its local dimensions."""
+    with pytest.raises(ValueError, match="local dimension"):
+        entangled_subspace(1, local_dim, r)
+
+
 def test_exceeds_max_dimension_raises():
     """Requesting too large a subspace should raise ValueError."""
     with pytest.raises(ValueError, match="No 1-entangled subspace"):
