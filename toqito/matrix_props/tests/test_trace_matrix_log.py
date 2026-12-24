@@ -284,3 +284,84 @@ def test_trace_matrix_log_free_variable_raises():
     x_var.value = np.diag([0.7, 0.3])
     with pytest.raises(ValueError, match=_NOT_SUPPORTED):
         trace_matrix_log(x_var, np.eye(2))
+
+
+_PLUS = np.full((2, 2), 0.5)
+_MINUS = np.array([[0.5, -0.5], [-0.5, 0.5]])
+
+
+@pytest.mark.parametrize(
+    "mat_x",
+    [
+        # Projector onto |0>.
+        np.diag([1.0, 0.0]),
+        # Projector onto |+>.
+        _PLUS,
+        # Zero matrix.
+        np.zeros((2, 2)),
+        # Complex rank-one projector.
+        np.array([[0.5, -0.5j], [0.5j, 0.5]]),
+    ],
+)
+def test_trace_matrix_log_singular_is_minus_infinity(mat_x):
+    """Tr(log X) is -inf for a singular X, as a NumPy array or a CVXPY constant."""
+    assert trace_matrix_log(mat_x) == -np.inf
+    assert trace_matrix_log(cvxpy.Constant(mat_x)) == -np.inf
+
+
+def test_trace_matrix_log_random_rank_deficient():
+    """Every rank-deficient Gram matrix gives -inf."""
+    rng = np.random.default_rng(0)
+    grams = [x @ x.T for x in rng.standard_normal((1000, 4, 3))]
+    assert all(trace_matrix_log(gram) == -np.inf for gram in grams)
+
+
+def test_trace_matrix_log_mat_c_nonzero_on_kernel():
+    """A weight matrix that overlaps the kernel of X gives -inf."""
+    assert trace_matrix_log(_PLUS, _MINUS) == -np.inf
+    assert trace_matrix_log(np.diag([2.0, 0.0]), np.diag([1.0, 1e-9])) == -np.inf
+
+
+def test_trace_matrix_log_mat_c_zero_on_kernel():
+    """A weight matrix that vanishes on the kernel of X only sees the support of X."""
+    np.testing.assert_allclose(trace_matrix_log(np.diag([2.0, 0.0]), np.diag([3.0, 0.0])), 3 * np.log(2))
+    np.testing.assert_allclose(trace_matrix_log(2 * _PLUS, _PLUS), np.log(2))
+    assert trace_matrix_log(np.zeros((2, 2)), np.zeros((2, 2))) == 0.0
+
+
+@pytest.mark.parametrize("small_eval", [1e-6, 1e-10, 1e-12])
+def test_trace_matrix_log_mat_c_zero_on_rotated_ill_conditioned_kernel(small_eval):
+    """A weight matrix supported on the support of X gives a finite value in any basis.
+
+    A small eigenvalue next to the kernel makes the computed kernel slightly inexact,
+    which must not be read as the weight matrix overlapping the kernel.
+    """
+    rng = np.random.default_rng(0)
+    for _ in range(50):
+        basis, _ = np.linalg.qr(rng.standard_normal((4, 4)))
+        mat_x = (basis * [1.0, small_eval, 0.0, 0.0]) @ basis.T
+        mat_x = (mat_x + mat_x.T) / 2
+        support_proj = basis[:, :2] @ basis[:, :2].T
+        support_proj = (support_proj + support_proj.T) / 2
+        np.testing.assert_allclose(trace_matrix_log(mat_x, support_proj), np.log(small_eval), rtol=1e-4)
+        kernel_proj = np.eye(4) - support_proj
+        assert trace_matrix_log(mat_x, kernel_proj) == -np.inf
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.complex64])
+def test_trace_matrix_log_single_precision_rank_deficient(dtype):
+    """The kernel is found at the precision of the input, not at double precision."""
+    rng = np.random.default_rng(0)
+    for x in rng.standard_normal((200, 4, 3)):
+        factor = x.astype(dtype)
+        assert trace_matrix_log(factor @ factor.conj().T) == -np.inf
+
+
+def test_trace_matrix_log_small_positive_eigenvalue_is_finite():
+    """A small but nonzero eigenvalue is not mistaken for the kernel."""
+    np.testing.assert_allclose(trace_matrix_log(np.diag([1.0, 1e-12])), np.log(1e-12))
+
+
+def test_trace_matrix_log_empty_matrix():
+    """The trace over an empty matrix is zero."""
+    assert trace_matrix_log(np.zeros((0, 0))) == 0.0

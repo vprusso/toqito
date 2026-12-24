@@ -114,7 +114,12 @@ non_hermitian = np.array([[1.0, 2.0], [0.0, 1.0]])
         (A_diag, B_diag, 2.01, "The weight t must be in the range [-1, 2]; got 2.01."),
         # positive semidefinite but not positive definite
         (rho_psd, sigma_pd, 0.5, "The matrices must be positive definite."),
-        # non-Hermitian: fails Hermitian check in ``is_positive_definite``).
+        # singular projector onto |+>, which a Cholesky factorization can accept
+        (np.full((2, 2), 0.5), I_2, 0.5, "The matrices must be positive definite."),
+        (I_2, np.full((2, 2), 0.5), 0.5, "The matrices must be positive definite."),
+        # negative definite
+        (-I_2, I_2, 0.5, "The matrices must be positive definite."),
+        # non-Hermitian: fails the Hermitian check.
         (non_hermitian, I_2, 0.5, "The matrices must be positive definite."),
     ],
 )
@@ -122,3 +127,30 @@ def test_geometric_mean_invalid_input(input_a, input_b, t_weight, expected_msg):
     """Test function raises an error for invalid inputs."""
     with pytest.raises(ValueError, match=re.escape(expected_msg)):
         geometric_mean(input_a, input_b, t_weight)
+
+
+def test_geometric_mean_rejects_rank_deficient_gram_matrices():
+    """Every rank-deficient Gram matrix is rejected, in either argument."""
+    rng = np.random.default_rng(0)
+    identity = np.eye(4)
+    for factor in rng.standard_normal((1000, 4, 3)):
+        gram = factor @ factor.T
+        with pytest.raises(ValueError, match="The matrices must be positive definite."):
+            geometric_mean(gram, identity, 0.5)
+        with pytest.raises(ValueError, match="The matrices must be positive definite."):
+            geometric_mean(identity, gram, 0.5)
+
+
+@pytest.mark.parametrize("small_eval", [1e-6, 1e-10])
+def test_geometric_mean_ill_conditioned_positive_definite(small_eval):
+    """An ill-conditioned positive definite matrix is accepted and gives an accurate mean."""
+    mat = np.diag([1.0, small_eval])
+    expected = np.diag([1.0, np.sqrt(small_eval)])
+    np.testing.assert_allclose(geometric_mean(mat, np.eye(2), 0.5), expected, rtol=1e-10, atol=0)
+    np.testing.assert_allclose(geometric_mean(np.eye(2), mat, 0.5), expected, rtol=1e-10, atol=0)
+
+
+def test_geometric_mean_empty_matrices():
+    """Empty matrices are vacuously positive definite and give an empty mean."""
+    empty = np.zeros((0, 0))
+    assert geometric_mean(empty, empty, 0.5).shape == (0, 0)
