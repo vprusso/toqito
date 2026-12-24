@@ -137,3 +137,19 @@ def test_random_state_vector_numpy_integer_dim():
 def test_random_state_vector_numpy_array_dim():
     """An array of dimensions gives the same result as a list."""
     np.testing.assert_array_equal(random_state_vector(np.array([2, 2]), seed=7), random_state_vector([2, 2], seed=7))
+
+
+@pytest.mark.parametrize("is_real", [True, False])
+def test_random_state_vector_rectangular_schmidt_rank_two(is_real):
+    """A seeded rank-two state equals the sum of tensor products of its local factors."""
+    gen = np.random.default_rng(42)
+    a = gen.standard_normal((2, 3))
+    b = gen.standard_normal((2, 5))
+    if not is_real:
+        a = a + 1j * gen.standard_normal(a.shape)
+        b = b + 1j * gen.standard_normal(b.shape)
+    expected = sum(np.kron(a[i], b[i]) for i in range(2)).reshape(-1, 1)
+    expected /= np.linalg.norm(expected)
+    actual = random_state_vector([3, 5], is_real=is_real, k_param=2, seed=42)
+    np.testing.assert_allclose(actual, expected, atol=1e-12)
+    assert np.linalg.matrix_rank(actual.reshape(3, 5)) == 2

@@ -2,9 +2,6 @@
 
 import numpy as np
 
-from toqito.perms import swap
-from toqito.states import max_entangled
-
 
 def random_state_vector(
     dim: list[int] | tuple[int, ...] | int,
@@ -118,8 +115,6 @@ def random_state_vector(
                 raise ValueError(msg)
             dims_pair = dims_seq
 
-        psi = max_entangled(k_param, True, False).toarray()
-
         a_param = gen.standard_normal((dims_pair[0] * k_param, 1))
         b_param = gen.standard_normal((dims_pair[1] * k_param, 1))
 
@@ -127,15 +122,10 @@ def random_state_vector(
             a_param = a_param + 1j * gen.standard_normal((dims_pair[0] * k_param, 1))
             b_param = b_param + 1j * gen.standard_normal((dims_pair[1] * k_param, 1))
 
-        mat_1 = np.kron(psi.conj().T, np.identity(int(np.prod(dims_pair))))
-        mat_2 = swap(
-            np.kron(a_param, b_param),
-            sys=[2, 3],
-            dim=[k_param, dims_pair[0], k_param, dims_pair[1]],
-        )
-
-        ret_vec = mat_1 @ mat_2
-        ret_vec = ret_vec.reshape(-1, 1)
+        # Contract the shared Schmidt index directly, instead of forming a Kronecker product with an identity.
+        a = a_param.reshape(k_param, dims_pair[0])
+        b = b_param.reshape(k_param, dims_pair[1])
+        ret_vec = (a.T @ b).reshape(-1, 1)
         return np.divide(ret_vec, np.linalg.norm(ret_vec))
 
     ret_vec = gen.standard_normal((total_dim, 1))
