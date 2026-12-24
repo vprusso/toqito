@@ -62,3 +62,12 @@ def test_random_circulant_gram_matrix_with_seed(dim, expected):
     """Test that the random_circulant_gram_matrix produces expected inputs with a seed."""
     mat = random_circulant_gram_matrix(dim, seed=123)
     assert_allclose(mat, expected)
+
+
+@pytest.mark.parametrize("dim", [1, 7, 16])
+def test_random_circulant_gram_matrix_matches_fourier_construction(dim):
+    """The FFT result matches the seeded dense Fourier construction."""
+    diagonal = np.random.default_rng(42).random(dim)
+    fourier = np.fft.fft(np.eye(dim)) / np.sqrt(dim)
+    expected = (fourier.conj().T @ np.diag(diagonal) @ fourier).real
+    assert_allclose(random_circulant_gram_matrix(dim, seed=42), expected, atol=1e-12)
