@@ -103,6 +103,13 @@ def test_tensor_empty_list():
         tensor([])
 
 
+@pytest.mark.parametrize("num_tensor", [-1, np.int64(-3)])
+def test_tensor_negative_count(num_tensor):
+    r"""A negative number of factors raises ValueError instead of recursing forever."""
+    with pytest.raises(ValueError, match="must be nonnegative"):
+        tensor(e_0, num_tensor)
+
+
 @pytest.mark.parametrize(
     "mat_a",
     [
