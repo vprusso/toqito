@@ -75,5 +75,6 @@ def is_mutually_orthogonal(vec_list: list[np.ndarray | list[float | Any]]) -> bo
     # Set the diagonal elements to zero for the comparison
     np.fill_diagonal(inner_product_matrix, 0)
 
-    # Check if all off-diagonal elements are close to zero
-    return bool(np.allclose(inner_product_matrix, 0))
+    # Compare each inner product with the norms of its two vectors, so that rescaling a vector changes nothing.
+    norms = np.linalg.norm(mat, axis=0)
+    return bool(np.all(np.abs(inner_product_matrix) <= 1e-8 * np.outer(norms, norms)))
