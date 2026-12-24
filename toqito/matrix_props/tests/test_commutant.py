@@ -103,3 +103,11 @@ def test_explicit_commutant_condition():
             comm_matrix = np.kron(A, np.eye(dim)) - np.kron(np.eye(dim), A.T)
             residual = comm_matrix @ vec(B)
             assert np.allclose(residual, 0)
+
+
+def test_commutant_many_operators():
+    """Several noncommuting operators still have a common orthonormal scalar basis."""
+    operators = [np.diag([1, -1]), np.array([[0, 1], [1, 0]])] * 8
+    basis = commutant(operators)
+    assert len(basis) == 1
+    np.testing.assert_allclose(np.abs(basis[0]), np.eye(2) / np.sqrt(2), atol=1e-12)
