@@ -4,6 +4,7 @@ import cvxpy
 import numpy as np
 import scipy
 
+from toqito.matrix_ops._psd_factor import _psd_factor
 from toqito.matrix_ops._sdp import solve_sdp
 from toqito.matrix_props import is_density
 
@@ -101,49 +102,21 @@ def matsumoto_fidelity(rho: np.ndarray, sigma: np.ndarray) -> float | np.floatin
     if np.abs(scipy.linalg.det(sigma)) > np.abs(scipy.linalg.det(rho)):
         rho, sigma = sigma, rho
 
+    # Write sigma = B B^*. The geometric mean of `rho` and `sigma` lives on the support of `rho`, where only the
+    # combinations of the columns of B that vanish on the kernel of `rho` contribute. For an invertible `rho` that is
+    # all of them, and otherwise it amounts to the Schur complement of the kernel block of `sigma`.
     eigvals, eigvecs = np.linalg.eigh(rho)
-    eigvals = np.maximum(eigvals, 0)
-    tol = np.finfo(float).eps * rho.shape[0] * max(1.0, np.max(eigvals))
+    tol = np.finfo(float).eps * rho.shape[0] * max(1.0, eigvals[-1])
+    supp = eigvals > tol
+    factor = _psd_factor(sigma)
+    if not np.all(supp):
+        _, sing_vals, vh_mat = np.linalg.svd(eigvecs[:, ~supp].conj().T @ factor)
+        factor = factor @ vh_mat[np.count_nonzero(sing_vals > np.sqrt(tol)) :].conj().T
 
-    # The closed-form geometric mean rho^{1/2} sqrt(rho^{-1/2} sigma rho^{-1/2}) rho^{1/2} is exact
-    # whenever the inverted state `rho` (the larger-determinant one after the swap above) is
-    # invertible, even if `sigma` is singular. When `rho` is singular as well -- i.e. both states are
-    # rank deficient -- the pseudoinverse discards the part of `sigma` outside the support of `rho`
-    # and no longer reproduces the limit definition (for example it returns 1/sqrt(2) instead of 0
-    # for |0><0| and |+><+|, whose supports intersect trivially).
-    #
-    # In that case use tr(rho # sigma) = max{ tr(W) : [[rho, W], [W, sigma]] >> 0 } and reduce it by
-    # hand. In the basis supp(rho) + ker(rho) the constraint forces W to vanish outside supp(rho), and
-    # eliminating the ker(rho) block of `sigma` by a Schur complement leaves
-    # [[rho_s, W_s], [W_s, sigma_s]] >> 0 with rho_s invertible on supp(rho) and
-    # sigma_s = s_mm - s_mk s_kk^+ s_km. Its maximum is the ordinary geometric mean rho_s # sigma_s.
-    # Solving the unreduced SDP directly fails: it has no strictly feasible point, and the solver
-    # raises once the dimension is 4 or more.
-    if np.min(eigvals) <= tol:
-        supp = eigvecs[:, eigvals > tol]
-        kern = eigvecs[:, eigvals <= tol]
-        sigma_mm = supp.conj().T @ sigma @ supp
-        sigma_mk = supp.conj().T @ sigma @ kern
-        sigma_kk = kern.conj().T @ sigma @ kern
-        # Pseudoinverse with the same absolute cutoff as above, so that a ker(rho) block that is only
-        # rounding noise is treated as zero rather than inverted.
-        kk_eigvals, kk_eigvecs = np.linalg.eigh((sigma_kk + sigma_kk.conj().T) / 2)
-        kk_keep = kk_eigvals > tol
-        kk_pinv = (kk_eigvecs[:, kk_keep] / kk_eigvals[kk_keep]) @ kk_eigvecs[:, kk_keep].conj().T
-        sigma = sigma_mm - sigma_mk @ kk_pinv @ sigma_mk.conj().T
-        eigvals = eigvals[eigvals > tol]
-        eigvecs = np.eye(len(eigvals))
-
-    sqrt_eigvals = np.sqrt(eigvals)
-    sq_rho = (eigvecs * sqrt_eigvals) @ eigvecs.conj().T
-    sqinv_rho = (eigvecs / sqrt_eigvals) @ eigvecs.conj().T
-
-    # The inner matrix `M = rho^{-1/2} sigma rho^{-1/2}` is Hermitian positive semidefinite, so its
-    # principal square root follows from an eigendecomposition. This is cheaper and more stable than
-    # a general `scipy.linalg.sqrtm`, and avoids the LinAlgWarning it raises on rank-deficient `sigma`.
-    m_mat = sqinv_rho @ sigma @ sqinv_rho
-    m_mat = (m_mat + m_mat.conj().T) / 2
-    m_eigvals, m_eigvecs = np.linalg.eigh(m_mat)
-    sqrt_m = (m_eigvecs * np.sqrt(np.maximum(m_eigvals, 0))) @ m_eigvecs.conj().T
-    sq_mfid = sq_rho @ sqrt_m @ sq_rho
-    return np.real(np.trace(sq_mfid))
+    # The singular values of rho^{-1/2} B are the eigenvalues of (rho^{-1/2} sigma rho^{-1/2})^{1/2}. Square roots of
+    # eigenvalues that are zero up to rounding error would lose half of the digits.
+    eigvals = eigvals[supp]
+    u_mat, sing_vals, _ = np.linalg.svd(
+        (eigvecs[:, supp].conj().T @ factor) / np.sqrt(eigvals)[:, np.newaxis], full_matrices=False
+    )
+    return eigvals @ np.abs(u_mat) ** 2 @ sing_vals
