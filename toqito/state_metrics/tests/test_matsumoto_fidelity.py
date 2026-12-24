@@ -4,7 +4,7 @@ import cvxpy
 import numpy as np
 import pytest
 
-from toqito.rand import random_unitary
+from toqito.rand import random_state_vector, random_unitary
 from toqito.state_metrics import matsumoto_fidelity
 from toqito.states import basis
 
@@ -87,13 +87,22 @@ def test_matsumoto_fidelity_distinct_pure_states_dim_four():
 
 @pytest.mark.parametrize("seed", range(10))
 def test_matsumoto_fidelity_rank_deficient_full_precision(seed):
-    """Rank-deficient states retain full precision instead of losing half their digits (#2150)."""
+    """Commuting states of different ranks keep full precision."""
     u_mat = random_unitary(3, seed=seed)
     p, q = (np.outer(u_mat[:, i], u_mat[:, i].conj()) for i in range(2))
     expected = 1 / np.sqrt(2)
     np.testing.assert_allclose(matsumoto_fidelity(p, (p + q) / 2), expected, rtol=0, atol=1e-12)
     np.testing.assert_allclose(matsumoto_fidelity((p + q) / 2, p), expected, rtol=0, atol=1e-12)
     np.testing.assert_allclose(matsumoto_fidelity(p, q), 0.0, rtol=0, atol=1e-12)
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_matsumoto_fidelity_noncommuting_rank_deficient(seed):
+    """For linearly independent a, b, and c, the states cc^* + aa^* and cc^* + bb^* have Matsumoto fidelity |c|^2."""
+    a, b, c = (random_state_vector(4, seed=10 * seed + i) for i in range(3))
+    rho, sigma = (0.3 * c @ c.conj().T + 0.7 * v @ v.conj().T for v in (a, b))
+    np.testing.assert_allclose(matsumoto_fidelity(rho, sigma), 0.3, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(matsumoto_fidelity(a @ a.conj().T, b @ b.conj().T), 0, atol=1e-12)
 
 
 def test_matsumoto_fidelity_commuting_rank_deficient_dim_four():
