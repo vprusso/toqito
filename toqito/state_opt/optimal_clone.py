@@ -22,8 +22,7 @@ def optimal_clone(
             \begin{aligned}
                 \text{maximize:} \quad &
                 \langle W_{\pi} \left(Q^{\otimes n} \right) W_{\pi}^*, X \rangle \\
-                \text{subject to:} \quad & \text{Tr}_{\math
-                cal{Y}^{\otimes n}
+                \text{subject to:} \quad & \text{Tr}_{\mathcal{Y}^{\otimes n}
                                            \otimes \mathcal{Z}^{\otimes n}}(X)
                                            = \mathbb{I}_{\mathcal{X}^{\otimes
                                            n}},\\
@@ -53,7 +52,7 @@ def optimal_clone(
         states: A list of states provided as either matrices or vectors.
         probs: Respective list of probabilities each state is selected.
         num_reps: Number of parallel repetitions to perform.
-        strategy: Boolean that selects which problem to solve. If True, the primal problem is solved. If False, the dual problem is solved. Only the optimal value is returned either way.
+        strategy: If True, solve the primal problem. If False, solve the dual problem. Only the value is returned.
 
     Returns:
         The optimal probability with of counterfeiting quantum money.
