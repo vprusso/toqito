@@ -1,11 +1,16 @@
 """Compute the constraints on a spectrum for it to be absolutely PPT."""
 
+from collections.abc import Iterator
+from itertools import islice
+
 import cvxpy as cp
 import numpy as np
 
+_MAX_CONSTRAINTS = 33_592
+
 
 def abs_ppt_constraints(
-    eigs: np.ndarray | cp.Variable, p: int, max_constraints: int = 33_592, use_check: bool = False
+    eigs: np.ndarray | cp.Variable, p: int, max_constraints: int = _MAX_CONSTRAINTS, use_check: bool = False
 ) -> list[np.ndarray | cp.Expression]:
     r"""Return the constraint matrices for the spectrum to be absolutely PPT [@hildebrand2007positive].
 
@@ -70,6 +75,13 @@ def abs_ppt_constraints(
         ```
 
     """
+    return list(islice(_iter_abs_ppt_constraints(eigs, p, use_check), max_constraints))
+
+
+def _iter_abs_ppt_constraints(
+    eigs: np.ndarray | cp.Variable, p: int, use_check: bool = False
+) -> Iterator[np.ndarray | cp.Expression]:
+    """Yield constraints in backtracking order, allowing numeric checks to stop early."""
     if isinstance(eigs, np.ndarray):
         eigs = np.sort(eigs)[::-1]
     elif isinstance(eigs, cp.Variable):
@@ -79,17 +91,17 @@ def abs_ppt_constraints(
 
     # Hard-code matrices for p = 1, 2.
     if p == 1:
-        return []
+        return
     if p == 2:
         add_index = np.array([[-1, -2], [-2, -3]], dtype=np.int32)
         sub_index = np.array([[-1, 0], [0, -3]], dtype=np.int32)
         diag = np.diag if isinstance(eigs, np.ndarray) else cp.diag
-        return [eigs[add_index] - eigs[sub_index] + 2 * diag(eigs[np.diag(add_index)])]
+        yield eigs[add_index] - eigs[sub_index] + 2 * diag(eigs[np.diag(add_index)])
+        return
 
     p_plus = p * (p + 1) // 2
     order_matrix = np.zeros((p, p), dtype=np.int32)
     available = np.ones(p_plus, dtype=bool)
-    constraints = []
 
     # The first two elements of the first row and the last two elements of the last column are fixed.
     order_matrix[0, 0] = 1
@@ -97,14 +109,11 @@ def abs_ppt_constraints(
     order_matrix[-1, -1] = p_plus
     order_matrix[-2, -1] = p_plus - 1
 
-    def _fill_matrix(row: int, col: int, l_lim: int) -> None:
+    def _fill_matrix(row: int, col: int, l_lim: int) -> Iterator[np.ndarray | cp.Expression]:
         r"""Construct all valid orderings by backtracking. Processes order matrix in row major order.
 
         A valid ordering has rows and columns of the upper triangle + diagonal in ascending order.
         """
-        # If we already constructed enough constraints, exit.
-        if len(constraints) == max_constraints:
-            return
         col_plus = col * (col + 1) // 2
         # We check numbers in [l_lim, u_lim].
         # u_lim is calculated by considering how many numbers are definitely not admissible for
@@ -127,17 +136,17 @@ def abs_ppt_constraints(
                         # we have completed the matrix.
                         # Now we create a constraint matrix out of this order matrix.
                         if not use_check or _check_cross(order_matrix, p):
-                            constraints.append(_create_constraint(eigs, order_matrix, p))
+                            yield _create_constraint(eigs, order_matrix, p)
                     elif col == p - 1:
                         # We finished the current row, so head to the next row.
                         # Also reset l_lim: It will automatically be set to a valid value
                         # by the column ordering check.
-                        _fill_matrix(row + 1, row + 1, 3)
+                        yield from _fill_matrix(row + 1, row + 1, 3)
                     else:
                         # We are not done with the current row, so head to the next column.
                         # Set l_lim to be greater than the current number to maintain the
                         # row ordering condition.
-                        _fill_matrix(row, col + 1, k + 1)
+                        yield from _fill_matrix(row, col + 1, k + 1)
                 available[k] = True
 
     def _check_cross(order_matrix: np.ndarray, p: int) -> bool:
@@ -185,6 +194,4 @@ def abs_ppt_constraints(
 
     # We already set the first two elements of the first row, so start from the third element.
     # We also used 1 and 2 already in order_matrix, so we start checking numbers from 3.
-    _fill_matrix(0, 2, 3)
-
-    return constraints
+    yield from _fill_matrix(0, 2, 3)

@@ -1,10 +1,12 @@
 """Checks if a quantum state is absolutely PPT."""
 
+from itertools import islice
+
 import cvxpy as cp
 import numpy as np
 
 from toqito.matrix_props import is_hermitian, is_positive_semidefinite, is_square
-from toqito.state_props.abs_ppt_constraints import abs_ppt_constraints
+from toqito.state_props.abs_ppt_constraints import _MAX_CONSTRAINTS, _iter_abs_ppt_constraints, abs_ppt_constraints
 from toqito.state_props.in_separable_ball import in_separable_ball
 
 
@@ -130,8 +132,8 @@ def is_abs_ppt(
         if in_separable_ball(mat):
             return True
         # All quick checks failed, so construct constraint matrices and check if all are PSD.
-        constraints = abs_ppt_constraints(eigs, p)
-        for constraint in constraints:
+        # A single failed constraint is already a certificate.
+        for constraint in islice(_iter_abs_ppt_constraints(eigs, p), _MAX_CONSTRAINTS):
             if not is_positive_semidefinite(constraint, rtol, atol):
                 return False
         # We checked all constraints for p <= 6, but not for p >= 7.
