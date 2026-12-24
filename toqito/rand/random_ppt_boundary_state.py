@@ -45,6 +45,7 @@ def random_ppt_boundary_state(
         rho = random_ppt_boundary_state([2, 2], num_steps=20, seed=42)
         print(0 <= np.linalg.eigvalsh(partial_transpose(rho, [1], [2, 2])).min() < 1e-5)
         ```
+
     """
     dim_a, dim_b = _check_dims(dims)
     if num_steps < 0:
