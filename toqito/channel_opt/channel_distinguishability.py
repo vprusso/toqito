@@ -285,11 +285,12 @@ def _min_error_primal(
 
     problem = pc.Problem()
 
-    P_var = [pc.HermitianVariable(f"P[{i}]", (dimA * dimB, dimA * dimB)) for i in range(num_channels)]
     rho = pc.HermitianVariable("rho", (dimA, dimA))
+    # Define the last operator from the others: cvxopt often fails when the sum is an equality constraint.
+    P_var = [pc.HermitianVariable(f"P[{i}]", (dimA * dimB, dimA * dimB)) for i in range(num_channels - 1)]
+    P_var.append(rho @ np.eye(dimB) - pc.sum(P_var))
 
     problem.add_list_of_constraints(P_var[i] >> 0 for i in range(num_channels))
-    problem.add_constraint(pc.sum(P_var) == rho @ np.eye(dimB))
     problem.add_constraint(rho >> 0)
     problem.add_constraint(pc.trace(rho) == 1)
 
@@ -392,12 +393,13 @@ def _minimax_primal(
     problem = pc.Problem()
 
     a_var = pc.RealVariable("a", lower=0)
-    P_var = [pc.HermitianVariable(f"P[{i}]", (dimA * dimB, dimA * dimB)) for i in range(2)]
     rho = pc.HermitianVariable("rho", (dimA, dimA))
+    # As in `_min_error_primal`, define the second operator from the first one.
+    P_0 = pc.HermitianVariable("P[0]", (dimA * dimB, dimA * dimB))
+    P_var = [P_0, rho @ np.eye(dimB) - P_0]
 
     problem.add_list_of_constraints(P_var[i] >> 0 for i in range(2))
     problem.add_list_of_constraints(a_var <= pc.trace(P_var[i] * J_var[i]).real for i in range(2))
-    problem.add_constraint(pc.sum(P_var) == rho @ np.eye(dimB))
     problem.add_constraint(rho >> 0)
     problem.add_constraint(pc.trace(rho) == 1)
 

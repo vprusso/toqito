@@ -6,7 +6,7 @@ import pytest
 from toqito.channel_metrics import completely_bounded_trace_norm
 from toqito.channel_ops import kraus_to_choi
 from toqito.channel_opt import channel_exclusion
-from toqito.channels import amplitude_damping, depolarizing
+from toqito.channels import amplitude_damping, dephasing, depolarizing
 from toqito.rand import random_superoperator
 from toqito.state_opt import state_exclusion
 
@@ -47,6 +47,13 @@ def test_channel_exclusion_primal_dual_agree_mixed_representations():
     assert 0 <= primal_value <= 1
     assert 0 <= dual_value <= 1
     assert abs(primal_value - dual_value) <= 1e-5
+
+
+@pytest.mark.parametrize("primal_dual", ["primal", "dual"])
+def test_channel_exclusion_qutrit_channels(primal_dual):
+    """Both forms of the min-error SDP solve for qutrit channels with the default solver settings."""
+    value, _ = channel_exclusion([depolarizing(3, 0.2), dephasing(3)], primal_dual=primal_dual)
+    assert abs(value - 7 / 30) <= 1e-6
 
 
 def test_channel_exclusion_accepts_unnormalized_weights():
