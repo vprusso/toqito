@@ -87,16 +87,9 @@ def factor_width(
             "subspaces": [np.eye(d, dtype=np.complex128)],
         }
 
-    # Scale by trace so solver tolerances are relative to the matrix norm.
-    trace_val = float(np.real(np.trace(mat)))
-    if trace_val == 0:
-        return {
-            "feasible": True,
-            "status": "trivial",
-            "factors": [np.zeros_like(mat)],
-            "subspaces": [np.zeros((d, 0), dtype=np.complex128)],
-        }
-    scaled_mat = mat / trace_val
+    # The tolerances below are absolute, so work with unit trace.
+    trace = float(np.real(np.trace(mat)))
+    scaled_mat = mat / trace if trace > 0 else mat
 
     # Obtain an orthonormal basis for the range of mat.
     eig_vals, eig_vecs = np.linalg.eigh((scaled_mat + scaled_mat.conj().T) / 2)
@@ -166,7 +159,7 @@ def factor_width(
                     "subspaces": subspaces,
                 }
             local_factor = _real_block_to_complex(var.value)
-            factor_matrices.append(trace_val * (basis @ local_factor @ basis.conj().T))
+            factor_matrices.append(trace * (basis @ local_factor @ basis.conj().T))
 
     return {
         "feasible": feasible,
@@ -302,9 +295,8 @@ def _canonical_key(basis: np.ndarray, tol: float) -> tuple[bytes, np.ndarray]:
     q, _ = np.linalg.qr(basis)
     projector = q @ q.conj().T
     rounded = np.round(projector.real, decimals=8) + 1j * np.round(projector.imag, decimals=8)
-    # Normalize -0.0 to 0.0 so identical projectors produce the same key bytes.
-    rounded = rounded + 0.0
-    return rounded.tobytes(), q
+    # Adding 0.0 turns -0.0 into 0.0, so equal projectors have equal bytes.
+    return (rounded + 0.0).tobytes(), q
 
 
 def _intersect_with_zero(basis: np.ndarray, index: int, tol: float) -> np.ndarray:

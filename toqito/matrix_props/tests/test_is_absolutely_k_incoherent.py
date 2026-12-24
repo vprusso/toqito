@@ -139,6 +139,6 @@ def test_largest_eigenvalue_bound_is_unitarily_invariant(seed):
 
 
 def test_is_absolutely_k_incoherent_monotone_in_k():
-    """Frobenius-norm condition applies for all k >= 2, preserving monotonicity (#2145)."""
+    """A state that is absolutely 2-incoherent is absolutely k-incoherent for every larger k."""
     rho = np.diag([0.38, 0.155, 0.155, 0.155, 0.155])
     assert [is_absolutely_k_incoherent(rho, k) for k in range(1, 6)] == [False, True, True, True, True]

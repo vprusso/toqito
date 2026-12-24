@@ -506,12 +506,14 @@ def test_max_support_size_zero_columns_returns_zero():
     assert factor_width_module._max_support_size(basis, tol=1e-8) == 0
 
 
-def test_factor_width_zero_row_subspace_and_scaling():
-    """Support enumeration preserves zero rows, deduplicates -0.0 keys, and scales by trace (#2145)."""
+def test_factor_width_block_diagonal():
+    """A sum of two projectors on disjoint pairs of coordinates has factor width 2."""
     a, b = np.array([1.0, 1, 0, 0]), np.array([0.0, 0, 1, 1])
-    mat = np.outer(a, a) + np.outer(b, b)
-    assert factor_width(mat, k=2)["feasible"] is True
+    assert factor_width(np.outer(a, a) + np.outer(b, b), k=2)["feasible"] is True
 
+
+def test_factor_width_planted_factors():
+    """A sum of projectors onto vectors with three nonzero entries has factor width 3."""
     rng = np.random.default_rng(5)
     for _ in range(10):
         rand_mat = np.zeros((5, 5), dtype=complex)
@@ -521,14 +523,17 @@ def test_factor_width_zero_row_subspace_and_scaling():
             rand_mat += np.outer(v, v.conj())
         assert factor_width(rand_mat, k=3)["feasible"] is True
 
-    # Canonical key normalizes -0.0 to 0.0.
+
+def test_canonical_key_ignores_sign_of_zero():
+    """Projectors that differ only in the sign of a zero have the same key."""
     basis = np.array([[1.0, 0.0], [0.0, 1.0], [0.0, -0.0]], dtype=np.complex128)
     key_neg, _ = factor_width_module._canonical_key(basis, tol=1e-8)
     key_pos, _ = factor_width_module._canonical_key(np.abs(basis), tol=1e-8)
     assert key_neg == key_pos
 
-    # Scaling invariance for small matrices.
-    plus = np.full((4, 4), 0.25)
-    unscaled = 0.1 * np.eye(4) / 4 + 0.9 * plus
-    assert factor_width(unscaled, k=3)["feasible"] is False
-    assert factor_width(1e-4 * unscaled, k=3)["feasible"] is False
+
+@pytest.mark.parametrize("scale", [1, 1e-4])
+def test_factor_width_infeasible_at_any_scale(scale):
+    """Scaling a matrix does not change its factor width."""
+    mat = 0.1 * np.eye(4) / 4 + 0.9 * np.full((4, 4), 0.25)
+    assert factor_width(scale * mat, k=3)["feasible"] is False
