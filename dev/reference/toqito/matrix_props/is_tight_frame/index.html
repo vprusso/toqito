@@ -61,13 +61,13 @@
     
       <link rel="stylesheet" href="../../../../assets/extra.css">
     
-      <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
+      <link rel="stylesheet" href="../../../../sg_gallery-dataframe.css">
     
       <link rel="stylesheet" href="../../../../sg_gallery.css">
     
       <link rel="stylesheet" href="../../../../sg_gallery-rendered-html.css">
     
-      <link rel="stylesheet" href="../../../../sg_gallery-dataframe.css">
+      <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
     
     <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -11056,7 +11056,7 @@ shape <code>(1, n)</code>, or a 1-D array of shape <code>(n,)</code>.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Numerical tolerance for the comparison. Default 1e-8.</p>
+            <p>Numerical tolerance relative to the frame bound. Default 1e-8.</p>
           </div>
         </li>
     </ul>
@@ -11197,7 +11197,7 @@ shape <code>(1, n)</code>, or a 1-D array of shape <code>(n,)</code>.</p>
 <a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    Args:</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">        vectors: A list of vectors of the same dimension. Each vector may be a column of shape `(n, 1)`, a row of</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">            shape `(1, n)`, or a 1-D array of shape `(n,)`.</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        tol: Numerical tolerance for the comparison. Default 1e-8.</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        tol: Numerical tolerance relative to the frame bound. Default 1e-8.</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25"></a>
 <a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    Returns:</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        `True` if the vectors form a tight frame; `False` otherwise.</span>
@@ -11247,10 +11247,10 @@ shape <code>(1, n)</code>, or a 1-D array of shape <code>(n,)</code>.</p>
 <a id="__codelineno-0-71" name="__codelineno-0-71"></a>    <span class="c1"># The frame bound A is trace(S) / d.</span>
 <a id="__codelineno-0-72" name="__codelineno-0-72"></a>    <span class="n">frame_bound</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">frame_op</span><span class="p">))</span> <span class="o">/</span> <span class="n">dim</span>
 <a id="__codelineno-0-73" name="__codelineno-0-73"></a>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a>    <span class="k">if</span> <span class="n">frame_bound</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">:</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74"></a>    <span class="k">if</span> <span class="n">frame_bound</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
 <a id="__codelineno-0-75" name="__codelineno-0-75"></a>        <span class="k">return</span> <span class="kc">False</span>
 <a id="__codelineno-0-76" name="__codelineno-0-76"></a>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a>    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">frame_op</span><span class="p">,</span> <span class="n">frame_bound</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">dim</span><span class="p">),</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">))</span>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a>    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">frame_op</span><span class="p">,</span> <span class="n">frame_bound</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">dim</span><span class="p">),</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">tol</span> <span class="o">*</span> <span class="n">frame_bound</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
