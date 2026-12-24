@@ -66,6 +66,7 @@ def test_channel_distinguishability_bayesian(test_input_1, test_input_2, prior_p
         (keep_2_to_3, last_2_to_3, None, [2, 3], "dual", 1),
         (keep_3_to_3, last_3_to_3, None, [3, 3], "dual", 1),
         (dephasing(3), depolarizing(3), None, [3, 3], "dual", 3 / 4),
+        (dephasing(3), depolarizing(3), None, [3, 3], "primal", 3 / 4),
     ],
 )
 def test_channel_distinguishability_minimax(test_input_1, test_input_2, prior_prob, dim, primal_dual, expected):
@@ -216,6 +217,13 @@ def test_three_depolarizing_channels_primal_equals_dual():
     value_primal, _ = channel_distinguishability(channels, primal_dual="primal")
     value_dual, _ = channel_distinguishability(channels, primal_dual="dual")
     assert pytest.approx(value_dual, abs=1e-6) == value_primal
+
+
+@pytest.mark.parametrize("primal_dual", ["primal", "dual"])
+def test_list_mode_qutrit_channels(primal_dual):
+    """Both forms of the min-error SDP solve for qutrit channels."""
+    value, _ = channel_distinguishability([depolarizing(3, 0.2), dephasing(3)], primal_dual=primal_dual)
+    assert pytest.approx(23 / 30, abs=1e-6) == value
 
 
 @pytest.mark.parametrize("num_channels", [3, 4])
