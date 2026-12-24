@@ -16,7 +16,7 @@ def random_povm(dim: int, num_inputs: int, num_outputs: int, seed: int | None = 
 
     \[
         G_x = \sum_a A_{x,a}^\dagger A_{x,a}, \qquad
-        B_{x,a} = G_x^{-1/2} A_{x,a}, \qquad
+        B_{x,a} = A_{x,a} G_x^{-1/2}, \qquad
         M_{x,a} = B_{x,a}^\dagger B_{x,a}.
     \]
 
