@@ -35,8 +35,8 @@ def random_state_vector(
         seed: A seed used to instantiate numpy's random number generator.
 
     Returns:
-        A normalized column vector of shape ``(total_dim, 1)`` where ``total_dim`` equals `dim` if ``dim`` is an integer
-        and equals the product of entries in ``dim`` otherwise.
+        A normalized column vector of shape ``(total_dim, 1)`` where ``total_dim`` equals `dim` if ``dim`` is an integer and ``k_param`` is 0
+        and equals the product of entries in ``dim`` otherwise. If ``dim`` is an integer and ``k_param`` is positive, it equals ``dim ** 2``.
 
     Raises:
         ValueError: If `k_param` is negative, `dim` is given as an empty sequence, the entries of `dim` are
