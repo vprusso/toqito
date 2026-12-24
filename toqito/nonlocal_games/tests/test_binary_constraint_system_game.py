@@ -189,3 +189,19 @@ def test_is_bcs_perfect_commuting_strategy_requires_parity_constraints():
     and_constraint = np.array([[0, 0], [0, 1]])
     with pytest.raises(ValueError, match="not a parity constraint"):
         NonlocalGame.from_bcs_game([and_constraint]).is_bcs_perfect_commuting_strategy()
+
+
+def test_private_variable_preserves_commutation():
+    """The extra row forces two magic-square observables to commute."""
+    mat = np.pad(MAGIC_SQUARE_M, ((0, 1), (0, 1)))
+    mat[6, [0, 4, 9]] = 1
+    assert not check_perfect_commuting_strategy(mat, np.append(MAGIC_SQUARE_B, 0))
+
+
+def test_solution_group_wide_masks():
+    """Distinct high columns must stay distinct during elimination."""
+    mat = np.zeros((2, 66), dtype=int)
+    mat[0, [0, 63]] = 1
+    mat[1, 65] = 1
+    masks, _ = generate_solution_group(mat, np.array([0, 1]))
+    assert masks == [1 + (1 << 63), 1 << 65]
