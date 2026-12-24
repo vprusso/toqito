@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from toqito.rand import random_state_vector
 from toqito.state_props import log_negativity, negativity
 from toqito.states import bell
 
@@ -62,6 +63,14 @@ def test_complex_rectangular_pure_state():
         expected = metric(rho, [2, 3])
         for shape in ((6,), (1, 6), (6, 1)):
             np.testing.assert_allclose(metric(vec.reshape(shape), 2), expected)
+
+
+@pytest.mark.parametrize("dim", [[2, 2, 2], [2, 3, 4], [3, 2, 1, 2]])
+def test_pure_state_on_several_subsystems(dim):
+    """The second subsystem is transposed for a vector as for its density matrix."""
+    vec = random_state_vector(int(np.prod(dim)), seed=0)
+    for metric in (negativity, log_negativity):
+        np.testing.assert_allclose(metric(vec, dim), metric(vec @ vec.conj().T, dim))
 
 
 def test_pure_state_allocation(monkeypatch):

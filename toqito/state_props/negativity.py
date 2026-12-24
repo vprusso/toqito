@@ -82,6 +82,8 @@ def _partial_transpose_trace_norm(rho: np.ndarray, dim: list[int] | int | None) 
     dim = [int(x.item()) for x in dim]
 
     if vector:
-        # The partial transpose has eigenvalues s_i^2 and ±s_i s_j for Schmidt coefficients s.
-        return np.linalg.svd(rho.reshape(dim), compute_uv=False).sum() ** 2
+        # The trace norm is the squared sum of the Schmidt coefficients between the second subsystem and the others. The
+        # extra axis stands in for the second subsystem when `dim` lists only one.
+        amplitudes = np.moveaxis(rho.reshape(*dim, 1), 1, 0)
+        return np.linalg.svd(amplitudes.reshape(len(amplitudes), -1), compute_uv=False).sum() ** 2
     return np.linalg.norm(partial_transpose(rho, [1], dim), ord="nuc")
