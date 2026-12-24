@@ -99,7 +99,7 @@ def _is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None
         # Provide this even if not requested, since it is needed if this
         # function was called as part of its recursive algorithm (see below).
         # The cutoff leaves room for the rounding error that `rho` already carries.
-        if ipv := second <= 1e-12 * singular_vals[0]:
+        if ipv := bool(np.all(second <= 1e-12 * singular_vals[0])):
             u_mat = u_mat * np.sqrt(singular_vals[0])
             vt_mat = vt_mat * np.sqrt(singular_vals[0])
             dec = [u_mat[:, 0], vt_mat[:, 0]]

@@ -105,3 +105,17 @@ def test_is_product_three_subsystems_entangled_operator():
     """An entangled pair next to a third subsystem is not product when row and column dimensions are given."""
     rho = np.kron(bell(0) @ bell(0).conj().T, np.eye(3) / 3)
     assert not is_product(rho, [[2, 2, 3], [2, 2, 3]])[0]
+
+
+@pytest.mark.parametrize(
+    "rho, dim",
+    [
+        (np.kron([1, 0], [0, 1]).reshape(-1, 1), None),
+        (bell(0), None),
+        (bell(0) @ bell(0).conj().T, None),
+        (np.kron(np.kron([1, 0], [0, 1]), [1, 0]).reshape(-1, 1), [2, 2, 2]),
+    ],
+)
+def test_is_product_returns_bool(rho, dim):
+    """The first entry is a plain bool, as documented."""
+    assert type(is_product(rho, dim)[0]) is bool
