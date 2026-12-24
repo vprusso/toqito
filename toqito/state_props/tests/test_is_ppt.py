@@ -45,6 +45,6 @@ def test_is_ppt_scalar_dim_and_vector_sys(sys, dim):
 
 
 def test_is_ppt_forwards_small_tol_as_atol():
-    """A small `tol` is respected as both rtol and atol (#2136)."""
+    """A small `tol` is used as both the relative and the absolute tolerance."""
     rho = isotropic(2, 1 / 3 + 1e-8)
     assert not is_ppt(rho, tol=0)

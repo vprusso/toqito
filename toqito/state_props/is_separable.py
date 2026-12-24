@@ -982,10 +982,8 @@ def _iterative_product_state_subtraction(
     zero) or the iteration budget is exhausted — callers should treat
     ``False`` as inconclusive rather than as an entanglement verdict.
 
-    The `rng` parameter accepts a `numpy.random.Generator` for reproducible
-    restarts in tests. Callers that don't supply one get a fresh
-    non-deterministic generator, so production calls genuinely randomize
-    across restarts.
+    The restarts are drawn from `rng`. Without one, a generator with a fixed
+    seed is used, so repeated calls on the same state give the same answer.
 
     This is a *one-sided* witness: the algorithm can prove separability
     constructively, but cannot disprove it.
