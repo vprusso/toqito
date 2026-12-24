@@ -1,5 +1,7 @@
 """Test the symmetric-subspace helpers used by the symmetric extension SDPs."""
 
+from itertools import combinations
+
 import cvxpy
 import numpy as np
 import pytest
@@ -36,18 +38,15 @@ def test_symmetric_extension_maps_match_dense_extension(dim_x, dim_y, level):
 
     for sys in ([1], list(range(2, level + 1)), list(range(1, level + 1))):
         np.testing.assert_allclose(extension.partial_trace(sys).value, partial_trace(sigma, sys, dims), atol=1e-12)
-    for sys in ([1, 2], list(range(level // 2 + 2))):
-        np.testing.assert_allclose(
-            extension.partial_transpose(sys).value, partial_transpose(sigma, sys, dims), atol=1e-12
-        )
 
-    # Transposing X alone is returned on the reduced space, and transposing Y_1 is returned compressed onto
-    # X (x) Y_1 (x) Sym^(k-1)(Y); both keep the nonzero spectrum of the transposed extension.
+    # Partial transposes are returned compressed onto a space that contains their support, so only the nonzero
+    # spectrum has to agree.
     def nonzero_spectrum(operator):
         spectrum = np.linalg.eigvalsh(operator)
         return np.sort(spectrum[np.abs(spectrum) > 1e-9])
 
-    for sys in ([0], [1]):
+    copies = [list(range(1, count + 1)) for count in range(level + 1)]
+    for sys in copies + [[0, *first] for first in copies]:
         np.testing.assert_allclose(
             nonzero_spectrum(extension.partial_transpose(sys).value),
             nonzero_spectrum(partial_transpose(sigma, sys, dims)),
@@ -64,7 +63,25 @@ def test_symmetric_extension_sdp_shapes(level, ppt):
     sym_dim = symmetric_projection(3, level, partial=True).shape[1]
     assert z_var.shape == (2 * sym_dim, 2 * sym_dim)
     assert marginal.shape == (6, 6)
-    assert len(constraints) == 1 + ppt * (1 + (level > 1))
+    assert len(constraints) == 1 + ppt * level
+
+
+@pytest.mark.parametrize("dim_x, dim_y, level", [(2, 2, 2), (2, 2, 3), (3, 2, 3), (2, 2, 4)])
+def test_symmetric_extension_sdp_covers_every_partial_transpose(dim_x, dim_y, level):
+    """The constraints have the same smallest eigenvalue as all partial transposes of the extension together."""
+    marginal, constraints = symmetric_extension_sdp(dim_x, dim_y, level)
+    (z_var,) = marginal.variables()
+    embed = np.kron(np.identity(dim_x), _symmetric_isometry(dim_y, level).toarray())
+    dims = [dim_x] + [dim_y] * level
+    subsets = [list(sys) for size in range(1, level + 2) for sys in combinations(range(level + 1), size)]
+    rng = np.random.default_rng(7)
+    for _ in range(10):
+        factor = rng.normal(size=(z_var.shape[0], 2)) + 1j * rng.normal(size=(z_var.shape[0], 2))
+        z_var.value = factor @ factor.conj().T
+        sigma = embed @ z_var.value @ embed.T
+        smallest = min(np.linalg.eigvalsh(partial_transpose(sigma, sys, dims))[0] for sys in subsets)
+        constrained = min(np.linalg.eigvalsh(constraint.args[0].value)[0] for constraint in constraints)
+        assert constrained == pytest.approx(smallest, abs=1e-9)
 
 
 def test_symmetric_extension_sdp_marginal():

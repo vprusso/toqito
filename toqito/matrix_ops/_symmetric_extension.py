@@ -49,20 +49,23 @@ class SymmetricExtension:
         return _vec_partial_trace(self.dims, sys) @ self.embed
 
     def partial_transpose(self, sys: list[int]) -> cvxpy.Expression:
-        r"""Return \(T_{sys}(\sigma)\) on the full extended space.
+        r"""Return \(T_{sys}(\sigma)\), compressed onto its support where that is smaller.
 
         When ``sys`` is ``[0]``, transposing \(X\) commutes with the embedding and \(T_X(\sigma) \succeq 0\) exactly
-        when \(T_X(Z) \succeq 0\), so the much smaller transposed \(Z\) is returned instead. When ``sys`` is ``[1]``
-        the result is supported on \(X \otimes Y_1 \otimes \mathrm{Sym}^{k-1}(Y)\) and is compressed onto it.
+        when \(T_X(Z) \succeq 0\), so the much smaller transposed \(Z\) is returned instead. When ``sys`` holds
+        \(Y_1, \ldots, Y_m\) with \(1 \le m < k\), with or without \(X\), the result is supported on
+        \(X \otimes \mathrm{Sym}^m(Y) \otimes \mathrm{Sym}^{k-m}(Y)\) and is compressed onto it.
         """
         if sys == [0]:
             perm = _vec_partial_transpose_perm([self.dim_x, self.sym_dim], 0)
             return cvxpy.reshape(cvxpy.vec(self.variable, order="C")[perm], self.variable.shape, order="C")
         vec_map = self.embed[_vec_partial_transpose_perm(self.dims, sys)]
-        if sys == [1] and self.level > 1:
-            compress = sparse.kron(
-                sparse.eye_array(self.dim_x * self.dim_y), _symmetric_isometry(self.dim_y, self.level - 1), format="csr"
-            ).T
+        copies = [index for index in sys if index > 0]
+        count = len(copies)
+        if 0 < count < self.level and copies == list(range(1, count + 1)):
+            compress = sparse.eye_array(self.dim_x)
+            for size in (count, self.level - count):
+                compress = sparse.kron(compress, _symmetric_isometry(self.dim_y, size).T, format="csr")
             vec_map = sparse.kron(compress, compress, format="csr") @ vec_map
         return _apply_vec_map(vec_map, self.variable, int(np.sqrt(vec_map.shape[0])))
 
@@ -73,8 +76,9 @@ def symmetric_extension_sdp(
     r"""Build a (PPT) symmetric extension of an operator on \(X \otimes Y\) on the symmetric subspace.
 
     PPT constraints are reduced to the inequivalent ones. Since \(\sigma\) is invariant under
-    permutations of the \(Y\) copies, transposing any single copy is unitarily equivalent to transposing
-    \(Y_1\), and \(T_X(\sigma) \succeq 0\) if and only if \(T_X(Z) \succeq 0\).
+    permutations of the \(Y\) copies, transposing any set of \(m\) copies is unitarily equivalent to transposing
+    \(Y_1, \ldots, Y_m\), so one constraint is imposed for each \(m = 1, \ldots, k - 1\). Also
+    \(T_X(\sigma) \succeq 0\) if and only if \(T_X(Z) \succeq 0\).
 
     Args:
         dim_x: Dimension of the unextended subsystem \(X\).
@@ -91,6 +95,6 @@ def symmetric_extension_sdp(
     constraints = [extension.variable >> 0]
     if ppt:
         constraints.append(extension.partial_transpose([0]) >> 0)
-        if level > 1:
-            constraints.append(extension.partial_transpose([1]) >> 0)
+        for count in range(1, level):
+            constraints.append(extension.partial_transpose(list(range(1, count + 1))) >> 0)
     return extension.partial_trace(list(range(2, level + 1))), constraints

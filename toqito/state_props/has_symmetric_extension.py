@@ -120,6 +120,12 @@ def has_symmetric_extension(
     dim_arr = dim_arr.astype(int)
 
     dim_x, dim_y = int(dim_arr[0]), int(dim_arr[1])
+    # Whether an extension exists does not depend on the scale of a positive semidefinite `rho`, so the SDP and
+    # the closed form below use the unit-trace operator.
+    trace = float(np.real(np.trace(rho)))
+    if trace > 0:
+        rho = rho / trace
+
     # In certain situations, we don't need semidefinite programming.
     if level == 1 or len_mat <= 6 and ppt:
         if not ppt:
@@ -134,9 +140,13 @@ def has_symmetric_extension(
     # (2-copy, non-PPT) symmetric extension that is much faster to use than semidefinite
     # programming [CJKLZB14]_.
     if level == 2 and not ppt and dim_x == 2 and dim_y == 2:
-        return np.trace(np.linalg.matrix_power(partial_trace(rho, [0], [dim_x, dim_y]), 2)) >= np.trace(
-            np.linalg.matrix_power(rho, 2)
-        ) - 4 * np.sqrt(np.linalg.det(rho))
+        if not is_positive_semidefinite(rho):
+            return False
+        # The determinant of a rank-deficient state can be slightly negative numerically.
+        sqrt_det = np.sqrt(max(float(np.real(np.linalg.det(rho))), 0.0))
+        purity_b = np.real(np.trace(np.linalg.matrix_power(partial_trace(rho, [0], [dim_x, dim_y]), 2)))
+        purity_ab = np.real(np.trace(np.linalg.matrix_power(rho, 2)))
+        return bool(purity_b >= purity_ab - 4 * sqrt_det - 1e-8)
 
     # Otherwise, use semidefinite programming to find a symmetric extension.
     # We solve a feasibility SDP: find sigma on X ⊗ Y^⊗level such that

@@ -73,3 +73,23 @@ def test_has_symmetric_extension_invalid_dim(rho, level, dim, ppt):
 def test_has_symmetric_extension_numpy_integer_dim(rho):
     """A NumPy integer `dim` gives the same result as a Python integer."""
     assert has_symmetric_extension(rho, 2, np.int64(2)) == has_symmetric_extension(rho, 2, 2)
+
+
+def test_has_symmetric_extension_two_qubit_closed_form_accepts_product_states():
+    """Rounding error must not make the two-qubit closed form reject a product state."""
+    rng = np.random.default_rng(7)
+    for _ in range(50):
+        psi = np.kron(*(rng.normal(size=(2, 2)) + 1j * rng.normal(size=(2, 2))))
+        rho = np.outer(psi, psi.conj()) / np.linalg.norm(psi) ** 2
+        assert has_symmetric_extension(rho, level=2, ppt=False)
+
+
+def test_has_symmetric_extension_two_qubit_closed_form_rejects_non_psd():
+    """The two-qubit closed form must not report an extension for an operator that is not positive semidefinite."""
+    assert not has_symmetric_extension(-np.identity(4) / 4, level=2, ppt=False)
+
+
+@pytest.mark.parametrize("scale", [1, 1e-6])
+def test_has_symmetric_extension_scale_invariant(scale):
+    """Rescaling an entangled state does not change the answer."""
+    assert not has_symmetric_extension(scale * _rho_qutrit_ent)
