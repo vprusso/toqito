@@ -45,9 +45,11 @@ def is_distinguishable(states: list[np.ndarray], probs: list[float] | None = Non
         ```
 
     """
-    # The dual problem is less computationally intensive to compute in comparison to primal.
-    opt_val, _ = state_distinguishability(vectors=states, probs=probs, primal_dual="dual")
-    # Perfect discrimination attains the total weight of the states, which is 1 for a normalized distribution.
+    # Perfect discrimination attains the total weight of the states. Divide by it, so that the value to reach is 1.
     weights = [1 / len(states)] * len(states) if probs is None else probs
     total_weight = sum(weight * np.real(np.trace(to_density_matrix(state))) for weight, state in zip(weights, states))
-    return bool(np.isclose(opt_val, total_weight, rtol=0, atol=1e-7 * total_weight))
+    weights = [weight / total_weight for weight in weights]
+
+    # The dual problem is less computationally intensive to compute in comparison to primal.
+    opt_val, _ = state_distinguishability(vectors=states, probs=weights, primal_dual="dual")
+    return bool(np.isclose(opt_val, 1, rtol=0, atol=1e-7))

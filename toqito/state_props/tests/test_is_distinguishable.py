@@ -21,7 +21,7 @@ def test_is_distinguishable(states, probs, is_dist):
     assert is_distinguishable(states, probs) == is_dist
 
 
-@pytest.mark.parametrize("probs", [[1, 1], [0.5, 0.25], [3, 5]])
+@pytest.mark.parametrize("probs", [[1, 1], [0.5, 0.25], [3, 5], [1e-6, 2e-6]])
 def test_is_distinguishable_weights_need_not_sum_to_one(probs):
     """Orthogonal states are distinguishable and identical states are not, whatever the weights add up to."""
     e_0, e_1 = basis(2, 0), basis(2, 1)
