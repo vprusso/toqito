@@ -86,3 +86,26 @@ def test_nonnegative_rank_exceeds_matrix_rank():
     mat = np.array([[1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1], [1, 0, 0, 1]], dtype=float)
     assert np.linalg.matrix_rank(mat) == 3
     assert nonnegative_rank(mat) == 4
+
+
+@pytest.mark.parametrize("scale", [1e-14, 1.0, 1e14])
+def test_nonnegative_rank_scale(scale):
+    """Both the ordinary rank bound and the factorization search are relative."""
+    assert nonnegative_rank(scale * np.eye(3)) == 3
+    assert nonnegative_rank(scale * np.outer([1, 2], [3, 5, 7])) == 1
+
+
+def test_rectangular_full_rank_skips_search(monkeypatch):
+    """The smaller identity is a valid factor even when the iterative search fails."""
+    monkeypatch.setitem(
+        nonnegative_rank.__globals__, "_check_nn_rank_anls", lambda *_: pytest.fail("unnecessary search")
+    )
+    mat = np.array([[1, 2, 3], [3, 5, 9]])
+    assert nonnegative_rank(mat) == 2
+    assert nonnegative_rank(mat.T, max_rank=1) is None
+
+
+def test_regular_hexagon_slack():
+    """A regular hexagon admits a five-term factorization."""
+    mat = np.stack([np.roll([0, 1, 2, 2, 1, 0], i) for i in range(6)])
+    assert nonnegative_rank(mat) == 5
