@@ -45,3 +45,10 @@ def test_spark_invalid_input(invalid_input):
     """Test spark function with invalid inputs."""
     with pytest.raises(ValueError):
         spark(invalid_input)
+
+
+@pytest.mark.parametrize("shape", [(12, 12), (16, 12)])
+def test_spark_full_column_rank(shape):
+    """The spark of any full-column-rank matrix is one more than its number of columns."""
+    mat = np.eye(*shape) + np.random.default_rng(42).standard_normal(shape) * 0.01
+    assert spark(mat) == shape[1] + 1
