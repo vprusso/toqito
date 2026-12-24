@@ -123,6 +123,29 @@ def test_input_state_not_numpy_array():
         is_separable("not_a_matrix")
 
 
+def test_is_separable_scale_tolerance_and_determinism():
+    """`is_separable` is scale-invariant, honors small `tol`, and uses operator norm for 2xN (#2136)."""
+    rho = isotropic(2, 0.5)
+    assert not is_separable(rho)[0]
+    assert not is_separable(1e-7 * rho)[0]
+
+    rho_near_boundary = isotropic(2, 1 / 3 + 1e-8)
+    assert not is_separable(rho_near_boundary, tol=1e-12)[0]
+
+    def haar(rng, n):
+        q, r = np.linalg.qr(rng.standard_normal((n, n)) + 1j * rng.standard_normal((n, n)))
+        return q * (np.diag(r) / np.abs(np.diag(r)))
+
+    rng = np.random.default_rng(37)
+    a, c = rng.dirichlet(np.ones(4) * 30) / 2, rng.dirichlet(np.ones(4) * 30) / 2
+    u_a, u_c, u_b = haar(rng, 4), haar(rng, 4), haar(rng, 4)
+    b_block = 0.98 * np.sqrt(a.min() * c.min()) * u_b
+    rho_2x4 = np.block(
+        [[u_a @ np.diag(a) @ u_a.conj().T, b_block], [b_block.conj().T, u_c @ np.diag(c) @ u_c.conj().T]]
+    )
+    assert all(is_separable(rho_2x4, dim=[2, 4])[0] for _ in range(5))
+
+
 # --- Parameterized Tests for Simple Separable States ---
 simple_separable_cases = [
     pytest.param(np.identity(2), {}, id="identity_2x2_dim_inferred_sep"),

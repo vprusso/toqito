@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from toqito.state_props import is_npt, is_ppt
-from toqito.states import bell, horodecki
+from toqito.states import bell, horodecki, isotropic
 
 
 @pytest.mark.parametrize(
@@ -42,3 +42,9 @@ def test_is_ppt_scalar_dim_and_vector_sys(sys, dim):
     assert not is_ppt(rho, sys, dim)
     assert is_npt(rho, sys, dim)
     assert is_ppt(np.identity(4), sys, dim)
+
+
+def test_is_ppt_forwards_small_tol_as_atol():
+    """A small `tol` is respected as both rtol and atol (#2136)."""
+    rho = isotropic(2, 1 / 3 + 1e-8)
+    assert not is_ppt(rho, tol=0)
