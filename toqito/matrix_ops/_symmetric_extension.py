@@ -53,7 +53,7 @@ class SymmetricExtension:
 
         When ``sys`` is ``[0]``, transposing \(X\) commutes with the embedding and \(T_X(\sigma) \succeq 0\) exactly
         when \(T_X(Z) \succeq 0\), so the much smaller transposed \(Z\) is returned instead. When ``sys`` holds
-        \(Y_1, \ldots, Y_m\) with \(m < k\), with or without \(X\), the result is supported on
+        \(Y_1, \ldots, Y_m\) with \(1 \le m < k\), with or without \(X\), the result is supported on
         \(X \otimes \mathrm{Sym}^m(Y) \otimes \mathrm{Sym}^{k-m}(Y)\) and is compressed onto it.
         """
         if sys == [0]:
@@ -62,7 +62,7 @@ class SymmetricExtension:
         vec_map = self.embed[_vec_partial_transpose_perm(self.dims, sys)]
         copies = [index for index in sys if index > 0]
         count = len(copies)
-        if count < self.level and copies == list(range(1, count + 1)):
+        if 0 < count < self.level and copies == list(range(1, count + 1)):
             compress = sparse.eye_array(self.dim_x)
             for size in (count, self.level - count):
                 compress = sparse.kron(compress, _symmetric_isometry(self.dim_y, size).T, format="csr")

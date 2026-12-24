@@ -46,7 +46,7 @@ def test_symmetric_extension_maps_match_dense_extension(dim_x, dim_y, level):
         return np.sort(spectrum[np.abs(spectrum) > 1e-9])
 
     copies = [list(range(1, count + 1)) for count in range(level + 1)]
-    for sys in copies[1:] + [[0, *first] for first in copies]:
+    for sys in copies + [[0, *first] for first in copies]:
         np.testing.assert_allclose(
             nonzero_spectrum(extension.partial_transpose(sys).value),
             nonzero_spectrum(partial_transpose(sigma, sys, dims)),

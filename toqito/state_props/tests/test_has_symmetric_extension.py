@@ -75,11 +75,13 @@ def test_has_symmetric_extension_numpy_integer_dim(rho):
     assert has_symmetric_extension(rho, 2, np.int64(2)) == has_symmetric_extension(rho, 2, 2)
 
 
-@pytest.mark.parametrize("level", [2, 3])
-def test_has_symmetric_extension_rank_deficient_two_qubit_product_state(level):
-    """A rank-deficient two-qubit product state has a symmetric extension at every level."""
-    psi = np.kron(np.array([1.0, 2.0]) / np.sqrt(5), [1.0, 0.0])
-    assert has_symmetric_extension(np.outer(psi, psi), level=level, ppt=False)
+def test_has_symmetric_extension_two_qubit_closed_form_accepts_product_states():
+    """Rounding error must not make the two-qubit closed form reject a product state."""
+    rng = np.random.default_rng(7)
+    for _ in range(50):
+        psi = np.kron(*(rng.normal(size=(2, 2)) + 1j * rng.normal(size=(2, 2))))
+        rho = np.outer(psi, psi.conj()) / np.linalg.norm(psi) ** 2
+        assert has_symmetric_extension(rho, level=2, ppt=False)
 
 
 def test_has_symmetric_extension_two_qubit_closed_form_rejects_non_psd():
