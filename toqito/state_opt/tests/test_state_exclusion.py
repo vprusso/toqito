@@ -125,6 +125,16 @@ def test_state_exclusion_unambiguous_complex_states(primal_dual):
     assert abs(val - 0.25291) <= 1e-3
 
 
+@pytest.mark.parametrize("primal_dual", primal_duals)
+def test_state_exclusion_unambiguous_scales_with_the_weights(primal_dual):
+    """Weights that sum to two double the value 1 / sqrt(2) reached for equal probabilities."""
+    states = [e_0, (e_0 + e_1) / np.sqrt(2)]
+    val, _ = state_exclusion(
+        vectors=states, probs=[1, 1], strategy="unambiguous", primal_dual=primal_dual, abs_ipm_opt_tol=1e-5
+    )
+    assert abs(val - np.sqrt(2)) <= 1e-3
+
+
 def test_state_exclusion_ppt_unambiguous_complex_states():
     """The PPT unambiguous primal accepts complex states and agrees with the dual."""
     vectors = _random_complex_states(5, 4, 4)

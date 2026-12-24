@@ -55,7 +55,8 @@ def unitary_exclusion(
         probe: Optional pure probe state, given as a vector of length \(d_A \cdot d\) for some
             ancilla dimension \(d_A \geq 1\). If `None`, the exclusion value is optimized over all
             input strategies via the channel exclusion SDP.
-        probs: Prior weights for the unitaries. If omitted, a uniform distribution is assumed.
+        probs: Prior weights for the unitaries. If omitted, a uniform distribution is assumed. Weights
+            need not be normalized; they are normalized internally.
         strategy: Either `"min_error"` (default) or `"unambiguous"`. For `probe=None`, the
             unambiguous strategy is supported in its primal formulation only (matching
             `channel_exclusion`).
@@ -139,6 +140,10 @@ def unitary_exclusion(
 
     if not np.isclose(np.linalg.norm(probe_vec), 1.0, rtol=0, atol=1e-8):
         raise ValueError("The probe must have unit norm.")
+
+    # Normalize the weights as `channel_exclusion` does, so that both scenarios agree.
+    if probs is not None and sum(probs) > 0:
+        probs = [prob / sum(probs) for prob in probs]
 
     output_states = [(np.kron(np.eye(dim_ancilla), unitary) @ probe_vec).reshape(-1, 1) for unitary in unitaries]
     return state_exclusion(
