@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from toqito.state_props import negativity
+from toqito.state_props import log_negativity, negativity
 from toqito.states import bell
 
 
@@ -51,3 +51,26 @@ def test_negativity_numpy_integer_dim():
     """A NumPy integer `dim` gives the same result as a Python integer."""
     vec = bell(0).ravel()
     np.testing.assert_allclose(negativity(vec, np.int64(2)), negativity(vec, 2))
+
+
+def test_complex_rectangular_pure_state():
+    """Both metrics agree with the density matrix for all vector orientations."""
+    vec = np.array([1, 2j, 3j, 4, 5j, 6])
+    vec = vec / np.linalg.norm(vec)
+    rho = np.outer(vec, vec.conj())
+    for metric in (negativity, log_negativity):
+        expected = metric(rho, [2, 3])
+        for shape in ((6,), (1, 6), (6, 1)):
+            np.testing.assert_allclose(metric(vec.reshape(shape), 2), expected)
+
+
+def test_pure_state_allocation(monkeypatch):
+    """Large Bell-type vectors need no density matrix."""
+
+    def unexpected_density(*args):
+        raise AssertionError("Unexpected density matrix allocation")
+
+    monkeypatch.setitem(negativity.__globals__, "to_density_matrix", unexpected_density)
+    vec = np.eye(48).ravel() / np.sqrt(48)
+    np.testing.assert_allclose(negativity(vec), 23.5)
+    np.testing.assert_allclose(log_negativity(vec), np.log2(48))

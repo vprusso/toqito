@@ -43,9 +43,17 @@ def negativity(rho: np.ndarray, dim: list[int] | int | None = None) -> float | n
             [log_negativity()][toqito.state_props.log_negativity.log_negativity]
 
     """
+    return (_partial_transpose_trace_norm(rho, dim) - 1) / 2
+
+
+def _partial_transpose_trace_norm(rho: np.ndarray, dim: list[int] | int | None) -> float:
+    """Compute the trace norm shared by negativity and log-negativity."""
     # Allow the user to input either a pure state vector or a density matrix.
-    rho = to_density_matrix(rho)
-    rho_dims = rho.shape
+    rho = np.asarray(rho)
+    vector = rho.ndim == 1 or (rho.ndim == 2 and 1 in rho.shape)
+    if not vector:
+        rho = to_density_matrix(rho)
+    rho_dims = (rho.size, rho.size) if vector else rho.shape
     round_dim = np.round(np.sqrt(rho_dims))
 
     if dim is None:
@@ -73,5 +81,7 @@ def negativity(rho: np.ndarray, dim: list[int] | int | None = None) -> float | n
 
     dim = [int(x.item()) for x in dim]
 
-    # Compute the negativity.
-    return (np.linalg.norm(partial_transpose(rho, [1], dim), ord="nuc") - 1) / 2
+    if vector:
+        # The partial transpose has eigenvalues s_i^2 and ±s_i s_j for Schmidt coefficients s.
+        return np.linalg.svd(rho.reshape(dim), compute_uv=False).sum() ** 2
+    return np.linalg.norm(partial_transpose(rho, [1], dim), ord="nuc")
