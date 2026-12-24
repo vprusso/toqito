@@ -134,7 +134,7 @@ def test_i3322_cg_classical(i3322_cg, desc_i3322):
 @pytest.mark.parametrize(
     "k_level, expected_val",
     [
-        (1, 1.375),
+        (1, 1.3660254),
         ("1+ab", 1.2514709),
         (2, 1.2509397),
     ],
@@ -151,6 +151,26 @@ def test_i3322_cg_quantum(i3322_cg, desc_i3322, k_level, expected_val):
 def test_i3322_cg_nosignal(i3322_cg, desc_i3322):
     """Test no-signalling maximum for I3322 inequality in CG notation."""
     assert bim.bell_inequality_max(i3322_cg, desc_i3322, "cg", "nosignal", tol=1e-9) == pytest.approx(2.0, abs=ATOL)
+
+
+@pytest.mark.skipif(cvxpy.CLARABEL not in cvxpy.installed_solvers(), reason="SCS solver not installed.")
+@pytest.mark.parametrize("k_level", [1, "1+ab"])
+def test_quantum_forbids_negative_probability(k_level):
+    """Maximizing -p(1,1|0,0) gives 0: every full probability is non-negative at any NPA level."""
+    coefficients = np.zeros((2, 2, 2, 2))
+    coefficients[1, 1, 0, 0] = -1
+    assert bim.bell_inequality_max(coefficients, [2, 2, 2, 2], "fp", "quantum", k=k_level) == pytest.approx(
+        0.0, abs=ATOL
+    )
+
+
+@pytest.mark.skipif(cvxpy.CLARABEL not in cvxpy.installed_solvers(), reason="SCS solver not installed.")
+def test_quantum_level_one_bounded_by_nosignal():
+    """The level 1 quantum bound never exceeds the no-signalling value."""
+    coefficients = np.random.default_rng(0).normal(size=(2, 2, 2, 2))
+    quantum = bim.bell_inequality_max(coefficients, [2, 2, 2, 2], "fp", "quantum", k=1)
+    nosignal = bim.bell_inequality_max(coefficients, [2, 2, 2, 2], "fp", "nosignal")
+    assert quantum <= nosignal + ATOL
 
 
 def test_classical_swap_fc():
