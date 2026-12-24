@@ -22,7 +22,7 @@ def apply_channel(mat: np.ndarray, phi_op: np.ndarray | list[list[np.ndarray]]) 
 
     \[
         J(\Phi): \text{T}(\mathcal{X}, \mathcal{Y}) \rightarrow
-        \text{l}(\mathcal{X} \otimes \mathcal{Y})
+        \text{L}(\mathcal{X} \otimes \mathcal{Y})
     \]
 
     is the Choi representation of \(\Phi\).
