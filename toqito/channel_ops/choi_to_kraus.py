@@ -94,11 +94,14 @@ def choi_to_kraus(
             if abs(eigval) > tol
         ]
 
-        if is_positive_semidefinite(choi_mat):
+        # The rows and columns of a Hermitian Choi matrix can still split differently into input and output.
+        if d_in[0] == d_in[1] and is_positive_semidefinite(choi_mat):
             return kraus_0
 
         kraus_1 = [
-            np.sign(eigval) * k_mat for eigval, k_mat in zip(filter(lambda eigval: abs(eigval) > tol, eigvals), kraus_0)
+            np.sign(eigval) * np.sqrt(abs(eigval)) * unvec(evec, shape=(d_out[1], d_in[1]))
+            for eigval, evec in zip(eigvals, v_mat.T)
+            if abs(eigval) > tol
         ]
     else:
         u_mat, singular_values, vh_mat = np.linalg.svd(choi_mat, full_matrices=False)

@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from toqito.channel_ops import choi_to_kraus
+from toqito.channel_ops import apply_channel, choi_to_kraus
 from toqito.perms import swap_operator
 
 choi_mat_swap = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
@@ -131,3 +131,16 @@ def test_choi_to_kraus_general_map():
     res_kraus_ops = choi_to_kraus(choi_mat)
 
     assert np.isclose(kraus_ops, res_kraus_ops).all()
+
+
+@pytest.mark.parametrize("shift", [0, 100])
+def test_choi_to_kraus_hermitian_with_different_row_and_column_splits(shift):
+    """A Hermitian Choi matrix, indefinite or not, can map 2 by 3 matrices to 3 by 2 ones."""
+    rng = np.random.default_rng(0)
+    h_mat = rng.normal(size=(6, 6))
+    choi_mat = h_mat + h_mat.T + shift * np.eye(6)
+    kraus_ops = choi_to_kraus(choi_mat, dim=[[2, 3], [3, 2]])
+    mat = rng.normal(size=(2, 3))
+    # Entry (k, l) of the output is the sum over i and j of mat[i, j] times entry ((i, k), (j, l)) of the Choi matrix.
+    expected = np.einsum("ij,ikjl->kl", mat, choi_mat.reshape(2, 3, 3, 2))
+    np.testing.assert_allclose(apply_channel(mat, kraus_ops), expected, atol=1e-10)

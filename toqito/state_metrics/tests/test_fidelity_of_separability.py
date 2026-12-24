@@ -60,3 +60,9 @@ def test_sdp_ppt_constraints():
     with patch("picos.partial_transpose", wraps=picos.partial_transpose) as mock_pt:
         fidelity_of_separability(sep_rho, [2, 2], 2)
         assert [call.args[1] for call in mock_pt.call_args_list] == [[1], [1, 2]]
+
+
+def test_sdp_unequal_dimensions():
+    """A product state of a qutrit and a qubit is recognized with the dimensions that were given."""
+    product = np.kron(np.array([1, 2, 3]) / np.sqrt(14), np.array([1, 1j]) / np.sqrt(2))
+    assert fidelity_of_separability(np.outer(product, product.conj()), [3, 2]) == pytest.approx(1, abs=1e-4)
