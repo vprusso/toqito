@@ -6,6 +6,7 @@ import cvxpy
 import numpy as np
 import pytest
 
+from toqito.cones.operator_relative_entropy_epi_cone import operator_relative_entropy_epi_cone
 from toqito.cones.relative_entropy_quadrature_epi_cone import (
     relative_entropy_quadrature_epi_cone,
 )
@@ -181,3 +182,22 @@ def test_relative_entropy_quadrature_epi_cone_apx_invalid() -> None:
     z = cvxpy.Variable(2)
     with pytest.raises(ValueError, match=re.escape("apx must be -1, 0, or 1")):
         relative_entropy_quadrature_epi_cone(cvxpy.Variable(2), cvxpy.Variable(2), z, apx=2)
+
+
+@pytest.mark.parametrize("apx", [-1, 0, 1])
+@pytest.mark.parametrize("m, k", [(1, 1), (3, 3), (4, 2)])
+def test_relative_entropy_quadrature_epi_cone_matches_operator_cone(m: int, k: int, apx: int) -> None:
+    """Every entry has the same bound as the 1-by-1 operator cone, with a number of constraints that ignores ``n``."""
+    vec_x, vec_y = np.array([0.2, 0.9, 0.5]), np.array([0.7, 0.3, 0.5])
+    z = cvxpy.Variable(3)
+    cons = relative_entropy_quadrature_epi_cone(cvxpy.Constant(vec_x), cvxpy.Constant(vec_y), z, m=m, k=k, apx=apx)
+    assert len(cons) == m + k + 1
+    cvxpy.Problem(cvxpy.Minimize(cvxpy.sum(z)), cons).solve(solver=cvxpy.CLARABEL)
+
+    for x, y, bound in zip(vec_x, vec_y, z.value, strict=True):
+        tau = cvxpy.Variable((1, 1), symmetric=True)
+        scalar = operator_relative_entropy_epi_cone(
+            cvxpy.Constant(np.array([[x]])), cvxpy.Constant(np.array([[y]])), tau, m=m, k=k, apx=apx
+        )
+        expected = cvxpy.Problem(cvxpy.Minimize(tau[0, 0]), scalar).solve(solver=cvxpy.CLARABEL)
+        assert bound == pytest.approx(expected, abs=1e-5)

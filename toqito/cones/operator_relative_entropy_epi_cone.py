@@ -101,15 +101,7 @@ def operator_relative_entropy_epi_cone(
         raise ValueError("m and k must be at least 1.")
     if apx not in [-1, 0, 1]:
         raise ValueError("apx must be either -1, 0, or 1.")
-    if apx == 0:
-        s, w = _gauss_legendre(m)
-    elif apx == 1:
-        s, w = _gauss_radau(m, 1)
-    else:
-        s, w = _gauss_radau(m, 0)
-
-    w = np.ravel(np.asarray(w, dtype=np.float64))
-    s = np.ravel(np.asarray(s, dtype=np.float64))
+    s, w = _quadrature_nodes(m, apx)
 
     e_h = e.conj().T
 
@@ -147,6 +139,17 @@ def operator_relative_entropy_epi_cone(
     constraints.append((2.0**k) * t_sum + TAU >> 0)
 
     return constraints
+
+
+def _quadrature_nodes(m: int, apx: int) -> tuple[np.ndarray, np.ndarray]:
+    """Return the nodes and weights on [0, 1] of the rule that `apx` selects."""
+    if apx == 0:
+        s, w = _gauss_legendre(m)
+    elif apx == 1:
+        s, w = _gauss_radau(m, 1)
+    else:
+        s, w = _gauss_radau(m, 0)
+    return np.ravel(np.asarray(s, dtype=np.float64)), np.ravel(np.asarray(w, dtype=np.float64))
 
 
 def _gauss_legendre(m: int) -> tuple[np.ndarray, np.ndarray]:
