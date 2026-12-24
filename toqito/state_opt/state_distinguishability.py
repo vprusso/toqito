@@ -80,8 +80,8 @@ def state_distinguishability(
     !!! Note
         For unambiguous discrimination, this function supports both pure states (vectors) and mixed states
         (density matrices). For pure states, the states should be linearly independent. For mixed states,
-        the unambiguous SDP is solved on their common kernel. If the states cannot be unambiguously distinguished,
-        the optimal probability will be low or zero.
+        each operator isrestricted to the common kernel of the other states. If they cannot be
+        unambiguously distinguished, the optimal probability will be low or zero.
 
     **Closed-form solutions.** Two structural facts make it possible to obtain or verify optimal
     values analytically rather than only numerically.
