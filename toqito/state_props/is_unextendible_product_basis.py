@@ -1,9 +1,9 @@
 """Check if a set of states form an unextendible product basis."""
 
-from itertools import permutations
+from functools import cache
+from itertools import combinations
 
 import numpy as np
-from more_itertools import set_partitions
 from scipy.linalg import null_space
 
 from toqito.matrix_ops import tensor
@@ -68,60 +68,48 @@ def is_unextendible_product_basis(vecs: list[np.ndarray], dims: list[int]) -> tu
     if np.prod(dims) != vecs.shape[1]:
         raise ValueError("Product of dimensions does not equal the size of each vector")
 
-    if not all(is_product(vec, dims)[0] for vec in vecs):
-        raise ValueError("At least one vector is not a product state")
+    factors = []
+    for vec in vecs:
+        product, local = is_product(vec, dims)
+        if not product:
+            raise ValueError("At least one vector is not a product state")
+        factors.append([np.ravel(factor) for factor in local])
 
-    # Number of parties (m).
-    num_parties = dims.shape[0]
+    # The rows are bras, so a local witness is in their right kernel.
+    local_rows = [np.stack(rows).conj() for rows in zip(*factors, strict=True)]
+    row_norms = [np.linalg.norm(rows, axis=1) for rows in local_rows]
 
-    # Number of vectors (n).
-    num_vecs = vecs.shape[0]
+    @cache
+    def search(party: int, remaining: tuple[int, ...]) -> tuple[np.ndarray, ...] | None:
+        """Find local witnesses for the vectors still uncovered by earlier parties."""
+        if not remaining:
+            return tuple(np.eye(1, size).ravel() for size in dims[party:])
 
-    # If n < m vectors are provided, then we cannot generate set partitions, so it is not a UPB. We will extend the set
-    # with m-n null vectors and run the same algorithm.
-    if (num_vecs := vecs.shape[0]) < num_parties:
-        vecs = np.append(vecs, np.zeros(shape=(num_parties - num_vecs, *vecs.shape[1:])), axis=0)
-        num_vecs = vecs.shape[0]
+        active = local_rows[party][list(remaining)]
+        dim = active.shape[1]
+        kernel = null_space(active)
+        if kernel.shape[1]:
+            # One local vector covers every remaining input.
+            return (kernel[:, 0], *search(party + 1, ()))
+        if party == len(dims) - 1:
+            return None
 
-    # Split products. Keep a list per vector: the local factors have different lengths when the
-    # dimensions differ, so they can't be stacked into one array.
-    vecs_split = [[np.ravel(factor) for factor in is_product(vec, dims)[1]] for vec in vecs]
+        # Any proper span of assigned factors can be enlarged to a hyperplane
+        # using other active rows because those rows span this local space.
+        cutoff = max(active.shape) * np.finfo(active.real.dtype).eps * row_norms[party][list(remaining)]
+        for indices in combinations(range(len(remaining)), dim - 1):
+            kernel = null_space(active[list(indices)])
+            if kernel.shape[1] != 1:
+                continue
+            witness = kernel[:, 0]
+            overlaps = np.abs(active @ witness)
+            uncovered = tuple(index for index, keep in zip(remaining, overlaps > cutoff, strict=True) if keep)
+            tail = search(party + 1, uncovered)
+            if tail is not None:
+                return (witness, *tail)
+        return None
 
-    # Acquire generator to m-partitions of [0, n-1].
-    parts_unordered = set_partitions(list(range(num_vecs)), num_parties)
-
-    # Memoize null-space SVDs. For a fixed party ``i`` the null space depends only
-    # on the *set* of columns in the block (row order does not change the null
-    # space), so each distinct ``(frozenset(block), i)`` pair is computed once per
-    # partition rather than once for every one of the ``m!`` orderings.
-    null_space_cache: dict[tuple[frozenset, int], np.ndarray] = {}
-
-    for part_unordered in parts_unordered:
-        for part_ordered in permutations(part_unordered):
-            # Witness vectors.
-            wit = []
-            witness_found = True
-            for i in range(num_parties):
-                # Find the basis of the null space (memoized on the block/party).
-                cache_key = (frozenset(part_ordered[i]), i)
-                null_basis = null_space_cache.get(cache_key)
-                if null_basis is None:
-                    # For the i-th party, acquire the matrix.
-                    mat = np.stack([vecs_split[col][i] for col in part_ordered[i]])
-                    # `null_space(mat)` solves sum_k v_k x_k = 0, which is orthogonality to the conjugate
-                    # of each factor v. Conjugate first so that <v|x> = 0 for complex factors too.
-                    null_basis = null_space(mat.conj())
-                    null_space_cache[cache_key] = null_basis
-                # If null space is empty then break.
-                if null_basis.shape[1] == 0:
-                    witness_found = False
-                    break
-                # If null space is non-empty, add a basis vector of null space to witness.
-                wit.append(null_basis[:, 0])
-            # If witness was found, then it is not a UPB, return tensor product of witness vectors.
-            if witness_found:
-                # If wit is empty, tensor returns None.
-                return False, tensor(wit)
-
-    # If no witness was found, it is a UPB.
-    return True, None
+    witness = search(0, tuple(range(len(vecs))))
+    if witness is None:
+        return True, None
+    return False, tensor(list(witness))
