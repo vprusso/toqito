@@ -71,7 +71,7 @@ def test_zero_vectors_have_zero_frame_bound_and_are_not_tight_frame():
 
 
 def test_tight_frame_does_not_use_default_relative_tolerance():
-    """Test tight frame checks use only the requested absolute tolerance."""
+    """Test tight frame checks do not inherit NumPy's default relative tolerance."""
     e0 = np.array([1, 0])
     e1 = np.array([0, 1 + 5e-6])
 
@@ -99,3 +99,12 @@ def test_inconsistent_row_vector_dimensions_raises():
     """Row vectors of different dimensions should raise ValueError."""
     with pytest.raises(ValueError, match="same dimension"):
         is_tight_frame([np.array([[1, 0]]), np.array([[1, 0, 0]])])
+
+
+@pytest.mark.parametrize("scale", [1e-6, 1e-4, 1.0, 1e5])
+def test_tight_frame_positive_scaling(scale):
+    """A common nonzero scale must not change whether vectors form a tight frame."""
+    trine = [np.array([0, 1.0]), np.array([np.sqrt(3) / 2, -0.5]), np.array([-np.sqrt(3) / 2, -0.5])]
+    skew = [np.array([1.0, 0]), np.array([1.0, 1.0]) / np.sqrt(2)]
+    assert is_tight_frame([scale * v for v in trine])
+    assert not is_tight_frame([scale * v for v in skew])
