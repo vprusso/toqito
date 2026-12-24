@@ -85,9 +85,9 @@ def generate_solution_group(M: np.ndarray, b: np.ndarray) -> tuple[list[int], li
     M = np.array(M, dtype=int) % 2
     b = np.array(b, dtype=int) % 2
 
-    # Create an array of powers of 2 for each column: [1, 2, 4, ..., 2^(n-1)].
-    powers = 1 << np.arange(M.shape[1])
-    return (M * powers).sum(axis=1).astype(int).tolist(), b.astype(int).tolist()
+    # Python integers keep the high bits even for systems wider than a machine word.
+    masks = [sum(1 << int(col) for col in np.flatnonzero(row)) for row in M]
+    return masks, b.tolist()
 
 
 def _is_satisfiable_gf2(M: np.ndarray, b: np.ndarray) -> bool:
@@ -251,12 +251,13 @@ def check_perfect_commuting_strategy(M: np.ndarray, b: np.ndarray, max_cosets: i
     here.
 
     1. If the system has a classical solution, that solution is a perfect strategy.
-    2. Otherwise, variables appearing in no constraint are dropped and variables appearing in exactly one constraint
-       are solved out together with that constraint, which leaves the solution group unchanged. If every remaining
+    2. Otherwise, variables appearing in no constraint are dropped and a variable unique to a constraint
+       can be solved out when at most one other variable in that constraint occurs elsewhere.
+       Otherwise, the constraint still imposes commutation relations between the shared variables. If every remaining
        variable then appears in exactly two constraints, the system is an incidence system of the multigraph whose
        vertices are the constraints and whose edges are the variables. For such systems a perfect strategy exists
        if and only if every connected component with odd total parity is non-planar [@arkhipov2012extending].
-    3. If some variable still appears in three or more constraints, the solution group of the reduced system is
+    3. If some remaining variable does not appear exactly twice, the solution group of the reduced system is
        enumerated by the Todd-Coxeter procedure, which decides whether \(J\) is trivial whenever the group is
        finite and small enough to enumerate within `max_cosets` cosets.
 
@@ -304,12 +305,17 @@ def check_perfect_commuting_strategy(M: np.ndarray, b: np.ndarray, max_cosets: i
     if _is_satisfiable_gf2(M, b):
         return True
 
-    # Solve out variables that appear in exactly one constraint, together with that constraint.
+    # Eliminating a private variable must preserve commutation between shared variables.
     supports = {i: set(np.flatnonzero(M[i]).tolist()) for i in range(M.shape[0])}
     while True:
         counts = Counter(variable for support in supports.values() for variable in support)
         free_constraint = next(
-            (i for i, support in supports.items() if any(counts[variable] == 1 for variable in support)), None
+            (
+                i
+                for i, support in supports.items()
+                if sum(counts[variable] > 1 for variable in support) < min(2, len(support))
+            ),
+            None,
         )
         if free_constraint is None:
             break
@@ -323,7 +329,7 @@ def check_perfect_commuting_strategy(M: np.ndarray, b: np.ndarray, max_cosets: i
             del supports[i]
 
     counts = Counter(variable for support in supports.values() for variable in support)
-    if any(count > 2 for count in counts.values()):
+    if any(count != 2 for count in counts.values()):
         # Not an incidence system: enumerate the solution group of the reduced system instead.
         rows, variables = sorted(supports), sorted(counts)
         reduced = np.array([[int(variable in supports[i]) for variable in variables] for i in rows], dtype=int)
