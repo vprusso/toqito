@@ -73,6 +73,8 @@ def evaluate_relative_entropy_integral(
         ValueError: If inputs contain unsupported free CVXPY variables,
             are not PSD, shapes mismatch, or \(\mu,\lambda\) are
             degenerate.
+        ValueError: If the support of \(X\) is not contained in the support of
+            \(Y\), in which case the relative entropy is infinite.
         RuntimeError: If a bound SDP fails to solve.
 
     Examples:

@@ -219,3 +219,36 @@ def test_invalid_refinement(epsilon):
             cone(cvxpy.Constant(x), cvxpy.Constant(y), cvxpy.Variable(), mu=0.1, lam=2.0, epsilon_dec=epsilon)
     with pytest.raises(ValueError, match="epsilon_dec"):
         evaluate_relative_entropy_integral(x, y, epsilon_dec=epsilon)
+
+
+def _singular_pair() -> tuple[np.ndarray, np.ndarray, float]:
+    """Return a pair with a common kernel that is not aligned with the axes, and its relative entropy."""
+    basis = np.linalg.qr(np.array([[1, 1j, 0.5], [0.3, 1, -1j], [2, 0, 1]]))[0]
+    mat_x = basis @ np.diag([1.5, 0.5, 0.0]) @ basis.conj().T
+    mat_y = basis @ np.diag([0.5, 0.75, 0.0]) @ basis.conj().T
+    return mat_x, mat_y, 1.5 * np.log(3) + 0.5 * np.log(2 / 3)
+
+
+def test_integral_cones_enclose_relative_entropy_with_common_kernel():
+    """A direction where both matrices vanish does not contribute."""
+    mat_x, mat_y, expected = _singular_pair()
+    bounds = []
+    for cone in (integral_relative_entropy_lower_cone, integral_relative_entropy_upper_cone):
+        t = cvxpy.Variable()
+        constraints = cone(cvxpy.Constant(mat_x), cvxpy.Constant(mat_y), t)
+        cvxpy.Problem(cvxpy.Minimize(t), constraints).solve(solver=cvxpy.CLARABEL)
+        bounds.append(float(t.value))
+
+    assert bounds[0] - 1e-5 <= expected <= bounds[1] + 1e-5
+    assert bounds[1] - bounds[0] < 0.02
+    np.testing.assert_allclose(evaluate_relative_entropy_integral(mat_x, mat_y), expected, atol=0.01)
+
+
+def test_integral_relative_entropy_support_not_contained():
+    """The relative entropy is infinite when X has weight outside the support of Y."""
+    mat_x, mat_y = np.diag([0.75, 0.0, 0.25]), np.diag([0.5, 0.5, 0.0])
+    with pytest.raises(ValueError, match="infinite"):
+        evaluate_relative_entropy_integral(mat_x, mat_y)
+    for cone in (integral_relative_entropy_lower_cone, integral_relative_entropy_upper_cone):
+        with pytest.raises(ValueError, match="infinite"):
+            cone(cvxpy.Constant(mat_x), cvxpy.Constant(mat_y), cvxpy.Variable())
