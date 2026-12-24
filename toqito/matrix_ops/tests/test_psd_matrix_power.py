@@ -1,6 +1,7 @@
 """Tests for psd_matrix_power."""
 
 import numpy as np
+import pytest
 
 from toqito.matrix_ops import psd_matrix_power
 
@@ -22,3 +23,11 @@ def test_psd_matrix_power_complex_hermitian():
     angle = np.array([[1.0, 1j], [-1j, 1.0]])
     powered = psd_matrix_power(angle, 2.0)
     np.testing.assert_allclose(powered, angle @ angle, atol=1e-10)
+
+
+@pytest.mark.parametrize("scale", [1e-13, 1.0, 1e8])
+def test_psd_matrix_power_pseudo_inverse_does_not_depend_on_scale(scale):
+    """The pseudo-inverse of a rescaled rank-one projector is the projector over the scale."""
+    vec = np.arange(1.0, 7.0)
+    rho = np.outer(vec, vec) / (vec @ vec)
+    np.testing.assert_allclose(scale * psd_matrix_power(scale * rho, -1), rho, atol=1e-12)

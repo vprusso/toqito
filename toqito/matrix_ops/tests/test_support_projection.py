@@ -1,6 +1,7 @@
 """Tests for support_projection."""
 
 import numpy as np
+import pytest
 
 from toqito.matrix_ops import support_projection
 
@@ -11,11 +12,23 @@ def test_support_projection_of_zero_matrix_is_zero():
     np.testing.assert_allclose(result, np.zeros((3, 3)))
 
 
-def test_support_projection_of_subtol_eigvals_is_zero():
-    """If all eigenvalues are below tol, support_projection returns the zero matrix."""
-    mat = 1e-14 * np.eye(2)
-    result = support_projection(mat, tol=1e-12)
-    np.testing.assert_allclose(result, np.zeros((2, 2)))
+def test_support_projection_drops_subtol_eigvals():
+    """Eigenvalues below tol times the largest one do not belong to the support."""
+    result = support_projection(np.diag([1.0, 1e-14]), tol=1e-12)
+    np.testing.assert_allclose(result, np.diag([1.0, 0.0]))
+
+
+@pytest.mark.parametrize("scale", [1e-13, 1.0, 1e8])
+def test_support_projection_does_not_depend_on_scale(scale):
+    """Rescaling a rank-one projector leaves its support projector unchanged."""
+    vec = np.arange(1.0, 7.0)
+    rho = np.outer(vec, vec) / (vec @ vec)
+    np.testing.assert_allclose(support_projection(scale * rho), rho, atol=1e-12)
+
+
+def test_support_projection_of_negative_matrix_is_zero():
+    """Without a positive eigenvalue the support projector is the zero matrix."""
+    np.testing.assert_allclose(support_projection(-np.eye(2)), np.zeros((2, 2)))
 
 
 def test_support_projection_rank_one():
