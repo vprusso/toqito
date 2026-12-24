@@ -60,14 +60,14 @@ def test_fidelity_invalid_dim():
 
 
 def test_fidelity_pure_state_with_itself():
-    """The fidelity of a pure state with itself is 1 to far better than the 1e-8 it used to be off by."""
+    """The fidelity of a pure state with itself is 1, up to rounding error."""
     u_mat = random_unitary(8, seed=1)
     rho = u_mat[:, [0]] @ u_mat[:, [0]].conj().T
     np.testing.assert_allclose(fidelity(rho, rho), 1, rtol=0, atol=1e-12)
 
 
 def test_fidelity_orthogonal_pure_states():
-    """The fidelity of two orthogonal pure states is 0 to far better than the 1e-8 it used to be off by."""
+    """The fidelity of two orthogonal pure states is 0, up to rounding error."""
     u_mat = random_unitary(8, seed=1)
     rho = u_mat[:, [0]] @ u_mat[:, [0]].conj().T
     sigma = u_mat[:, [1]] @ u_mat[:, [1]].conj().T

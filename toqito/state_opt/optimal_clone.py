@@ -55,7 +55,7 @@ def optimal_clone(
         strategy: If True, solve the primal problem. If False, solve the dual problem. Only the value is returned.
 
     Returns:
-        The optimal probability with of counterfeiting quantum money.
+        The optimal probability of counterfeiting quantum money.
 
     Examples:
         Wiesner's original quantum money scheme [@wiesner1983conjugate] was shown in

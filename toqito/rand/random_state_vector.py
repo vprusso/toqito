@@ -32,9 +32,8 @@ def random_state_vector(
         seed: A seed used to instantiate numpy's random number generator.
 
     Returns:
-        A unit vector of shape ``(total_dim, 1)``. ``total_dim`` equals `dim` for integer ``dim`` with ``k_param`` 0.
-        It equals the product of entries in ``dim`` otherwise, or
-        ``dim ** 2`` for integer ``dim`` and ``k_param`` between 0 and ``dim``.
+        A unit vector of shape ``(total_dim, 1)``, where ``total_dim`` is the product of the entries of ``dim``. For an
+        integer ``dim`` it is ``dim ** 2`` if ``0 < k_param < dim`` and ``dim`` otherwise.
 
     Raises:
         ValueError: If `k_param` is negative, `dim` is given as an empty sequence, the entries of `dim` are

@@ -486,11 +486,9 @@ def is_separable(
 
     # --- 3. Pure State Check (Schmidt Rank) ---
     # A pure state (rank 1) is separable if and only if its Schmidt rank is 1.
-    # (The condition `s_rank <= 2` was previously here, referencing Cariello for weak irreducible matrices;
-    # however, for general pure states, s_rank=1 is the N&S condition.
     # TODO: look at #1245 Consider adding a separate check for OperatorSchmidtRank <= 2 for general mixed states
     # if they are determined to be "weakly irreducible", as per Cariello [@cariello2013separability]
-    # and QETLAB's implementation. This is distinct from this pure state check.)
+    # and QETLAB's implementation. This is distinct from this pure state check.
     if state_rank == 1:
         # Recover the state vector and count its Schmidt coefficients. The computed eigenvector carries
         # rounding error, so `schmidt_rank`, whose cutoff is at machine precision, can overcount them.
@@ -569,10 +567,7 @@ def is_separable(
     # entangled subspace, so the paper's check would find zero candidates and
     # correctly return False).
     #
-    # We drop the unconditional `return True` here. The algorithmic check is a
-    # substantial separate implementation and is not attempted in this pass;
-    # states that would previously have been (wrongly) returned separable by
-    # this branch now fall through to the reduction / realignment / 2xN /
+    # That check is not implemented, so these states fall through to the reduction / realignment / 2xN /
     # witness / DPS / iterative-subtraction stages below.
 
     # --- 8. Reduction Criterion (Horodecki & Horodecki 1999) ---

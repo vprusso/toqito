@@ -85,12 +85,7 @@ def fidelity(rho: np.ndarray, sigma: np.ndarray) -> float:
         raise ValueError("Fidelity is only defined for density operators.")
 
     # If `rho` or `sigma` are *not* cvxpy variables, compute fidelity normally, since this is much faster.
-    # Write `rho = a @ a^*` and `sigma = b @ b^*`, with the factors taken from eigendecompositions. Then
-    # `sqrt(rho) @ sqrt(sigma)` is `a^* @ b` up to an isometry on each side, so the two have the same nonzero
-    # singular values, and the fidelity is the sum of the singular values of `a^* @ b`.
-    #
-    # The singular values are computed directly on purpose. Taking the square roots of the eigenvalues of
-    # `sqrt(rho) @ sigma @ sqrt(rho)` gives the same numbers in exact arithmetic, but there every eigenvalue that
-    # should be zero comes back as rounding noise near 1e-16 and its square root is near 1e-8. Pure and other
-    # rank-deficient states have such eigenvalues, and the fidelity was off by that much for them.
+    # Write `rho = a @ a^*` and `sigma = b @ b^*`. The nonzero singular values of `sqrt(rho) @ sqrt(sigma)` are those of
+    # `a^* @ b`. The square roots of the eigenvalues of `sqrt(rho) @ sigma @ sqrt(rho)` are the same numbers, but they
+    # are only accurate to about 1e-8 when a state is rank deficient.
     return np.linalg.svd(_psd_factor(rho).conj().T @ _psd_factor(sigma), compute_uv=False).sum()

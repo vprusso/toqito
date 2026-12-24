@@ -86,10 +86,7 @@ def is_positive_definite(mat: np.ndarray, rtol: float = 1e-05, atol: float = 1e-
     """
     if not is_hermitian(mat, rtol, atol):
         return False
-    # A Cholesky factorization is not a reliable test here: for a singular
-    # matrix it succeeds or fails depending on the sign of the rounding error
-    # in the last pivot. Compare the smallest eigenvalue with the tolerances
-    # instead, so that a matrix that is singular to within them is rejected.
+    # A Cholesky factorization would not do, since rounding error decides whether it succeeds for a singular matrix.
     evals = np.linalg.eigvalsh(mat)
     if evals.size == 0:
         return True

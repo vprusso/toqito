@@ -88,17 +88,9 @@ def concurrence(rho: np.ndarray) -> float:
     sigma_y = pauli("Y", False)
     sigma_y_y = np.kron(sigma_y, sigma_y)
 
-    # Write `rho = a @ a^*` and let `m = a^T @ sigma_y_y @ a`, a complex symmetric matrix. Then
-    # `rho @ rho_tilde = a @ conj(m) @ a^T @ sigma_y_y`, whose nonzero eigenvalues are those of
-    # `conj(m) @ a^T @ sigma_y_y @ a = conj(m) @ m`. Since `m` is symmetric, `conj(m)` is its conjugate transpose,
-    # so the square roots of these eigenvalues are the singular values of `m`.
-    #
-    # The singular values are computed directly on purpose. Taking the square roots of the eigenvalues of
-    # `rho @ rho_tilde` turns each eigenvalue that should be zero into the square root of rounding noise, about
-    # 1e-8, and a pure or other rank-deficient state has such eigenvalues.
-    #
-    # `m` has one row and column per nonzero eigenvalue of `rho`, so a state of rank below 4 leaves the remaining
-    # `lambdas` at zero.
+    # Write `rho = a @ a^*` and `m = a^T @ sigma_y_y @ a`. The square roots of the nonzero eigenvalues of
+    # `rho @ rho_tilde` are the singular values of `m`. Computing them this way stays accurate when `rho` is rank
+    # deficient, where `m` has fewer than four rows and the remaining `lambdas` are zero.
     factor = _psd_factor(rho)
     lambdas = np.zeros(4)
     lambdas[: factor.shape[1]] = np.linalg.svd(factor.T @ sigma_y_y @ factor, compute_uv=False)

@@ -47,7 +47,7 @@ def test_concurrence_random_pure_state(seed):
 
 @pytest.mark.parametrize("seed", range(5))
 def test_concurrence_random_product_state(seed):
-    """A pure product state has concurrence 0, to far better than the 1e-8 it used to be off by."""
+    """A pure product state has concurrence 0, up to rounding error."""
     rng = np.random.default_rng(seed)
     vec_a = rng.normal(size=2) + 1j * rng.normal(size=2)
     vec_b = rng.normal(size=2) + 1j * rng.normal(size=2)
