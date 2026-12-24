@@ -43,9 +43,17 @@ def negativity(rho: np.ndarray, dim: list[int] | int | None = None) -> float | n
             [log_negativity()][toqito.state_props.log_negativity.log_negativity]
 
     """
+    return (_partial_transpose_trace_norm(rho, dim) - 1) / 2
+
+
+def _partial_transpose_trace_norm(rho: np.ndarray, dim: list[int] | int | None) -> float:
+    """Compute the trace norm shared by negativity and log-negativity."""
     # Allow the user to input either a pure state vector or a density matrix.
-    rho = to_density_matrix(rho)
-    rho_dims = rho.shape
+    rho = np.asarray(rho)
+    vector = rho.ndim == 1 or (rho.ndim == 2 and 1 in rho.shape)
+    if not vector:
+        rho = to_density_matrix(rho)
+    rho_dims = (rho.size, rho.size) if vector else rho.shape
     round_dim = np.round(np.sqrt(rho_dims))
 
     if dim is None:
@@ -73,5 +81,9 @@ def negativity(rho: np.ndarray, dim: list[int] | int | None = None) -> float | n
 
     dim = [int(x.item()) for x in dim]
 
-    # Compute the negativity.
-    return (np.linalg.norm(partial_transpose(rho, [1], dim), ord="nuc") - 1) / 2
+    if vector:
+        # The trace norm is the squared sum of the Schmidt coefficients between the second subsystem and the others. The
+        # extra axis stands in for the second subsystem when `dim` lists only one.
+        amplitudes = np.moveaxis(rho.reshape(*dim, 1), 1, 0)
+        return np.linalg.svd(amplitudes.reshape(len(amplitudes), -1), compute_uv=False).sum() ** 2
+    return np.linalg.norm(partial_transpose(rho, [1], dim), ord="nuc")
