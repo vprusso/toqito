@@ -1,6 +1,7 @@
 """Test is_permutation."""
 
 import numpy as np
+from scipy import sparse
 
 from toqito.matrix_props import is_permutation
 
@@ -52,3 +53,17 @@ def test_is_permutation_tolerance_and_shape():
     np.testing.assert_equal(is_permutation(np.array([[0.0, 1.0], [1.0, 0.0]]) + 1e-12), True)
     np.testing.assert_equal(is_permutation(np.array([[1, 0, 0], [0, 1, 0]])), False)
     np.testing.assert_equal(is_permutation(np.array([[0.5, 0.5], [0.5, 0.5]])), False)
+
+
+def test_sparse_permutation_matrix():
+    """Check sparse permutations without requiring a dense array."""
+    assert is_permutation(sparse.eye_array(3, format="csr"))
+    assert is_permutation(sparse.coo_matrix([[0, 1], [1, 0]]))
+    assert not is_permutation(sparse.csr_array([[1, 0], [1, 0]]))
+    assert not is_permutation(sparse.csr_array([[0.5, 0.5], [0.5, 0.5]]))
+
+
+def test_sparse_permutation_with_duplicate_entries():
+    """Duplicate coordinates must be combined before checking matrix values."""
+    mat = sparse.coo_array(([0.5, 0.5, 1.0], ([0, 0, 1], [1, 1, 0])), shape=(2, 2))
+    assert is_permutation(mat)
