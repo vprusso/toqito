@@ -389,13 +389,13 @@ def _ppt_min_error_primal(
     probs: list[float] | None = None,
     solver: str = "cvxopt",
     **kwargs,
-) -> tuple[float, list[picos.HermitianVariable]]:
+) -> tuple[float, list[picos.HermitianVariable] | list[np.ndarray]]:
     """Find the primal problem for minimum-error quantum state exclusion SDP with PPT constraints."""
     n = len(vectors)
     dms = [to_density_matrix(vector) for vector in vectors]
 
     if n == 1:
-        return float(probs[0] * np.real(np.trace(dms[0]))), [picos.I(dim)]
+        return float(probs[0] * np.real(np.trace(dms[0]))), [np.eye(dim)]
 
     problem = picos.Problem()
     measurements = [picos.HermitianVariable(f"M[{i}]", (dim, dim)) for i in range(n - 1)]
@@ -472,9 +472,8 @@ def _solve_unambiguous_primal(
 
     bases = [_kernel_basis(dm) for dm in unnormalized_dms]
     active = [(i, basis) for i, basis in enumerate(bases) if basis.shape[1] > 0]
-    zero_expr = picos.Constant(np.zeros((dim, dim), dtype=np.complex128))
     if not active:
-        return float(np.real(np.trace(sum_dms))), [zero_expr for _ in range(n)] + [picos.I(dim)]
+        return float(np.real(np.trace(sum_dms))), [np.zeros((dim, dim))] * n + [np.eye(dim)]
 
     problem = picos.Problem()
     embedded: dict[int, Any] = {}
@@ -497,6 +496,7 @@ def _solve_unambiguous_primal(
     problem.set_objective("min", picos.trace(picos.Constant(sum_dms) * inconclusive).real)
     solution = _solve_problem(problem, solver, **kwargs)
 
+    zero_expr = picos.Constant(np.zeros((dim, dim), dtype=np.complex128))
     conclusive_measurements = [embedded.get(i, zero_expr) for i in range(n)]
     return float(np.real(solution.value)), conclusive_measurements + [inconclusive]
 
