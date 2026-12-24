@@ -151,13 +151,12 @@ def test_incoherent_ball_example():
     assert is_k_incoherent(mat, k) is True
 
 
-def test_recursive_and_sdp_branch():
+def test_feasible_sdp_branch():
     """The SDP fallback returns True for a feasible (genuinely k-incoherent) instance.
 
     The matrix is a sum of two rank-1 states each supported on three coordinates, so it is
     3-incoherent by construction. It passes through the earlier branches (its comparison matrix
-    is not PSD and the k=2 recursion is False), so the decision is made by the feasibility SDP,
-    which is feasible here.
+    is not PSD), so the decision is made by the feasibility SDP, which is feasible here.
     """
     mat = (np.outer([1, 1, 1, 0], [1, 1, 1, 0]) + np.outer([0, 1, 1, 1], [0, 1, 1, 1])).astype(float)
     assert is_k_incoherent(mat, 3) is True
@@ -184,56 +183,22 @@ def test_non_square():
         is_k_incoherent(X, 2)
 
 
-def test_hierarchical_recursion(monkeypatch):
-    """Hierarchical recursion: for k >= 2 check incoherence for k-1."""
-    # Construct a 4x4 non-diagonal density matrix.
-    A = np.array(
-        [[0.36, 0.10, 0.05, 0.02], [0.10, 0.28, 0.04, 0.03], [0.05, 0.04, 0.20, 0.06], [0.02, 0.03, 0.06, 0.16]]
-    )
-    # A is non-diagonal and has trace close to 1.
-    A = A / np.trace(A)
+@pytest.mark.parametrize(
+    "support, k, expected", [(3, 3, True), (3, 4, True), (4, 3, False), (4, 4, True), (5, 4, False)]
+)
+def test_sdp_is_solved_once(monkeypatch, support, k, expected):
+    """One SDP at level k decides the question, without solving the smaller levels first."""
+    solve = cp.Problem.solve
+    calls = []
 
-    # Save the original function.
-    orig_is_k_incoherent = is_k_incoherent
+    def counting_solve(self, *args, **kwargs):
+        calls.append(self)
+        return solve(self, *args, **kwargs)
 
-    # Monkey-patch is_k_incoherent so that when called with k == 2 it returns True.
-    def fake_is_k_incoherent(mat, k, rtol=1e-05, atol=1e-15):
-        if k == 2:
-            return True
-        else:
-            return orig_is_k_incoherent(mat, k, rtol=rtol, atol=atol)
-
-    monkeypatch.setattr("toqito.matrix_props.is_k_incoherent", fake_is_k_incoherent)
-
-    # Now, when testing for k == 3, the recursive call (with k == 2) will return True,
-    # and the hierarchical recursion block will be taken.
-    result = is_k_incoherent(A, 3)
-    assert result is True
-
-
-def test_hierarchical_recursion_branch(monkeypatch):
-    """Hierarchical recursion: for k =3 check incoherence for k-1."""
-    # A PSD sum of two rank-one states, each supported on three coordinates.
-    A2 = (np.outer([1, 1, 1, 0], [1, 1, 1, 0]) + np.outer([0, 1, 1, 1], [0, 1, 1, 1])).astype(float)
-    A2 = A2 / np.trace(A2)
-    k = 3
-
-    # Save the original recursive function.
-    orig_is_k_incoherent = is_k_incoherent.__globals__["is_k_incoherent"]
-
-    # Override is_k_incoherent so that when called with k==2 it returns True.
-    def fake_is_k_incoherent(mat, k, rtol=1e-05, atol=1e-15):
-        if k == 2:
-            return True
-        else:
-            return orig_is_k_incoherent(mat, k, rtol=rtol, atol=atol)
-
-    # Patch the global lookup so that recursive calls use fake_is_k_incoherent.
-    monkeypatch.setitem(is_k_incoherent.__globals__, "is_k_incoherent", fake_is_k_incoherent)
-
-    result = is_k_incoherent(A2, k)
-    # The hierarchical recursion branch should now trigger and return True.
-    assert result is True
+    monkeypatch.setattr(cp.Problem, "solve", counting_solve)
+    psi = np.array([1.0] * support + [0.0] * (5 - support))
+    assert is_k_incoherent(np.outer(psi, psi), k) is expected
+    assert len(calls) == 1
 
 
 def test_is_k_incoherent_solver_returns_none(monkeypatch):
