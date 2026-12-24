@@ -1,7 +1,7 @@
 """Module for computing the commutant of a set of matrices."""
 
 import numpy as np
-from scipy.linalg import null_space
+from scipy.linalg import svd
 from scipy.sparse import eye as sparse_eye
 from scipy.sparse import kron as sparse_kron
 from scipy.sparse import vstack as sparse_vstack
@@ -120,8 +120,12 @@ def commutant(A: np.ndarray | list[np.ndarray]) -> list[np.ndarray]:
     # Stack into a single 2D matrix and densify once for the SVD-based null space.
     comm_matrix = sparse_vstack(comm_matrices, format="csr")
 
-    # Compute null space.
-    null_basis = null_space(comm_matrix.toarray())  # Basis vectors for commuting matrices
+    # The stacked system is tall or square, so the economy SVD keeps its whole right singular basis.
+    dense = comm_matrix.toarray()
+    _, singular_values, vh = svd(dense, full_matrices=False)
+    threshold = np.amax(singular_values, initial=0.0) * np.finfo(singular_values.dtype).eps * max(dense.shape)
+    rank = np.sum(singular_values > threshold, dtype=int)
+    null_basis = vh[rank:].conj().T
 
     # Reshape each basis vector into a matrix of size (dim x dim).
     return [null_basis[:, i].reshape((dim, dim)) for i in range(null_basis.shape[1])]

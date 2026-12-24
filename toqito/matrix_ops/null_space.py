@@ -42,9 +42,10 @@ def null_space(mat: np.ndarray, tol: float = 1e-08) -> np.ndarray:
     if mat.ndim != 2:
         raise ValueError("Input must be a two-dimensional array.")
     if mat.size == 0:
-        return np.zeros((mat.shape[0], 0), dtype=np.complex128)
+        return np.eye(mat.shape[1], dtype=np.complex128)
 
-    _, singular_values, vh = np.linalg.svd(mat, full_matrices=True)
+    # A tall matrix's economy SVD already includes every right singular vector.
+    _, singular_values, vh = np.linalg.svd(mat, full_matrices=mat.shape[0] < mat.shape[1])
     # Use a threshold relative to the largest singular value so the result does not depend on the overall scale of the
     # matrix (an absolute threshold reports a full null space for, e.g., 1e-9 * I).
     threshold = tol * singular_values.max() if singular_values.size else tol
