@@ -6,7 +6,7 @@
 import cvxpy
 import numpy as np
 
-from toqito.cones._utils import _require_2d, _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import _infer_hermitian, _require_2d, _require_square_2d, _symmetric_like_variable
 from toqito.cones.geometric_mean_hypo_cone import geometric_mean_hypo_cone
 
 
@@ -89,6 +89,7 @@ def lieb_ando_hypo_cone(
 
     n = int(mat_a.shape[0])
     m = int(mat_b.shape[0])
+    hermitian = _infer_hermitian(hermitian, mat_a, mat_b, mat_k)
     k_vec = np.reshape(mat_k.T, (n * m, 1), order="F")
     kvkv = k_vec @ k_vec.conj().T
     kvkv = (kvkv + kvkv.conj().T) / 2

@@ -7,6 +7,7 @@ import cvxpy
 import numpy as np
 
 from toqito.cones._utils import (
+    _infer_hermitian,
     _is_power_of_two,
     _reduced_fraction_pq,
     _require_square_2d,
@@ -75,6 +76,7 @@ def geometric_mean_hypo_cone(
     if A.shape != B.shape or B.shape != T.shape:
         raise ValueError("The matrices must be the same size.")
     _require_square_2d(A, "The matrices")
+    hermitian = _infer_hermitian(hermitian, A, B, T)
 
     if fullhyp:
         dim = A.shape[0]

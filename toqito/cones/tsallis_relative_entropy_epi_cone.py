@@ -3,7 +3,7 @@
 import cvxpy
 import numpy as np
 
-from toqito.cones._utils import _require_square_2d
+from toqito.cones._utils import _infer_hermitian, _require_square_2d
 from toqito.cones.lieb_ando_hypo_cone import lieb_ando_hypo_cone
 from toqito.cones.quantum_relative_entropy_epi_cone import (
     quantum_relative_entropy_epi_cone,
@@ -91,6 +91,7 @@ def tsallis_relative_entropy_epi_cone(
         raise ValueError("mat_x and mat_y must have the same shape")
     if order < 0 or order > 1:
         raise ValueError("order must be in the range [0, 1]")
+    hermitian = _infer_hermitian(hermitian, mat_x, mat_y)
 
     if order == 0:
         return quantum_relative_entropy_epi_cone(

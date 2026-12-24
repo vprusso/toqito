@@ -5,7 +5,7 @@
 
 import cvxpy
 
-from toqito.cones._utils import _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import _infer_hermitian, _require_square_2d, _symmetric_like_variable
 from toqito.cones.geometric_mean_hypo_cone import geometric_mean_hypo_cone
 
 
@@ -68,6 +68,7 @@ def geometric_mean_epi_cone(
     if A.shape != B.shape or B.shape != T.shape:
         raise ValueError("The matrices must be the same size.")
     _require_square_2d(A, "The matrices")
+    hermitian = _infer_hermitian(hermitian, A, B, T)
 
     dim = A.shape[0]
     z_var = _symmetric_like_variable(dim, hermitian=hermitian)

@@ -76,6 +76,19 @@ def _reduced_fraction_pq(t: float) -> tuple[int, int]:
     return r.numerator, r.denominator
 
 
+def _infer_hermitian(hermitian: bool, *args: Any) -> bool:
+    """Return ``True`` if ``hermitian`` is set or any matrix argument is complex."""
+    if hermitian:
+        return True
+    for arg in args:
+        if isinstance(arg, cvxpy.Expression):
+            if arg.is_complex():
+                return True
+        elif isinstance(arg, np.ndarray) and np.iscomplexobj(arg):
+            return True
+    return False
+
+
 def _symmetric_like_variable(dim: int, *, hermitian: bool) -> cvxpy.Variable:
     r"""Create a symmetric or Hermitian CVXPY variable of shape ``(dim, dim)``.
 

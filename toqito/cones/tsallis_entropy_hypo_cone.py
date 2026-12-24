@@ -2,7 +2,7 @@
 
 import cvxpy
 
-from toqito.cones._utils import _require_square_2d
+from toqito.cones._utils import _infer_hermitian, _require_square_2d
 from toqito.cones.ln_quantum_entropy_hypo_cone import ln_quantum_entropy_hypo_cone
 from toqito.cones.trace_matrix_power_hypo_cone import trace_matrix_power_hypo_cone
 
@@ -76,6 +76,7 @@ def tsallis_entropy_hypo_cone(
     _require_square_2d(mat_x, "mat_x")
     if order < 0 or order > 1:
         raise ValueError("order must be in the range [0, 1]")
+    hermitian = _infer_hermitian(hermitian, mat_x)
 
     if order == 0:
         return ln_quantum_entropy_hypo_cone(

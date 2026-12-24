@@ -6,7 +6,7 @@
 import cvxpy
 import numpy as np
 
-from toqito.cones._utils import _is_psd_matrix, _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import _infer_hermitian, _is_psd_matrix, _require_square_2d, _symmetric_like_variable
 from toqito.cones.operator_relative_entropy_epi_cone import (
     operator_relative_entropy_epi_cone,
 )
@@ -100,7 +100,7 @@ def trace_matrix_log_hypo_cone(
     if apx not in (-1, 0, 1):
         raise ValueError("apx must be -1, 0, or 1")
 
-    tau = _symmetric_like_variable(n, hermitian=hermitian)
+    tau = _symmetric_like_variable(n, hermitian=(hermitian := _infer_hermitian(hermitian, mat_x, mat_c)))
     eye_n = cvxpy.Constant(np.eye(n))
 
     constraints = operator_relative_entropy_epi_cone(
