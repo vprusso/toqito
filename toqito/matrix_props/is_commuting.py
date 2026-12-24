@@ -20,7 +20,7 @@ def is_commuting(mat_1: np.ndarray, mat_2: np.ndarray, rtol: float = 1e-05, atol
     Args:
         mat_1: First matrix to check.
         mat_2: Second matrix to check.
-        rtol: The relative tolerance parameter (default 1e-05).
+        rtol: Relative tolerance scaled by the product of the Frobenius norms (default 1e-05).
         atol: The absolute tolerance parameter (default 1e-08).
 
     Returns:
@@ -82,4 +82,6 @@ def is_commuting(mat_1: np.ndarray, mat_2: np.ndarray, rtol: float = 1e-05, atol
         ```
 
     """
-    return bool(np.allclose(mat_1 @ mat_2 - mat_2 @ mat_1, 0, rtol=rtol, atol=atol))
+    commutator = mat_1 @ mat_2 - mat_2 @ mat_1
+    scale = np.linalg.norm(mat_1) * np.linalg.norm(mat_2)
+    return bool(np.linalg.norm(commutator) <= atol + rtol * scale)

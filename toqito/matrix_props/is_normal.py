@@ -3,6 +3,7 @@
 import numpy as np
 
 from toqito.matrix_props import is_square
+from toqito.matrix_props.is_commuting import is_commuting
 
 
 def is_normal(mat: np.ndarray, rtol: float = 1e-05, atol: float = 1e-08) -> bool:
@@ -26,7 +27,7 @@ def is_normal(mat: np.ndarray, rtol: float = 1e-05, atol: float = 1e-08) -> bool
 
     Args:
         mat: The matrix to check.
-        rtol: The relative tolerance parameter (default 1e-05).
+        rtol: Relative tolerance scaled by the squared Frobenius norm (default 1e-05).
         atol: The absolute tolerance parameter (default 1e-08).
 
     Returns:
@@ -79,4 +80,4 @@ def is_normal(mat: np.ndarray, rtol: float = 1e-05, atol: float = 1e-08) -> bool
     """
     if not is_square(mat):
         return False
-    return bool(np.allclose(mat @ mat.conj().T, mat.conj().T @ mat, rtol=rtol, atol=atol))
+    return is_commuting(mat, mat.conj().T, rtol=rtol, atol=atol)
