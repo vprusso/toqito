@@ -96,3 +96,14 @@ def test_unextendible_product_basis_random_complex_witness(dims):
     np.testing.assert_allclose(np.linalg.norm(witness), 1, atol=1e-10)
     for vec in vecs:
         np.testing.assert_allclose(np.vdot(vec, witness), 0, atol=1e-10)
+
+
+def test_repeated_factors_cover_entire_hyperplane():
+    """A full rectangular product basis has no witness until a single state is removed."""
+    states = [np.kron(basis(4, i), basis(5, j)) for i in range(4) for j in range(5)]
+    assert is_unextendible_product_basis(states, [4, 5]) == (True, None)
+    missing = states.pop(7)
+    result, witness = is_unextendible_product_basis(states, [4, 5])
+    assert not result
+    np.testing.assert_allclose(abs(np.vdot(missing, witness)), 1.0)
+    np.testing.assert_allclose([np.vdot(vec, witness) for vec in states], 0, atol=1e-12)
