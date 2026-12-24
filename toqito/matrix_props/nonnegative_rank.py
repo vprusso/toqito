@@ -31,7 +31,8 @@ def nonnegative_rank(mat: np.ndarray, max_rank: int | None = None, tol: float = 
         tol: Numerical tolerance for the factorization residual. Default 1e-6.
 
     Returns:
-        The nonnegative rank if found within `max_rank`, or `None` otherwise.
+        An upper bound on the nonnegative rank, or `None` if no factorization was found within `max_rank`.
+        The heuristic can miss a feasible smaller rank.
 
     Raises:
         ValueError: If the matrix contains negative entries.
@@ -63,21 +64,25 @@ def nonnegative_rank(mat: np.ndarray, max_rank: int | None = None, tol: float = 
     mat = np.asarray(mat, dtype=float)
     n, m = mat.shape
 
-    if np.allclose(mat, 0, atol=tol):
+    if not np.any(mat):
         return 0
 
-    standard_rank = np.linalg.matrix_rank(mat, tol=tol)
+    # Scale the search as well as the rank test: NNLS has absolute stopping tolerances.
+    mat = mat / mat.max()
+    standard_rank = np.linalg.matrix_rank(mat, rtol=tol)
+    limit = min(n, m)
 
     if max_rank is None:
-        max_rank = min(n, m)
+        max_rank = limit
 
-    for k in range(standard_rank, max_rank + 1):
-        if _check_nn_rank_anls(mat, k, tol):
+    for k in range(max(1, standard_rank), min(max_rank, limit) + 1):
+        # The identity on the smaller side gives a nonnegative factorization.
+        if k == limit or _check_nn_rank_anls(mat, k, tol):
             return k
     return None
 
 
-def _check_nn_rank_anls(mat: np.ndarray, k: int, tol: float, max_iter: int = 200, n_restarts: int = 5) -> bool:
+def _check_nn_rank_anls(mat: np.ndarray, k: int, tol: float, max_iter: int = 100, n_restarts: int = 50) -> bool:
     """Check if a nonneg factorization of rank k exists via alternating nonneg least squares.
 
     Runs multiple random restarts to avoid local minima.
