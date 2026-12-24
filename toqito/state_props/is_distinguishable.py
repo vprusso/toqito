@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from toqito.matrix_ops import to_density_matrix
 from toqito.state_opt.state_distinguishability import state_distinguishability
 
 # The full import path was specified here because the doctest workflow was failing when the above function could not be
@@ -17,7 +18,7 @@ def is_distinguishable(states: list[np.ndarray], probs: list[float] | None = Non
     Args:
         states: A set of vectors consisting of quantum states to determine the distinguishability of.
         probs: Respective list of probabilities each state is selected. If no probabilities are provided, a uniform
-            probability distribution is assumed.
+            probability distribution is assumed. The probabilities need not sum to one.
 
     Returns:
         `True` if the vectors are distinguishable; `False` otherwise.
@@ -44,6 +45,11 @@ def is_distinguishable(states: list[np.ndarray], probs: list[float] | None = Non
         ```
 
     """
+    # Perfect discrimination attains the total weight of the states. Divide by it, so that the value to reach is 1.
+    weights = [1 / len(states)] * len(states) if probs is None else probs
+    total_weight = sum(weight * np.real(np.trace(to_density_matrix(state))) for weight, state in zip(weights, states))
+    weights = [weight / total_weight for weight in weights]
+
     # The dual problem is less computationally intensive to compute in comparison to primal.
-    opt_val, _ = state_distinguishability(vectors=states, probs=probs, primal_dual="dual")
-    return bool(np.isclose(opt_val, 1))
+    opt_val, _ = state_distinguishability(vectors=states, probs=weights, primal_dual="dual")
+    return bool(np.isclose(opt_val, 1, rtol=0, atol=1e-7))

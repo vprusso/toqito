@@ -125,7 +125,7 @@ def state_exclusion(
 
     \[
         \begin{align*}
-            \text{maximize:} \quad & 1 - \text{Tr}(N) \\
+            \text{maximize:} \quad & \sum_{i=1}^n p_i\text{Tr}(\rho_i) - \text{Tr}(N) \\
             \text{subject to:} \quad & a_1p_1\rho_1, \ldots, a_np_n\rho_n \succeq \sum_{i=1}^np_i\rho_i - N,\\
                                      & N \succeq 0,\\
                                      & a_1, \ldots, a_n \in\mathbb{R}
@@ -569,7 +569,9 @@ def _unambiguous_dual(
         for i in range(n)
     )
 
-    problem.set_objective("max", 1 - picos.trace(lagrangian_variable_big_n))
+    # The weights need not sum to one, so the constant term is the total weight of the states.
+    total_weight = float(np.real(np.trace(sum(unnormalized_dms))))
+    problem.set_objective("max", total_weight - picos.trace(lagrangian_variable_big_n))
     solution = _solve_problem(problem, solver, primals=None, **kwargs)
 
     return solution.value, (lagrangian_variable_big_n, lagrangian_variables_a)

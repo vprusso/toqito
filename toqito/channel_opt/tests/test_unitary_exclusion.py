@@ -40,6 +40,14 @@ def test_optimal_probe_matches_maximally_entangled_probe_for_su2_family():
     assert abs(fixed_value - optimal_value) <= 1e-5
 
 
+@pytest.mark.parametrize("probe", [None, bell(0)])
+def test_weights_are_normalized(probe):
+    """Rescaling the weights does not change the value, with or without a fixed probe."""
+    unitaries = pauli_roots(np.pi / 3)
+    value, _ = unitary_exclusion(unitaries, probe=probe, probs=[1, 1, 1], cvxopt_kktsolver="ldl")
+    assert abs(value - 0.0375247) <= 1e-5
+
+
 def test_probe_without_ancilla():
     """A probe of length d is interpreted as a trivial (one-dimensional) ancilla."""
     # sigma_x|0> and sigma_y|0> are both |1> up to phase, so exclusion is perfect.
