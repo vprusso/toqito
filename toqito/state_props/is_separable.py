@@ -510,7 +510,7 @@ def is_separable(
     # Pass the resolved subsystem dimensions (not the raw `dim`, which may be None or a scalar): for a
     # non-square split such as 2x3, is_ppt would otherwise re-infer equal dimensions and raise.
     # sys=2 implies partial transpose on the second system by default.
-    is_state_ppt = is_ppt(state, 2, dims_list, tol)
+    is_state_ppt = is_ppt(current_state, 2, dims_list, tol)
     if not is_state_ppt:
         # Determined to be entangled via the PPT criterion [@peres1996separability].
         # Also, see Horodecki Theorem in [@guhne2009entanglement].
@@ -981,10 +981,8 @@ def _iterative_product_state_subtraction(
     zero) or the iteration budget is exhausted — callers should treat
     ``False`` as inconclusive rather than as an entanglement verdict.
 
-    The `rng` parameter accepts a `numpy.random.Generator` for reproducible
-    restarts in tests. Callers that don't supply one get a fresh
-    non-deterministic generator, so production calls genuinely randomize
-    across restarts.
+    The restarts are drawn from `rng`. Without one, a generator with a fixed
+    seed is used, so repeated calls on the same state give the same answer.
 
     This is a *one-sided* witness: the algorithm can prove separability
     constructively, but cannot disprove it.
@@ -992,7 +990,7 @@ def _iterative_product_state_subtraction(
     dA, dB = dims[0], dims[1]
     residual = state.astype(complex, copy=True)
     if rng is None:
-        rng = np.random.default_rng()
+        rng = np.random.default_rng(seed=20260420)
 
     for _outer in range(max_outer_iter):
         residual_trace = float(np.real(np.trace(residual)))
@@ -1268,7 +1266,7 @@ def _qubit_qudit_ppt_criteria(
             eig_a_real = np.real(np.linalg.eigvals(a_block))
             eig_c_real = np.real(np.linalg.eigvals(c_block))
             if eig_a_real.size > 0 and eig_c_real.size > 0 and b_block.size > 0:
-                if np.linalg.norm(b_block) ** 2 <= np.min(eig_a_real) * np.min(eig_c_real) + tol**2:
+                if np.linalg.norm(b_block, 2) ** 2 <= np.min(eig_a_real) * np.min(eig_c_real) + tol**2:
                     return True, "Johnston Lemma 1 for 2xN PPT states: ||B||^2 <= lambda_min(A) * lambda_min(C)"
         except np.linalg.LinAlgError:
             return None

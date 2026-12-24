@@ -11,7 +11,7 @@ from toqito.channel_ops.partial_channel import partial_channel
 from toqito.channels import partial_trace
 from toqito.matrix_props import is_density, is_positive_semidefinite
 from toqito.matrix_props.trace_norm import trace_norm
-from toqito.rand import random_density_matrix
+from toqito.rand import random_density_matrix, random_unitary
 from toqito.state_props import is_separable
 from toqito.state_props.is_ppt import is_ppt
 from toqito.state_props.is_separable import (
@@ -122,6 +122,26 @@ def test_input_state_not_numpy_array():
     """Test that a non-NumPy array input raises TypeError."""
     with pytest.raises(TypeError, match="must be a NumPy array"):
         is_separable("not_a_matrix")
+
+
+@pytest.mark.parametrize("scale", [1, 1e-7])
+def test_is_separable_entangled_at_any_scale(scale):
+    """An entangled state stays entangled when it is multiplied by a small number."""
+    assert not is_separable(scale * isotropic(2, 0.5))[0]
+
+
+def test_is_separable_small_tol():
+    """A state just past the separable boundary is entangled when `tol` can resolve it."""
+    assert not is_separable(isotropic(2, 1 / 3 + 1e-8), tol=1e-12)[0]
+
+
+def test_is_separable_two_by_four_block_norm():
+    """A 2x4 state [[A, B], [B*, C]] with ||B||^2 below lambda_min(A) * lambda_min(C) is always found separable."""
+    eigs_a, eigs_c = np.array([0.11, 0.11, 0.12, 0.16]), np.array([0.11, 0.12, 0.13, 0.14])
+    u_a, u_b, u_c = (random_unitary(4, seed=seed) for seed in (6, 7, 8))
+    b_block = 0.98 * np.sqrt(eigs_a.min() * eigs_c.min()) * u_b
+    rho = np.block([[(u_a * eigs_a) @ u_a.conj().T, b_block], [b_block.conj().T, (u_c * eigs_c) @ u_c.conj().T]])
+    assert all(is_separable(rho, dim=[2, 4])[0] for _ in range(5))
 
 
 # --- Parameterized Tests for Simple Separable States ---

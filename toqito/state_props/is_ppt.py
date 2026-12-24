@@ -90,4 +90,6 @@ def is_ppt(
         ]
     if tol is None:
         tol = np.sqrt(eps)
-    return is_positive_semidefinite(partial_transpose(mat, [int(s) - 1 for s in np.atleast_1d(sys)], dim), tol)
+    return is_positive_semidefinite(
+        partial_transpose(mat, [int(s) - 1 for s in np.atleast_1d(sys)], dim), rtol=tol, atol=tol
+    )
