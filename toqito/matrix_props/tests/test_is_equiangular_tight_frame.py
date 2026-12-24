@@ -50,9 +50,9 @@ def test_random_matrix_not_etf():
 
 
 def test_single_unit_column():
-    """A single unit vector is trivially an ETF."""
-    mat = np.array([[1], [0], [0]])
-    assert is_equiangular_tight_frame(mat)
+    """A single unit vector is a tight frame only in a one-dimensional space."""
+    assert is_equiangular_tight_frame(np.array([[1]]))
+    assert not is_equiangular_tight_frame(np.array([[1], [0], [0]]))
 
 
 def test_single_non_unit_column():
