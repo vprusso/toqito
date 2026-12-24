@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from toqito.channel_ops import partial_channel
+from toqito.channel_ops import kraus_to_choi, partial_channel
 from toqito.channels import depolarizing
 from toqito.matrices import pauli
 
@@ -182,3 +182,16 @@ def test_partial_channel_non_cp_map_explicit_dim():
     res = partial_channel(rho, [[a, b]], sys=1, dim=np.array([[2, 2], [2, 2]]))
     expected = np.kron(np.eye(2), a) @ rho @ np.kron(np.eye(2), b).conj().T
     np.testing.assert_allclose(res, expected)
+
+
+@pytest.mark.parametrize("sys", [0, 1, 2])
+def test_partial_channel_choi_matches_kraus_on_unequal_subsystems(sys):
+    """The Choi matrix and the Kraus operators agree on every subsystem, with a different output dimension."""
+    rng = np.random.default_rng(0)
+    dim = [2, 3, 4]
+    rho = rng.normal(size=(24, 24)) + 1j * rng.normal(size=(24, 24))
+    kraus_ops = [rng.normal(size=(5, dim[sys])) + 1j * rng.normal(size=(5, dim[sys])) for _ in range(2)]
+    np.testing.assert_allclose(
+        partial_channel(rho, kraus_to_choi(kraus_ops), sys=sys, dim=dim),
+        partial_channel(rho, kraus_ops, sys=sys, dim=dim),
+    )

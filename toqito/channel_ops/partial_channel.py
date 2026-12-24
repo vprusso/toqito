@@ -4,8 +4,6 @@ import numpy as np
 
 from toqito.channel_ops import apply_channel
 from toqito.channel_props._kraus_format import normalize_kraus
-from toqito.perms import permute_systems
-from toqito.states import max_entangled
 
 
 def partial_channel(
@@ -144,42 +142,15 @@ def partial_channel(
 
     # The `phi_map` variable is provided as a Choi matrix.
     if isinstance(phi_map, np.ndarray):
-        dim_phi = phi_map.shape
-
-        dim = np.array(
-            [
-                [
-                    prod_dim_r1,
-                    prod_dim_r1,
-                    int(dim[0, sys]),
-                    int(dim_phi[0] / dim[0, sys]),
-                    prod_dim_r2,
-                    prod_dim_r2,
-                ],
-                [
-                    prod_dim_c1,
-                    prod_dim_c1,
-                    int(dim[1, sys]),
-                    int(dim_phi[1] / dim[1, sys]),
-                    prod_dim_c2,
-                    prod_dim_c2,
-                ],
-            ]
+        # Contract the input indices of the Choi matrix with subsystem `sys` of `rho`, and put its output there.
+        dim_r, dim_c = int(dim[0, sys]), int(dim[1, sys])
+        choi = phi_map.reshape(dim_r, phi_map.shape[0] // dim_r, dim_c, phi_map.shape[1] // dim_c)
+        blocks = np.asarray(rho).reshape(prod_dim_r1, dim_r, prod_dim_r2, prod_dim_c1, dim_c, prod_dim_c2)
+        phi_x = np.tensordot(choi, blocks, axes=([0, 2], [1, 4])).transpose(2, 0, 3, 4, 1, 5)
+        return phi_x.reshape(
+            prod_dim_r1 * choi.shape[1] * prod_dim_r2,
+            prod_dim_c1 * choi.shape[3] * prod_dim_c2,
         )
-        psi_r1 = max_entangled(prod_dim_r1, False, False)
-        psi_c1 = max_entangled(prod_dim_c1, False, False)
-        psi_r2 = max_entangled(prod_dim_r2, False, False)
-        psi_c2 = max_entangled(prod_dim_c2, False, False)
-
-        phi_map = permute_systems(
-            np.kron(np.kron(psi_r1 @ psi_c1.conj().T, phi_map), psi_r2 @ psi_c2.conj().T),
-            [0, 2, 4, 1, 3, 5],
-            dim,
-        )
-
-        phi_x = apply_channel(rho, phi_map)
-
-        return phi_x
 
     raise ValueError(
         "The `phi_map` variable is assumed to be provided as either a Choi matrix or a list of Kraus operators."

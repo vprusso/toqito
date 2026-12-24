@@ -3,7 +3,6 @@
 import numpy as np
 
 from toqito.channel_props._kraus_format import normalize_kraus
-from toqito.perms import swap, vec
 
 
 def apply_channel(mat: np.ndarray, phi_op: np.ndarray | list[list[np.ndarray]]) -> np.ndarray:
@@ -135,19 +134,8 @@ def apply_channel(mat: np.ndarray, phi_op: np.ndarray | list[list[np.ndarray]]) 
 
     # The superoperator was given as a Choi matrix:
     if isinstance(phi_op, np.ndarray):
-        mat_size = np.array(list(mat.shape))
-        phi_size = np.array(list(phi_op.shape)) / mat_size
-
-        a_mat = np.kron(vec(mat).T[0], np.identity(int(phi_size[0])))
-        b_mat = np.reshape(
-            swap(
-                phi_op.T,
-                [1, 2],
-                [[mat_size[1], phi_size[1]], [mat_size[0], phi_size[0]]],
-                True,
-            ).T,
-            (int(phi_size[0] * np.prod(mat_size)), int(phi_size[1])),
-            order="F",
-        )
-        return a_mat @ b_mat
+        # Entry (k, l) of the output is the sum over i and j of mat[i, j] times entry ((i, k), (j, l)) of `phi_op`.
+        rows, cols = mat.shape
+        choi = phi_op.reshape(rows, phi_op.shape[0] // rows, cols, phi_op.shape[1] // cols)
+        return np.tensordot(mat, choi, axes=([0, 1], [0, 2]))
     raise ValueError("Invalid: The variable `phi_op` must either be a list of Kraus operators or as a Choi matrix.")

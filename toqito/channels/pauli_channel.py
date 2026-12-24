@@ -85,9 +85,7 @@ def pauli_channel(prob: int | np.ndarray, return_kraus_ops: bool = False) -> np.
     kraus_operators = [
         np.sqrt(prob[j]) * pauli(list(ind)) for j, ind in enumerate(itertools.product(range(4), repeat=q))
     ]
-    Phi = kraus_to_choi(kraus_operators)
-
     if return_kraus_ops:
         return kraus_operators
 
-    return Phi
+    return kraus_to_choi(kraus_operators)

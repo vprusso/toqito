@@ -184,3 +184,20 @@ def test_apply_channel_rectangular_kraus_partial_channel_and_kraus_to_choi_sys0(
     expected_sys0 = swap(choi_sys1, dim=[[3, 2], [2, 3]])
     assert choi_sys0.shape == (6, 6)
     np.testing.assert_allclose(choi_sys0, expected_sys0, rtol=1e-12, atol=1e-12)
+
+
+@pytest.mark.parametrize("d_in, d_out", [((2, 1), (2, 1)), ((1, 3), (2, 2)), ((2, 3), (4, 5))])
+def test_apply_channel_choi_matches_kraus(d_in, d_out):
+    """The Choi matrix and the Kraus operators of a map give the same output, also for single rows and columns."""
+    rng = np.random.default_rng(0)
+    kraus_ops = [
+        [
+            rng.normal(size=(d_out[side], d_in[side])) + 1j * rng.normal(size=(d_out[side], d_in[side]))
+            for side in (0, 1)
+        ]
+        for _ in range(2)
+    ]
+    mat = rng.normal(size=d_in) + 1j * rng.normal(size=d_in)
+    expected = sum(left @ mat @ right.conj().T for left, right in kraus_ops)
+    np.testing.assert_allclose(apply_channel(mat, kraus_ops), expected)
+    np.testing.assert_allclose(apply_channel(mat, kraus_to_choi(kraus_ops)), expected)
