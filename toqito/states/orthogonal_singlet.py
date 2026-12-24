@@ -79,7 +79,7 @@ def orthogonal_singlet(shield_dim: int) -> np.ndarray:
             np.kron(e_2, e_2),
         ]
     elif d >= 2 and d & (d - 1) == 0:
-        num_bits = d.bit_length() - 1
+        num_bits = int(d).bit_length() - 1
         pauli_x, eye_2 = np.array([[0, 1], [1, 0]]), np.identity(2)
         q_mats = []
         for k in range(d):
@@ -94,20 +94,18 @@ def orthogonal_singlet(shield_dim: int) -> np.ndarray:
     p_1 = np.sqrt(d) / (1 + np.sqrt(d))
     p_2 = 1 - p_1
 
-    def ket(i: int, j: int, k: int, m: int) -> np.ndarray:
-        return np.kron(np.kron(np.kron(basis(2, i), basis(2, j)), basis(d, k)), basis(d, m))
-
-    rho = np.zeros((4 * d * d, 4 * d * d))
-    for i in range(d):
-        for j in range(d):
-            z_vec = ket(0, 0, i, j) + sum(q_mats[j][i, k] * ket(1, 1, j, k) for k in range(d))
-            rho += p_1 / (2 * d * d) * z_vec @ z_vec.T
-    ket_01 = np.kron(basis(2, 0), basis(2, 1))
-    for s_vec in s_vecs:
-        vec = np.kron(ket_01, s_vec)
-        rho += p_2 / (2 * d) * vec @ vec.T
-    for i in range(d):
-        vec = ket(1, 0, i, i)
-        rho += p_2 / (2 * d) * vec @ vec.T
+    # The key blocks are in the order 00, 01, 10, 11, each of size d^2. The |z_ij> contribute a multiple of the identity
+    # to blocks 00 and 11, because every Q^j is orthogonal, and the entries of Q^j between them.
+    n = d * d
+    ij = np.arange(n)  # positions of |i j> on the shield
+    ii = np.arange(d) * (d + 1)  # positions of |i i>
+    j, i, k = np.indices((d, d, d))
+    s_mat = np.hstack(s_vecs)
+    rho = np.zeros((4 * n, 4 * n))
+    rho[3 * n + j * d + k, i * d + j] = p_1 / (2 * n) * np.array(q_mats)
+    rho += rho.T
+    rho[ij, ij] = rho[3 * n + ij, 3 * n + ij] = p_1 / (2 * n)
+    rho[n : 2 * n, n : 2 * n] = p_2 / (2 * d) * s_mat @ s_mat.T
+    rho[2 * n + ii, 2 * n + ii] = p_2 / (2 * d)
 
     return permute_systems(rho, [0, 2, 1, 3], dim=[2, 2, d, d])

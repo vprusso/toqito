@@ -5,6 +5,7 @@ import pytest
 
 from toqito.matrix_ops import partial_transpose
 from toqito.matrix_props import is_density
+from toqito.perms import permute_systems
 from toqito.state_props import is_ppt, is_separable
 from toqito.states import private_singlet
 
@@ -21,6 +22,25 @@ def test_private_singlet_bound_entangled(shield_dim):
     separable, witness = is_separable(rho, dim=dims)
     assert not separable
     assert "inconclusive" not in witness
+
+
+@pytest.mark.parametrize("d", [2, 3, 5])
+def test_private_singlet_matches_definition(d):
+    """The entries agree with the sum over kets in the docstring."""
+    p_1 = np.sqrt(d) / (1 + np.sqrt(d))
+    kets = np.eye(4 * d * d).reshape(2, 2, d, d, -1)
+    expected = np.zeros((4 * d * d, 4 * d * d), dtype=complex)
+    for i, j in np.ndindex(d, d):
+        phase = np.exp(2j * np.pi * i * j / d) / np.sqrt(d)
+        for key in (0, 1):
+            expected += p_1 / (2 * d**2) * np.outer(kets[key, key, i, j], kets[key, key, i, j])
+        cross = p_1 / (2 * d**1.5) * phase * np.outer(kets[0, 0, i, j], kets[1, 1, j, i])
+        cross += (1 - p_1) / (2 * d) * phase * np.outer(kets[0, 1, i, i], kets[1, 0, j, j])
+        expected += cross + cross.conj().T
+    for i in range(d):
+        for key in (0, 1):
+            expected += (1 - p_1) / (2 * d) * np.outer(kets[key, 1 - key, i, i], kets[key, 1 - key, i, i])
+    np.testing.assert_allclose(private_singlet(d), permute_systems(expected, [0, 2, 1, 3], [2, 2, d, d]), atol=1e-14)
 
 
 def test_private_singlet_invalid():

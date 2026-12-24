@@ -4,7 +4,6 @@ import numpy as np
 
 from toqito.matrices import fourier
 from toqito.perms import permute_systems
-from toqito.states import basis
 
 
 def private_singlet(shield_dim: int) -> np.ndarray:
@@ -68,24 +67,16 @@ def private_singlet(shield_dim: int) -> np.ndarray:
     p_2 = 1 - p_1
     u_mat = fourier(d)
 
-    def ket(i: int, j: int, k: int, m: int) -> np.ndarray:
-        return np.kron(np.kron(np.kron(basis(2, i), basis(2, j)), basis(d, k)), basis(d, m))
-
-    rho = np.zeros((4 * d * d, 4 * d * d), dtype=complex)
-    for i in range(d):
-        for j in range(d):
-            ket_00 = ket(0, 0, i, j)
-            ket_11 = ket(1, 1, j, i)
-            rho += p_1 / (2 * d * d) * (ket_00 @ ket_00.T + ket(1, 1, i, j) @ ket(1, 1, i, j).T)
-            cross = u_mat[i, j] * ket_00 @ ket_11.T
-            rho += p_1 / (2 * d * np.sqrt(d)) * (cross + cross.conj().T)
-
-    for i in range(d):
-        ket_01 = ket(0, 1, i, i)
-        ket_10 = ket(1, 0, i, i)
-        rho += p_2 / (2 * d) * (ket_01 @ ket_01.T + ket_10 @ ket_10.T)
-        for j in range(d):
-            cross = u_mat[i, j] * ket_01 @ ket(1, 0, j, j).T
-            rho += p_2 / (2 * d) * (cross + cross.conj().T)
+    # The key blocks are in the order 00, 01, 10, 11, each of size d^2.
+    n = d * d
+    ij = np.arange(n)  # positions of |i j> on the shield
+    ji = ij.reshape(d, d).T.ravel()
+    ii = np.arange(d) * (d + 1)  # positions of |i i>
+    rho = np.zeros((4 * n, 4 * n), dtype=complex)
+    rho[ij, 3 * n + ji] = p_1 / (2 * d * np.sqrt(d)) * u_mat.ravel()
+    rho[np.ix_(n + ii, 2 * n + ii)] = p_2 / (2 * d) * u_mat
+    rho += rho.conj().T
+    rho[ij, ij] = rho[3 * n + ij, 3 * n + ij] = p_1 / (2 * n)
+    rho[n + ii, n + ii] = rho[2 * n + ii, 2 * n + ii] = p_2 / (2 * d)
 
     return permute_systems(rho, [0, 2, 1, 3], dim=[2, 2, d, d])
