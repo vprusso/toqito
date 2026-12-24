@@ -142,7 +142,7 @@ def channel_measured_relative_entropy(
     # data and SCS then stalls at a value an order of magnitude off.
     hamiltonian = (np.asarray(hamiltonian) + np.asarray(hamiltonian).conj().T) / 2
     if energy < np.linalg.eigvalsh(hamiltonian)[-1]:
-        cons.append(cvx.real(cvx.trace(hamiltonian @ rho)) <= energy)
+        cons.append(cvx.real(cvx.trace(hamiltonian.T @ rho)) <= energy)
 
     obj = cvx.Maximize(cvx.real(cvx.trace(theta @ channel_1) - cvx.trace(omega @ channel_2) + 1))
     problem = cvx.Problem(obj, constraints=cons)

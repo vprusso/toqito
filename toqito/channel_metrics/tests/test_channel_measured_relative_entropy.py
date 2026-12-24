@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from toqito.channel_metrics.channel_measured_relative_entropy import channel_measured_relative_entropy
-from toqito.channel_ops import partial_channel
+from toqito.channel_ops import kraus_to_choi, partial_channel
 from toqito.channels import depolarizing, partial_trace
 from toqito.perms import swap_operator
 from toqito.rand import random_density_matrix, random_povm
@@ -302,3 +302,25 @@ def test_non_binding_energy_matches_unconstrained(energy):
     unconstrained = channel_measured_relative_entropy(channel_1, channel_2, 2, 6, 6, np.zeros((2, 2)), np.inf)
     value = channel_measured_relative_entropy(channel_1, channel_2, 2, 6, 6, np.zeros((2, 2)), energy)
     assert value == pytest.approx(unconstrained, abs=1e-6)
+
+
+def test_complex_hamiltonian_is_transposed():
+    """Complex Hamiltonians must be transposed for the Choi-picture input state."""
+    y_p = np.array([1, 1j]) / np.sqrt(2)
+    y_m = np.array([1, -1j]) / np.sqrt(2)
+    states = [y_p, y_m]
+    transitions = [[0.9, 0.2], [0.1, 0.8]]
+    dephase = kraus_to_choi([np.outer(y, y.conj()) for y in states])
+    classical = kraus_to_choi(
+        [np.sqrt(transitions[j][i]) * np.outer(states[j], states[i].conj()) for i in range(2) for j in range(2)]
+    )
+    eps = 0.25
+    depolarizing_choi = np.eye(4) / 2
+    channel_1 = (1 - eps) * dephase + eps * depolarizing_choi
+    channel_2 = (1 - eps) * classical + eps * depolarizing_choi
+    hamiltonian = np.outer(y_p, y_p.conj())
+    p = (1 - eps) * np.array([0.0, 1.0]) + eps * np.array([0.5, 0.5])
+    q = (1 - eps) * np.array([0.2, 0.8]) + eps * np.array([0.5, 0.5])
+    expected = float(np.sum(p * np.log(p / q)))
+    value = channel_measured_relative_entropy(channel_1, channel_2, 2, 3, 3, hamiltonian, 0.0)
+    assert value == pytest.approx(expected, abs=1e-3)

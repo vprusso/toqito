@@ -372,3 +372,78 @@ def test_channel_relative_entropy_paper_example(param_p: float, expected_mean: f
     assert np.isfinite(upper)
     assert upper >= lower - 1e-8
     assert avg == pytest.approx(expected_mean, abs=2e-2)
+
+
+def test_energy_constraint_bounds_enclose_exact_value():
+    """The energy constraint must also bound the lower SDP."""
+    mixed = _dense(pauli_channel(np.array([0.4, 0.0, 0.0, 0.6])))
+    lower, upper = channel_relative_entropy(
+        mixed,
+        depolarizing(2, 0.5),
+        in_dim=2,
+        hamiltonian=np.diag([0.0, 1.0]),
+        energy=0.0,
+    )
+    exact = -np.log(0.75)
+    assert lower <= upper
+    assert lower == pytest.approx(exact, abs=2e-2)
+    assert upper == pytest.approx(exact, abs=2e-2)
+
+
+def test_complex_hamiltonian_is_transposed():
+    """Complex Hamiltonians must be transposed for the Choi-picture input state."""
+    y_p = np.array([1, 1j]) / np.sqrt(2)
+    y_m = np.array([1, -1j]) / np.sqrt(2)
+    kraus = [
+        np.sqrt(prob[j]) * np.outer(np.eye(2)[j], y.conj())
+        for y, prob in ((y_p, [0.9, 0.1]), (y_m, [0.6, 0.4]))
+        for j in range(2)
+    ]
+    lower, upper = channel_relative_entropy(
+        kraus_to_choi(kraus),
+        np.eye(4) / 2,
+        in_dim=2,
+        hamiltonian=np.outer(y_p, y_p.conj()),
+        energy=0.0,
+    )
+    exact = 0.6 * np.log(1.2) + 0.4 * np.log(0.8)
+    assert lower <= upper
+    assert lower == pytest.approx(exact, abs=2e-2)
+    assert upper == pytest.approx(exact, abs=2e-2)
+
+
+def test_bounds_for_non_trace_preserving_second_map():
+    """Bounds must account for a second map whose trace is not one."""
+    s_1, s_2 = np.array([0.7, 0.3]), np.array([0.4, 0.6])
+    lower, upper = channel_relative_entropy(
+        np.kron(np.eye(2), np.diag(s_1)),
+        0.5 * np.kron(np.eye(2), np.diag(s_2)),
+        in_dim=2,
+    )
+    exact = float(np.sum(s_1 * np.log(s_1 / (0.5 * s_2))))
+    assert upper >= lower - 1e-8
+    assert lower == pytest.approx(exact, abs=1e-2)
+    assert upper == pytest.approx(exact, abs=1e-2)
+
+
+def test_singular_second_choi_matrix_with_same_support():
+    """A singular second Choi matrix is handled by restricting to its support."""
+    mixed = _dense(pauli_channel(np.array([0.4, 0.0, 0.0, 0.6])))
+    other = _dense(pauli_channel(np.array([0.7, 0.0, 0.0, 0.3])))
+    lower, upper = channel_relative_entropy(mixed, other, in_dim=2)
+    exact = 0.4 * np.log(0.4 / 0.7) + 0.6 * np.log(2)
+    assert upper >= lower - 1e-8
+    assert lower == pytest.approx(exact, abs=1e-2)
+    assert upper == pytest.approx(exact, abs=1e-2)
+
+
+def test_raises_when_channel_support_is_not_contained_in_channel_2():
+    """Supports outside the second channel's support should raise ValueError."""
+    with pytest.raises(ValueError, match="support of channel_1"):
+        channel_relative_entropy(np.eye(4) / 2, np.diag([1.0, 0.0, 0.0, 0.0]), in_dim=2)
+
+
+def test_raises_when_channel_2_has_empty_support():
+    """A zero second Choi matrix has no support."""
+    with pytest.raises(ValueError, match="nonempty support"):
+        channel_relative_entropy(np.eye(4) / 2, np.zeros((4, 4)), in_dim=2)
