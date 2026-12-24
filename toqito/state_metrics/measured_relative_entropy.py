@@ -107,7 +107,13 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
         raise ValueError("Measured relative entropy is only defined if sigma is positive semi-definite.")
     if np.array_equal(rho, sigma):
         return 0
-    rho, sigma = _restrict_to_support(rho, sigma)
+    # Normalize sigma so its trace is 1; D^M(rho || c * sigma) = D^M(rho || sigma) - ln(c).
+    trace_sigma = np.trace(sigma).real
+    if trace_sigma <= 0:
+        raise ValueError(
+            "Measured relative entropy is infinite because the support of rho is not contained in the support of sigma."
+        )
+    rho, sigma = _restrict_to_support(rho, sigma / trace_sigma)
     n = len(rho)
     m, k = _find_mk(rho, sigma, eps)
     w, theta = cvx.Variable((n, n), complex=True), cvx.Variable((n, n), hermitian=True)
@@ -135,6 +141,9 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
         + [tblocks[j] >> 0 for j in range(m)]
     )
 
+    # The optimal omega grows like the inverse of the smallest eigenvalue of sigma, so small eigenvalues need a tighter
+    # tolerance. SCS often does not converge below 1e-9.
+    solver_tol = max(1e-9, min(1e-6, eps / 100, eps * np.linalg.eigvalsh(sigma)[0] / 10))
     rho = cvx.Constant(rho)
     sigma = cvx.Constant(sigma)
     obj = cvx.Maximize(cvx.real(cvx.trace(theta @ rho) - cvx.trace(w @ sigma) + 1))
@@ -142,8 +151,8 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
     # When rho is rank deficient the optimal omega has eigenvalues of order eps, and SCS with Anderson
     # acceleration can stall on the resulting flat direction. Plain ADMM at a tolerance below the
     # quadrature error converged on every such instance tried.
-    problem.solve(solver=cvx.SCS, eps_abs=1e-6, eps_rel=1e-6, acceleration_lookback=0, verbose=False)
-    return obj.value
+    problem.solve(solver=cvx.SCS, eps_abs=solver_tol, eps_rel=solver_tol, acceleration_lookback=0, verbose=False)
+    return obj.value - np.log(trace_sigma)
 
 
 def _restrict_to_support(rho: np.ndarray, sigma: np.ndarray, tol: float = 1e-9) -> tuple[np.ndarray, np.ndarray]:
