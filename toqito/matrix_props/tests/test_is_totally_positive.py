@@ -4,6 +4,7 @@ import re
 
 import numpy as np
 import pytest
+from scipy.linalg import hilbert, pascal
 
 from toqito.matrix_props import is_totally_positive
 
@@ -54,3 +55,10 @@ def test_is_totally_positive_invalid(mat, tol, sub_sizes):
     """Test function works as expected for an invalid input."""
     with pytest.raises(ValueError, match=re.escape("Cannot determine total positivity of an empty matrix.")):
         is_totally_positive(mat, atol=tol, sub_sizes=sub_sizes)
+
+
+def test_is_totally_positive_scale_invariant_and_large_matrices():
+    """Test scale invariance and small-minor matrices like Hilbert and Pascal."""
+    assert is_totally_positive(hilbert(4))
+    assert is_totally_positive(pascal(4) / 100)
+    assert is_totally_positive(pascal(11).astype(float))

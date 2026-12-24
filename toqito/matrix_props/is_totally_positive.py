@@ -107,7 +107,13 @@ def is_totally_positive(
     thresh = atol + rtol * np.abs(mat).max()
 
     if sub_sizes is None:
-        sub_sizes = range(1, min(dims) + 1)
+        if np.any(np.abs(np.imag(mat)) > atol):
+            return False
+        real_mat = np.real(mat).astype(float, copy=False)
+        if not bool(np.all(real_mat > 0)):
+            return False
+        tol = rtol if rtol > 0 else 1e-13
+        return _neville_positive(real_mat, tol) and _neville_positive(real_mat.T, tol)
 
     for j in sub_sizes:
         # Handle 1x1 determinants separately.
@@ -125,4 +131,14 @@ def is_totally_positive(
                     d = np.linalg.det(mat[np.ix_(kr, kc)])
                     if d < atol or abs(np.imag(d)) > atol:
                         return False
+    return True
+
+
+def _neville_positive(a: np.ndarray, tol: float) -> bool:
+    """Check whether all Neville elimination pivots stay strictly positive."""
+    scale, work = a, a.astype(float, copy=True)
+    for k in range(min(work.shape)):
+        if np.any(work[k:, k] <= tol * scale[k:, k]):
+            return False
+        work[k + 1 :, k:] -= (work[k + 1 :, k] / work[k:-1, k])[:, None] * work[k:-1, k:]
     return True
