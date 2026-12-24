@@ -36,7 +36,7 @@ def is_k_incoherent(mat: np.ndarray, k: int, rtol: float = 1e-05, atol: float = 
         atol: Absolute tolerance for the diagonal comparison (default 1e-15).
 
     Returns:
-        True if `mat` is k-incoherent, False otherwise.
+        True if `mat` is positive semidefinite and k-incoherent, False otherwise.
 
     Raises:
         ValueError: If \(k \leq 0\) or if `mat` is not square.
@@ -62,6 +62,8 @@ def is_k_incoherent(mat: np.ndarray, k: int, rtol: float = 1e-05, atol: float = 
         raise ValueError("k must be a positive integer.")
     if not is_square(mat):
         raise ValueError("Input matrix must be square.")
+    if not is_positive_semidefinite(mat, rtol=rtol, atol=atol):
+        return False
     d = mat.shape[0]
 
     # Trivial: every state is d-incoherent.
