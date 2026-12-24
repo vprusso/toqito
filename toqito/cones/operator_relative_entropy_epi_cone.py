@@ -7,7 +7,7 @@ import cvxpy
 import numpy as np
 
 from toqito._quadrature import _gauss_legendre_01
-from toqito.cones._utils import _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import _infer_hermitian, _require_square_2d, _symmetric_like_variable
 from toqito.cones.geometric_mean_hypo_cone import geometric_mean_hypo_cone
 
 
@@ -43,7 +43,7 @@ def operator_relative_entropy_epi_cone(
         apx: Log via quadrature: ``-1`` uses left-endpoint Gauss-Radau (lower bound on
             the matrix log), ``0`` uses Gauss-Legendre on ``[0, 1]`` (two-sided midpoint
             rule), ``1`` uses right-endpoint Gauss--Radau (upper bound on the matrix log).
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If the matrices are not square.
@@ -113,6 +113,7 @@ def operator_relative_entropy_epi_cone(
 
     e_h = e.conj().T
 
+    hermitian = _infer_hermitian(hermitian, X, Y, TAU, e)
     z_var = _symmetric_like_variable(n, hermitian=hermitian)
     t_pages = [_symmetric_like_variable(r, hermitian=hermitian) for _ in range(m)]
 

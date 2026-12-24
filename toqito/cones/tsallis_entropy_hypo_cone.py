@@ -2,7 +2,7 @@
 
 import cvxpy
 
-from toqito.cones._utils import _require_square_2d
+from toqito.cones._utils import _infer_hermitian, _require_square_2d
 from toqito.cones.ln_quantum_entropy_hypo_cone import ln_quantum_entropy_hypo_cone
 from toqito.cones.trace_matrix_power_hypo_cone import trace_matrix_power_hypo_cone
 
@@ -47,7 +47,7 @@ def tsallis_entropy_hypo_cone(
         mat_x: A CVXPY expression for a positive semidefinite matrix.
         t: A CVXPY scalar (or ``1 x 1``) hypograph variable.
         order: The Tsallis order \(r \in [0, 1]\) (the float API's ``t``).
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
         m: Quadrature nodes forwarded when ``order == 0``.
         k: Square-root depth forwarded when ``order == 0``.
         apx: Approximation mode forwarded when ``order == 0``.
@@ -76,6 +76,7 @@ def tsallis_entropy_hypo_cone(
     _require_square_2d(mat_x, "mat_x")
     if order < 0 or order > 1:
         raise ValueError("order must be in the range [0, 1]")
+    hermitian = _infer_hermitian(hermitian, mat_x)
 
     if order == 0:
         return ln_quantum_entropy_hypo_cone(

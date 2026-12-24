@@ -11,7 +11,7 @@ from toqito.cones._integral_relative_entropy_helpers import (
     _require_valid_sandwich,
     _sandwich_parameters,
 )
-from toqito.cones._utils import _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import _infer_hermitian, _require_square_2d, _symmetric_like_variable
 
 
 def integral_relative_entropy_upper_cone(
@@ -46,7 +46,7 @@ def integral_relative_entropy_upper_cone(
         epsilon_dec: Grid refinement parameter \(\varepsilon\).
         mu: Optional sandwich lower endpoint.
         lam: Optional sandwich upper endpoint.
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``mat_x`` or ``mat_y`` is not square 2D.
@@ -96,6 +96,7 @@ def integral_relative_entropy_upper_cone(
     r = len(grid)
 
     n = int(mat_x.shape[0])
+    hermitian = _infer_hermitian(hermitian, mat_x, mat_y)
     nu_vars = [_symmetric_like_variable(n, hermitian=hermitian) for _ in range(r)]
     constraints: list[cvxpy.Constraint] = [nu_vars[k] >> 0 for k in range(r)]
     constraints.extend(nu_vars[k] - float(gamma[k]) * mat_x - float(delta[k]) * mat_y >> 0 for k in range(r))

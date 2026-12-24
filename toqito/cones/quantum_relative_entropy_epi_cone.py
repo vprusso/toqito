@@ -6,7 +6,7 @@
 import cvxpy
 import numpy as np
 
-from toqito.cones._utils import _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import _infer_hermitian, _require_square_2d, _symmetric_like_variable
 from toqito.cones.operator_relative_entropy_epi_cone import (
     operator_relative_entropy_epi_cone,
 )
@@ -51,7 +51,7 @@ def quantum_relative_entropy_epi_cone(
         k: The number of square-roots to take.
         apx: Approximation mode passed to
             ``operator_relative_entropy_epi_cone``: ``-1`` / ``0`` / ``1``.
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``mat_x`` or ``mat_y`` is not square 2D.
@@ -93,6 +93,7 @@ def quantum_relative_entropy_epi_cone(
         raise ValueError("apx must be -1, 0, or 1")
 
     n = int(mat_x.shape[0])
+    hermitian = _infer_hermitian(hermitian, mat_x, mat_y)
     tau = _symmetric_like_variable(1, hermitian=hermitian)
     e = np.reshape(np.eye(n), (-1, 1), order="F")
     mat_x_kron = cvxpy.kron(mat_x, np.eye(n))

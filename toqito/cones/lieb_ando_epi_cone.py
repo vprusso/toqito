@@ -6,7 +6,7 @@
 import cvxpy
 import numpy as np
 
-from toqito.cones._utils import _require_2d, _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import _infer_hermitian, _require_2d, _require_square_2d, _symmetric_like_variable
 from toqito.cones.geometric_mean_epi_cone import geometric_mean_epi_cone
 
 
@@ -44,7 +44,7 @@ def lieb_ando_epi_cone(
         mat_k: A fixed numpy weight of shape ``(n, m)``.
         t: A CVXPY scalar (or ``1 x 1``) epigraph variable.
         power: The Lieb--Ando exponent \(p \in [-1, 0] \cup [1, 2]\).
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``mat_a`` or ``mat_b`` is not square 2D.
@@ -89,6 +89,7 @@ def lieb_ando_epi_cone(
 
     n = int(mat_a.shape[0])
     m = int(mat_b.shape[0])
+    hermitian = _infer_hermitian(hermitian, mat_a, mat_b, mat_k)
     k_vec = np.reshape(mat_k.T, (n * m, 1), order="F")
     kvkv = k_vec @ k_vec.conj().T
     kvkv = (kvkv + kvkv.conj().T) / 2

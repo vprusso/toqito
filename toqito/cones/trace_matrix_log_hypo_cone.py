@@ -6,7 +6,7 @@
 import cvxpy
 import numpy as np
 
-from toqito.cones._utils import _is_psd_matrix, _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import _infer_hermitian, _is_psd_matrix, _require_square_2d, _symmetric_like_variable
 from toqito.cones.operator_relative_entropy_epi_cone import (
     operator_relative_entropy_epi_cone,
 )
@@ -54,7 +54,7 @@ def trace_matrix_log_hypo_cone(
         apx: Approximation mode for the log-trace bound: ``+1`` upper-bounds
             \(\operatorname{tr}(C \log X)\), ``-1`` lower-bounds it, and ``0``
             is the two-sided Padé / Gauss--Legendre approximation.
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``mat_x`` is not a square 2D expression.
@@ -100,6 +100,7 @@ def trace_matrix_log_hypo_cone(
     if apx not in (-1, 0, 1):
         raise ValueError("apx must be -1, 0, or 1")
 
+    hermitian = _infer_hermitian(hermitian, mat_x, mat_c)
     tau = _symmetric_like_variable(n, hermitian=hermitian)
     eye_n = cvxpy.Constant(np.eye(n))
 

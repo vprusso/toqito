@@ -6,7 +6,7 @@
 import cvxpy
 import numpy as np
 
-from toqito.cones._utils import _is_psd_matrix, _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import _infer_hermitian, _is_psd_matrix, _require_square_2d, _symmetric_like_variable
 from toqito.cones.geometric_mean_epi_cone import geometric_mean_epi_cone
 
 
@@ -46,7 +46,7 @@ def trace_matrix_power_epi_cone(
         t: A CVXPY scalar (or ``1 x 1``) epigraph variable.
         power: The matrix power \(p \in [-1, 0] \cup [1, 2]\).
         mat_c: A fixed positive semidefinite weight matrix (default: identity).
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``mat_a`` is not a square 2D expression.
@@ -87,6 +87,7 @@ def trace_matrix_power_epi_cone(
     if mat_a.shape != mat_c.shape:
         raise ValueError("mat_a and mat_c must have the same shape")
 
+    hermitian = _infer_hermitian(hermitian, mat_a, mat_c)
     tau = _symmetric_like_variable(n, hermitian=hermitian)
     eye_n = cvxpy.Constant(np.eye(n))
     constraints = geometric_mean_epi_cone(
