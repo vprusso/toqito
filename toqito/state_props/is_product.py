@@ -73,7 +73,7 @@ def _is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None
             return _operator_is_product(rho, dim)
 
     if dim is None:
-        dim = np.round(np.sqrt(len(rho)))
+        dim = np.round(np.sqrt(rho.size))
     if isinstance(dim, list):
         dim = np.array(dim)
 
@@ -84,7 +84,7 @@ def _is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None
         num_sys = len(dim)
 
     if num_sys == 1:
-        dim = np.array([dim, len(rho) // dim])
+        dim = np.array([dim, rho.size // dim])
         dim[1] = np.round(dim[1])
         num_sys = 2
 
@@ -93,9 +93,13 @@ def _is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None
     if num_sys == 2:
         singular_vals, u_mat, vt_mat = schmidt_decomposition(rho, dim, 2)
 
+        # A subsystem of dimension one leaves a single singular value.
+        second = singular_vals[1] if len(singular_vals) > 1 else np.zeros(1)
+
         # Provide this even if not requested, since it is needed if this
-        # function was called as part of its recursive algorithm (see below)
-        if ipv := singular_vals[1] <= np.prod(dim) * np.spacing(singular_vals[0]):
+        # function was called as part of its recursive algorithm (see below).
+        # The cutoff leaves room for the rounding error that `rho` already carries.
+        if ipv := second <= 1e-12 * singular_vals[0]:
             u_mat = u_mat * np.sqrt(singular_vals[0])
             vt_mat = vt_mat * np.sqrt(singular_vals[0])
             dec = [u_mat[:, 0], vt_mat[:, 0]]
@@ -138,12 +142,12 @@ def _operator_is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | No
         dim = np.array([dim, len(rho) / dim])
         dim[1] = np.round(dim[1])
 
-    num_sys = len(dim)
-
     # Allow the user to enter a vector for `dim` if `rho` is square.
     if min(dim.shape) == 1 or len(dim.shape) == 1:
         dim = dim.T.flatten()
         dim = np.array([dim, dim])
+
+    num_sys = dim.shape[1]
 
     op_1 = rho.reshape(int(np.prod(np.prod(dim))), 1)
     perm = swap(np.array(list(range(2 * num_sys))), [1, 2], [2, num_sys])
