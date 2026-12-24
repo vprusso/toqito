@@ -75,3 +75,29 @@ def test_petz_downarrow_returns_minus_inf_when_support_leaks_for_large_alpha():
     rho = np.kron(np.diag([1.0, 0.0]), np.diag([0.0, 1.0]))
     rho_b = np.array([[1.0, 0.0], [0.0, 0.0]])
     assert _petz_renyi_conditional_entropy_downarrow(rho, rho_b, alpha=2.0, dim_a=2) == float("-inf")
+
+
+@pytest.mark.parametrize("alpha", [0.05, 0.1, 5.0, 8.0, 10.0, 15.0, 20.0])
+@pytest.mark.parametrize("variant", ["downarrow", "uparrow"])
+def test_petz_renyi_conditional_entropy_extreme_alpha_product_state(alpha: float, variant: str):
+    """Extreme orders must not drop genuine small eigenvalues after raising to alpha (#2144)."""
+    rho = np.kron(np.eye(2) / 2, np.diag([0.95, 0.05]))
+    result = petz_renyi_conditional_entropy(rho, alpha, dim=2, variant=variant)
+    np.testing.assert_allclose(result, 1.0, atol=1e-8)
+
+
+def test_petz_renyi_conditional_entropy_uparrow_rank_deficient_rotated():
+    """Projecting Tr_A[rho^alpha] onto supp(rho_B) prevents kernel noise blow-up at large alpha (#2144)."""
+    theta = 0.7
+    rot = np.array([[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]])
+    rho_b = rot @ np.diag([1.0, 0.0]) @ rot.T
+    rho = np.kron(np.eye(2) / 2, rho_b)
+    result = petz_renyi_conditional_entropy(rho, 20.0, dim=2, variant="uparrow")
+    np.testing.assert_allclose(result, 1.0, atol=1e-8)
+
+
+@pytest.mark.parametrize("alpha", [np.inf, np.nan])
+def test_petz_renyi_conditional_entropy_rejects_non_finite_alpha(alpha: float):
+    """Non-finite orders raise ValueError (#2144)."""
+    with pytest.raises(ValueError, match="finite positive orders"):
+        petz_renyi_conditional_entropy(PRODUCT_STATE, alpha, dim=[2, 2])

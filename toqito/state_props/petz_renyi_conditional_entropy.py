@@ -3,7 +3,6 @@
 import numpy as np
 
 from toqito.matrix_ops.partial_trace import partial_trace
-from toqito.matrix_ops.psd_matrix_power import psd_matrix_power
 from toqito.matrix_ops.validate_bipartite_dim import validate_bipartite_dim
 from toqito.matrix_props import is_density
 from toqito.matrix_props.is_support_subset import is_support_subset
@@ -105,8 +104,8 @@ def petz_renyi_conditional_entropy(
     """
     if not is_density(rho):
         raise ValueError("Petz conditional Rényi entropy is only defined for density operators.")
-    if alpha <= 0:
-        raise ValueError("Petz conditional Rényi entropy is only defined for positive orders.")
+    if not np.isfinite(alpha) or alpha <= 0:
+        raise ValueError("Petz conditional Rényi entropy is only defined for finite positive orders.")
     if variant not in {"downarrow", "uparrow"}:
         raise ValueError("`variant` must be either 'downarrow' or 'uparrow'.")
 
@@ -116,7 +115,7 @@ def petz_renyi_conditional_entropy(
     if alpha == 1:
         return von_neumann_entropy(rho) - von_neumann_entropy(rho_b)
     if variant == "uparrow":
-        return _petz_renyi_conditional_entropy_uparrow(rho, alpha, dims)
+        return _petz_renyi_conditional_entropy_uparrow(rho, rho_b, alpha, dims)
     return _petz_renyi_conditional_entropy_downarrow(rho, rho_b, alpha, dims[0])
 
 
@@ -129,15 +128,53 @@ def _petz_renyi_conditional_entropy_downarrow(rho: np.ndarray, rho_b: np.ndarray
     if alpha > 1 and not is_support_subset(rho, sigma):
         return float("-inf")
 
-    trace_term = np.trace(psd_matrix_power(rho, alpha) @ psd_matrix_power(sigma, 1 - alpha))
-    trace_term = float(np.real_if_close(trace_term))
-    return -np.log2(trace_term) / (alpha - 1)
+    # Compute on the input supports with max-eigenvalue scaling so extreme alpha
+    # values do not drop genuine eigenvalues under a fixed post-power cutoff.
+    eig_r, vec_r = np.linalg.eigh((rho + rho.conj().T) / 2)
+    pos_r = eig_r > 1e-12 * max(eig_r[-1], 0.0)
+    r_vals = eig_r[pos_r]
+    r_vecs = vec_r[:, pos_r]
+    r_max = float(r_vals[-1])
+
+    eig_b, vec_b = np.linalg.eigh((rho_b + rho_b.conj().T) / 2)
+    pos_b = eig_b > 1e-12 * max(eig_b[-1], 0.0)
+    b_vals = eig_b[pos_b]
+    b_vecs = vec_b[:, pos_b]
+    b_max = float(b_vals[-1])
+
+    r_scaled = r_vals / r_max
+    b_scaled = b_vals / b_max
+    rho_alpha_scaled = (r_vecs * np.exp(alpha * np.log(r_scaled))) @ r_vecs.conj().T
+    rho_b_pow_scaled = (b_vecs * np.exp((1 - alpha) * np.log(b_scaled))) @ b_vecs.conj().T
+    trace_scaled = float(np.real(np.trace(rho_alpha_scaled @ np.kron(np.eye(dim_a), rho_b_pow_scaled))))
+    if trace_scaled <= 0:
+        return float("-inf")
+    log_trace = alpha * np.log(r_max) + (1 - alpha) * np.log(b_max) + np.log(trace_scaled)
+    return float(-log_trace / (np.log(2.0) * (alpha - 1)))
 
 
-def _petz_renyi_conditional_entropy_uparrow(rho: np.ndarray, alpha: float, dims: np.ndarray) -> float:
+def _petz_renyi_conditional_entropy_uparrow(
+    rho: np.ndarray, rho_b: np.ndarray, alpha: float, dims: np.ndarray
+) -> float:
     """Compute the uparrow Petz conditional Rényi entropy via the closed-form formula."""
-    rho_alpha = psd_matrix_power(rho, alpha)
-    traced = partial_trace(rho_alpha, [0], dims)
-    traced_power = psd_matrix_power(traced, 1 / alpha)
-    trace_term = float(np.real_if_close(np.trace(traced_power)))
-    return alpha * np.log2(trace_term) / (1 - alpha)
+    eig_r, vec_r = np.linalg.eigh((rho + rho.conj().T) / 2)
+    pos_r = eig_r > 1e-12 * max(eig_r[-1], 0.0)
+    r_vals = eig_r[pos_r]
+    r_vecs = vec_r[:, pos_r]
+    r_max = float(r_vals[-1])
+
+    # supp(Tr_A[rho^alpha]) == supp(rho_B), so projecting onto rho_B's support
+    # removes numerical kernel noise without dropping genuine small eigenvalues.
+    eig_b, vec_b = np.linalg.eigh((rho_b + rho_b.conj().T) / 2)
+    pos_b = eig_b > 1e-12 * max(eig_b[-1], 0.0)
+    u_b = vec_b[:, pos_b]
+
+    rho_alpha_scaled = (r_vecs * np.exp(alpha * np.log(r_vals / r_max))) @ r_vecs.conj().T
+    traced = partial_trace(rho_alpha_scaled, [0], dims)
+    traced_supp = u_b.conj().T @ traced @ u_b
+    traced_vals = np.linalg.eigvalsh((traced_supp + traced_supp.conj().T) / 2)
+    pos_t = traced_vals[traced_vals > 0]
+    log_t = np.log(pos_t) / alpha
+    log_t_max = float(np.max(log_t))
+    log_trace = np.log(r_max) + log_t_max + np.log(np.sum(np.exp(log_t - log_t_max)))
+    return float(alpha * log_trace / (np.log(2.0) * (1 - alpha)))

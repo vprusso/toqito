@@ -134,8 +134,8 @@ def sandwiched_renyi_conditional_entropy(
     """
     if not is_density(rho):
         raise ValueError("Sandwiched conditional Rényi entropy is only defined for density operators.")
-    if alpha <= 0:
-        raise ValueError("Sandwiched conditional Rényi entropy is only defined for positive orders.")
+    if not np.isfinite(alpha) or alpha <= 0:
+        raise ValueError("Sandwiched conditional Rényi entropy is only defined for finite positive orders.")
     if variant not in {"downarrow", "uparrow"}:
         raise ValueError("`variant` must be either 'downarrow' or 'uparrow'.")
 
@@ -169,11 +169,34 @@ def _sandwiched_renyi_conditional_entropy_downarrow(
         return float("-inf")
 
     sandwiched_power = (1 - alpha) / (2 * alpha)
-    sigma_power = psd_matrix_power(sigma, sandwiched_power)
-    sandwiched = sigma_power @ rho @ sigma_power
-    trace_term = np.trace(psd_matrix_power(sandwiched, alpha))
-    trace_term = float(np.real_if_close(trace_term))
-    return -np.log2(trace_term) / (alpha - 1)
+    # Determine supports once on rho and rho_b, then compute the non-zero
+    # eigenvalues of sigma^p @ rho @ sigma^p as squared singular values so
+    # extreme alpha values neither drop small eigenvalues nor square roundoff.
+    eig_r, vec_r = np.linalg.eigh((rho + rho.conj().T) / 2)
+    pos_r = eig_r > 1e-12 * max(eig_r[-1], 0.0)
+    r_vals = eig_r[pos_r]
+    r_vecs = vec_r[:, pos_r]
+    r_max = float(r_vals[-1])
+
+    eig_b, vec_b = np.linalg.eigh((rho_b + rho_b.conj().T) / 2)
+    pos_b = eig_b > 1e-12 * max(eig_b[-1], 0.0)
+    b_vals = eig_b[pos_b]
+    b_vecs = vec_b[:, pos_b]
+    b_max = float(b_vals[-1])
+
+    b_pow_scaled = (b_vals / b_max) ** sandwiched_power
+    left_factor = np.kron(np.eye(dim_a), (b_vecs * b_pow_scaled) @ b_vecs.conj().T)
+    k_mat = left_factor @ (r_vecs * np.sqrt(r_vals / r_max))
+    sv = np.linalg.svd(k_mat, compute_uv=False)
+    pos_sv = sv[sv > 0]
+    if pos_sv.size == 0:
+        return float("-inf")
+    log_sv = 2 * alpha * np.log(pos_sv)
+    log_sv_max = float(np.max(log_sv))
+    log_trace = (
+        alpha * np.log(r_max) + (1 - alpha) * np.log(b_max) + log_sv_max + np.log(np.sum(np.exp(log_sv - log_sv_max)))
+    )
+    return float(-log_trace / (np.log(2.0) * (alpha - 1)))
 
 
 def _sandwiched_renyi_conditional_entropy_uparrow(

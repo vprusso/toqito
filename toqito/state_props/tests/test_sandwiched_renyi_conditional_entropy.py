@@ -147,3 +147,18 @@ def test_sandwiched_downarrow_returns_minus_inf_when_support_leaks_for_large_alp
     rho = np.kron(np.diag([1.0, 0.0]), np.diag([0.0, 1.0]))
     rho_b = np.array([[1.0, 0.0], [0.0, 0.0]])
     assert _sandwiched_renyi_conditional_entropy_downarrow(rho, rho_b, alpha=2.0, dim_a=2) == float("-inf")
+
+
+@pytest.mark.parametrize("alpha", [0.05, 0.1, 0.2, 5.0, 10.0, 20.0])
+def test_sandwiched_renyi_conditional_entropy_extreme_alpha_product_state(alpha: float):
+    """Extreme orders must not drop genuine small eigenvalues in the sandwich product (#2144)."""
+    rho = np.kron(np.eye(2) / 2, np.diag([0.95, 0.05]))
+    result = sandwiched_renyi_conditional_entropy(rho, alpha, dim=2, variant="downarrow")
+    np.testing.assert_allclose(result, 1.0, atol=1e-8)
+
+
+@pytest.mark.parametrize("alpha", [np.inf, np.nan])
+def test_sandwiched_renyi_conditional_entropy_rejects_non_finite_alpha(alpha: float):
+    """Non-finite orders raise ValueError (#2144)."""
+    with pytest.raises(ValueError, match="finite positive orders"):
+        sandwiched_renyi_conditional_entropy(PRODUCT_STATE, alpha, dim=[2, 2])
