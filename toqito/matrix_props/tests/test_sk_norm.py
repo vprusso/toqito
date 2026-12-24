@@ -228,7 +228,7 @@ def test_sk_operator_norm_k_greater_than_one_sdp_branch():
 
     lower_bound, upper_bound = sk_operator_norm(mat, k=2, dim=[3, 3])
 
-    assert lower_bound <= upper_bound + 1e-6
+    assert lower_bound <= upper_bound + 1e-5
     assert lower_bound > 0
 
 

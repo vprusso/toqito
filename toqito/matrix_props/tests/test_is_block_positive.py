@@ -108,6 +108,25 @@ def test_is_block_positive_raises_when_bounds_inconclusive(monkeypatch):
         is_block_positive(swap_operator(3), k=1, rtol=1e-5)
 
 
+def test_is_block_positive_symmetric_k_block_and_inconclusive():
+    """2-block positivity holds under party swap, and inconclusive bounds raise RuntimeError (#2151)."""
+    s_sq = np.array([0.3, 0.3, 0.4])
+    psi = np.zeros(9)
+    psi[[0, 4, 8]] = np.sqrt(s_sq)
+    x_mat = 2 * np.kron(np.eye(3), np.diag(s_sq)) - np.outer(psi, psi)
+
+    assert is_block_positive(x_mat, k=2)
+    assert is_block_positive(swap(x_mat, [1, 2], [3, 3]), k=2)
+
+    for kwargs in (
+        {"mat": swap_operator(3), "effort": 0},
+        {"mat": choi(), "effort": 1},
+        {"mat": choi(), "rtol": 1e-6},
+    ):
+        with pytest.raises(RuntimeError, match="Unable to determine k-block positivity"):
+            is_block_positive(**kwargs)
+
+
 def test_is_block_positive_numpy_integer_dim():
     """A NumPy integer `dim` gives the same result as a Python integer."""
     mat = swap_operator(2)

@@ -104,7 +104,7 @@ def is_block_positive(
     if upper_bound <= op_norm * (1 + rtol):
         return True
     # not block positive
-    if lower_bound >= op_norm * (1 - rtol):
+    if lower_bound > op_norm * (1 + rtol):
         return False
 
     raise RuntimeError(
