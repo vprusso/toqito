@@ -82,3 +82,26 @@ def test_pretty_bad_measurement_invalid_inputs():
         pretty_bad_measurement([rho0])
     with pytest.raises(ValueError, match="nonnegative"):
         pretty_bad_measurement([rho0, rho1], [-0.5, 1.5])
+
+
+def _nearly_parallel_pair(angle=1e-4):
+    """Two pure states that span the qubit space but are almost parallel."""
+    return [np.array([[1.0], [0.0]]), np.array([[np.cos(angle)], [np.sin(angle)]])]
+
+
+@pytest.mark.parametrize(
+    "states",
+    [
+        # States that do not span the space.
+        [basis(3, 0), basis(3, 1)],
+        [basis(4, 0), basis(4, 0), basis(4, 2)],
+        # States that span the space, but whose average has a small eigenvalue.
+        _nearly_parallel_pair(),
+    ],
+)
+def test_pbm_is_povm(states):
+    """The operators are positive semidefinite and sum to the identity."""
+    operators = pretty_bad_measurement(states)
+    for operator in operators:
+        assert np.linalg.eigvalsh(operator).min() > -1e-7
+    np.testing.assert_allclose(sum(operators), np.identity(len(states[0])), atol=1e-7)

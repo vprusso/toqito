@@ -6,7 +6,7 @@ from toqito.measurements import pretty_good_measurement
 
 
 def pretty_bad_measurement(
-    states: list[np.ndarray], probs: list[float] | None = None, tol: float = 1e-8
+    states: list[np.ndarray], probs: list[float] | None = None, tol: float | None = None
 ) -> list[np.ndarray]:
     r"""Return the set of pretty bad measurements from a set of vectors and corresponding probabilities.
 
@@ -30,7 +30,8 @@ def pretty_bad_measurement(
     Args:
         states: A collection of states provided as either vectors or density matrices.
         probs: A set of fixed probabilities for each quantum state. If not provided, a uniform distribution is assumed.
-        tol: A tolerance value for numerical comparisons.
+        tol: Eigenvalue cutoff passed on to `pretty_good_measurement`. If not provided, the cutoff is relative to the
+            largest eigenvalue of the average state.
 
     Returns:
         A list of POVM operators for the PBM.
