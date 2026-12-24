@@ -189,6 +189,15 @@ class TestExtendedNonlocalGame(unittest.TestCase):
             with pytest.raises(ValueError, match="did not solve successfully"):
                 bb84.quantum_value_lower_bound(iters=1)
 
+    def test_chsh_nonsignaling_value_with_scalar_referee(self):
+        """CHSH with a one-dimensional referee is an ordinary real nonlocal game."""
+        prob_mat = np.full((2, 2), 0.25)
+        a, b, x, y = np.indices((2, 2, 2, 2))
+        pred_mat = ((a ^ b) == x * y).astype(float)[np.newaxis, np.newaxis]
+        game = ExtendedNonlocalGame(prob_mat, pred_mat)
+
+        self.assertAlmostEqual(game.nonsignaling_value(), 1.0, delta=1e-4)
+
     def test_bb84_nonsignaling_value(self):
         """Calculate the non-signaling value of the BB84 game."""
         prob_mat, pred_mat = self.bb84_extended_nonlocal_game()
