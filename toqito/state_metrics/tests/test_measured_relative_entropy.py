@@ -150,3 +150,35 @@ def test_measured_relative_entropy_support_not_contained():
     sigma = np.diag([1.0, 0.0])
     with pytest.raises(ValueError, match="support of rho is not contained in the support of sigma"):
         measured_relative_entropy(rho, sigma, eps)
+
+
+@pytest.mark.parametrize("q", [1e-2, 1e-3])
+def test_measured_relative_entropy_small_sigma_eigenvalue(q):
+    """Small eigenvalues of sigma still satisfy the requested error bound (#2163)."""
+    rho = np.eye(2) / 2
+    sigma = np.diag([1 - q, q])
+    expected = 0.5 * np.log(0.5 / (1 - q)) + 0.5 * np.log(0.5 / q)
+    assert measured_relative_entropy(rho, sigma, eps) == pytest.approx(expected, abs=eps)
+
+
+@pytest.mark.parametrize("scale", [1e-3, 1e-12])
+def test_measured_relative_entropy_unnormalized_sigma(scale):
+    """Scaling sigma by c shifts the measured relative entropy by -ln(c) (#2163)."""
+    rho = np.eye(2) / 2
+    sigma = np.diag([0.7, 0.3])
+    shift = measured_relative_entropy(rho, scale * sigma, eps) - measured_relative_entropy(rho, sigma, eps)
+    assert shift == pytest.approx(-np.log(scale), abs=eps)
+
+
+def test_measured_relative_entropy_tight_eps():
+    """Tighter eps scales the solver tolerances instead of capping at 1e-6 (#2163)."""
+    rho = np.eye(2) / 2
+    sigma = np.diag([0.7, 0.3])
+    expected = 0.5 * np.log(0.5 / 0.7) + 0.5 * np.log(0.5 / 0.3)
+    assert measured_relative_entropy(rho, sigma, 1e-10) == pytest.approx(expected, abs=1e-8)
+
+
+def test_measured_relative_entropy_zero_sigma_raises():
+    """A zero sigma matrix has trivial support and raises ValueError (#2163)."""
+    with pytest.raises(ValueError, match="support of rho is not contained in the support of sigma"):
+        measured_relative_entropy(np.eye(2) / 2, np.zeros((2, 2)), eps)

@@ -107,6 +107,14 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
         raise ValueError("Measured relative entropy is only defined if sigma is positive semi-definite.")
     if np.array_equal(rho, sigma):
         return 0
+    # Normalize sigma so its trace is 1; D^M(rho || c * sigma) = D^M(rho || sigma) - ln(c).
+    trace_sigma = float(np.trace(sigma).real)
+    if trace_sigma <= 0:
+        raise ValueError(
+            "Measured relative entropy is infinite because the support of rho is not contained in the support of sigma."
+        )
+    sigma = sigma / trace_sigma
+    log_trace_shift = np.log(trace_sigma)
     rho, sigma = _restrict_to_support(rho, sigma)
     n = len(rho)
     m, k = _find_mk(rho, sigma, eps)
@@ -135,6 +143,8 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
         + [tblocks[j] >> 0 for j in range(m)]
     )
 
+    min_eig_sigma = float(np.min(np.linalg.eigvalsh((sigma + sigma.conj().T) / 2)))
+    solver_tol = max(1e-12, min(1e-6, eps / 100, eps * min_eig_sigma / 10))
     rho = cvx.Constant(rho)
     sigma = cvx.Constant(sigma)
     obj = cvx.Maximize(cvx.real(cvx.trace(theta @ rho) - cvx.trace(w @ sigma) + 1))
@@ -142,8 +152,14 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
     # When rho is rank deficient the optimal omega has eigenvalues of order eps, and SCS with Anderson
     # acceleration can stall on the resulting flat direction. Plain ADMM at a tolerance below the
     # quadrature error converged on every such instance tried.
-    problem.solve(solver=cvx.SCS, eps_abs=1e-6, eps_rel=1e-6, acceleration_lookback=0, verbose=False)
-    return obj.value
+    problem.solve(
+        solver=cvx.SCS,
+        eps_abs=solver_tol,
+        eps_rel=solver_tol,
+        acceleration_lookback=0,
+        verbose=False,
+    )
+    return obj.value - log_trace_shift
 
 
 def _restrict_to_support(rho: np.ndarray, sigma: np.ndarray, tol: float = 1e-9) -> tuple[np.ndarray, np.ndarray]:
@@ -157,7 +173,8 @@ def _restrict_to_support(rho: np.ndarray, sigma: np.ndarray, tol: float = 1e-9) 
     """
     eig_rho, vec_rho = np.linalg.eigh(rho)
     eig_sigma, vec_sigma = np.linalg.eigh(sigma)
-    kernel = eig_sigma <= tol
+    sigma_tol = tol * max(float(eig_sigma.max()), 0.0) if eig_sigma.size else tol
+    kernel = eig_sigma <= sigma_tol
     if not kernel.any():
         return rho, sigma
     weights = eig_rho @ np.abs(vec_rho.conj().T @ vec_sigma) ** 2
