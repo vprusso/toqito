@@ -34,7 +34,7 @@ def schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = Non
     `sqrt(len(vec))`.
 
     The dimension may be specified by the 1-by-2 vector `dim` and the rank in that case is
-    determined as the number of Schmidt coefficients larger than `tol`.
+    determined with `numpy.linalg.matrix_rank`, which uses its default tolerance.
 
     Args:
         rho: A bipartite state vector (flat, row, or column) or an operator.

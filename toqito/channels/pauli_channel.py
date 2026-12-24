@@ -24,7 +24,7 @@ def pauli_channel(prob: int | np.ndarray, return_kraus_ops: bool = False) -> np.
     For example, when \(q = 2\),
 
     \(P_{0} = I \otimes I\), \(P_{1} = I \otimes X\), \(P_{2} = I \otimes Y\), \(P_{3} = I \otimes Z\),
-    \(P_{4} = X \otimes I\), \(P_{5} = X \otimes Y , \ldots P_{15} = Z \otimes Z\)
+    \(P_{4} = X \otimes I\), \(P_{5} = X \otimes X , \ldots P_{15} = Z \otimes Z\)
 
     If `prob` is a scalar, it generates a random `prob`-qubit Pauli channel.
     The length of the probability vector (if provided) must be \(4^q\) for some

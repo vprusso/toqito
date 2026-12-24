@@ -29,7 +29,7 @@ def vec(mat: np.ndarray) -> np.ndarray:
     More formally, the vec operation is defined by
 
     \[
-        \text{vec}(E_{a,b}) = e_a \otimes e_b
+        \text{vec}(E_{a,b}) = e_b \otimes e_a
     \]
 
     for all \(a\) and \(b\) where

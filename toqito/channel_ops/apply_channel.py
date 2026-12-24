@@ -14,14 +14,14 @@ def apply_channel(mat: np.ndarray, phi_op: np.ndarray | list[list[np.ndarray]]) 
 
     \[
         \Phi(X) = \text{Tr}_{\mathcal{X}} \left(J(\Phi)
-        \left(\mathbb{I}_{\mathcal{Y}} \otimes X^{T}\right)\right),
+                \left(X^{T} \otimes \mathbb{I}_{\mathcal{Y}}\right)\right),
     \]
 
     where
 
     \[
         J(\Phi): \text{T}(\mathcal{X}, \mathcal{Y}) \rightarrow
-        \text{L}(\mathcal{Y} \otimes \mathcal{X})
+        \text{L}(\mathcal{X} \otimes \mathcal{Y})
     \]
 
     is the Choi representation of \(\Phi\).

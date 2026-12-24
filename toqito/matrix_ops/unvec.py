@@ -25,10 +25,10 @@ def unvec(vector: np.ndarray, shape: list[int] | None = None) -> np.ndarray:
         \end{pmatrix}
     \]
 
-    More formally, the vec operation is defined by
+    More formally, the unvec operation is defined by
 
     \[
-        \text{unvec}(e_a \otimes e_b) = E_{a,b}
+        \text{unvec}(e_b \otimes e_a) = E_{a,b}
     \]
 
     for all \(a\) and \(b\) where

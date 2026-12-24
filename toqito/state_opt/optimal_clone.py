@@ -52,7 +52,7 @@ def optimal_clone(
         states: A list of states provided as either matrices or vectors.
         probs: Respective list of probabilities each state is selected.
         num_reps: Number of parallel repetitions to perform.
-        strategy: Boolean that denotes whether to return strategy.
+        strategy: If True, solve the primal problem. If False, solve the dual problem. Only the value is returned.
 
     Returns:
         The optimal probability with of counterfeiting quantum money.

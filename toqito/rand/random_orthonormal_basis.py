@@ -6,9 +6,10 @@ from toqito.rand import random_unitary
 
 
 def random_orthonormal_basis(dim: int, is_real: bool = False, seed: int | None = None) -> list[np.ndarray]:
-    r"""Generate a real random orthonormal basis of given dimension \(d\).
+    r"""Generate a random orthonormal basis of given dimension \(d\).
 
-    The basis is generated from the columns of a random unitary matrix of the same dimension
+    The basis is complex by default and real when `is_real` is True. It is generated
+    from the columns of a random unitary matrix of the same dimension
     as the columns of a unitary matrix typically form an orthonormal basis [@se1688950].
 
     Args:
