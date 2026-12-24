@@ -59,3 +59,9 @@ def test_perfect_matchings_num_6():
 def test_perfect_matchings_numpy_integer():
     """A NumPy integer gives the same result as a Python integer."""
     np.testing.assert_array_equal(perfect_matchings(np.int64(4)), perfect_matchings(4))
+
+
+def test_perfect_matchings_empty():
+    """There is exactly one perfect matching of no objects, the empty one."""
+    assert perfect_matchings(0).shape == (1, 0)
+    assert perfect_matchings([]).shape == (1, 0)
