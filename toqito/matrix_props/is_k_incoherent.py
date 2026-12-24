@@ -26,8 +26,7 @@ def is_k_incoherent(mat: np.ndarray, k: int, rtol: float = 1e-05, atol: float = 
 
     The function first handles trivial cases. Then it computes the comparison matrix (via
     [`comparison()`][toqito.matrices.comparison.comparison]) and performs further tests based on the trace of \(mat^2\)
-    and a dephasing channel. If no decision is reached, the function recurses by checking incoherence for k-1.  Finally,
-    if still indeterminate, an SDP is formulated to decide incoherence.
+    and a dephasing channel. If no decision is reached, an SDP is formulated to decide incoherence.
 
     Args:
         mat: Density matrix to test.
@@ -92,11 +91,6 @@ def is_k_incoherent(mat: np.ndarray, k: int, rtol: float = 1e-05, atol: float = 
     # [@johnston2022absolutely] (8): For k > 2, check if the purity is at most 1 / (d - 1).
     if k > 2 and np.linalg.norm(mat) ** 2 <= 1 / (d - 1):
         return True
-
-    # Hierarchical recursion: for k >= 2 check incoherence for k-1.
-    rec = is_k_incoherent(mat, k - 1, rtol=rtol, atol=atol)
-    if rec is not None and rec is not False:
-        return rec
 
     # Fallback: use an SDP to decide incoherence.
     # We follow the MATLAB method via projections onto k-element subsets.
