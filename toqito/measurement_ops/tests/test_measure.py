@@ -193,3 +193,12 @@ def test_measure_stacked_array_completeness_failure():
     measurements = np.array([np.diag([1.0, 0.0]), np.diag([1.0, 0.0])])
     with pytest.raises(ValueError, match="Kraus operators do not satisfy completeness relation"):
         measure(state, measurements)
+
+
+@pytest.mark.parametrize("state_update", [False, True])
+def test_measure_completeness_uses_requested_tolerance(state_update):
+    """A Kraus operator exceeding the requested tolerance is rejected."""
+    rho = np.eye(2) / 2
+    operators = [np.sqrt(1 + 5e-6) * np.eye(2)]
+    with pytest.raises(ValueError, match="completeness relation"):
+        measure(rho, operators, tol=1e-12, state_update=state_update)
