@@ -29,14 +29,7 @@ def test_tile(tile_idx, expected_result):
     np.testing.assert_array_equal(tile(tile_idx), expected_result)
 
 
-@pytest.mark.parametrize(
-    "tile_idx",
-    [
-        # Invalid idx.
-        (5, 1 / np.sqrt(2) * np.kron(e_0, (e_0 - e_1))),
-    ],
-)
-def test_tile_invalid(tile_idx):
-    """Ensures that an integer above 4 is error-checked."""
+def test_tile_invalid():
+    """The first integer beyond the five valid tile indices must raise."""
     with np.testing.assert_raises(ValueError):
-        tile(tile_idx)
+        tile(5)
