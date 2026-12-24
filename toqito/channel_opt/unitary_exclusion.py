@@ -71,7 +71,7 @@ def unitary_exclusion(
         ValueError: If fewer than 2 unitaries are provided.
         ValueError: If any provided matrix is not unitary.
         ValueError: If the unitaries do not all have the same dimension.
-        ValueError: If the probe length is not a positive multiple of the unitary dimension.
+        ValueError: If the probe length is not a positive multiple of the unitary dimension or it has non-unit norm.
 
     Examples:
         The three Pauli matrices are antidistinguishable when probed with the maximally entangled
@@ -136,6 +136,9 @@ def unitary_exclusion(
         raise ValueError(
             f"The probe length ({probe_vec.shape[0]}) must be a positive multiple of the unitary dimension ({dim})."
         )
+
+    if not np.isclose(np.linalg.norm(probe_vec), 1.0, rtol=0, atol=1e-8):
+        raise ValueError("The probe must have unit norm.")
 
     output_states = [(np.kron(np.eye(dim_ancilla), unitary) @ probe_vec).reshape(-1, 1) for unitary in unitaries]
     return state_exclusion(
