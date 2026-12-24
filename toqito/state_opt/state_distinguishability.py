@@ -403,7 +403,7 @@ def _min_error_dual(
     sense: str = "max",
     solver: str = "cvxopt",
     **kwargs,
-) -> tuple[float, list[picos.HermitianVariable]]:
+) -> tuple[float, list[np.ndarray]]:
     """Find the dual problem for the minimum-error quantum state discrimination SDP.
 
     The ``sense`` argument selects the objective sense: ``"max"`` for minimum-error
@@ -428,7 +428,8 @@ def _min_error_dual(
         problem.set_objective("max", picos.trace(y_var))
     solution = _solve_problem(problem, solver, primals=None, **kwargs)
 
-    measurements = [problem.get_constraint(k).dual for k in range(n)]
+    # picos returns the dual of a complex constraint as the conjugate of the measurement operator.
+    measurements = [np.array(problem.get_constraint(k).dual).conj() for k in range(n)]
 
     return solution.value, measurements
 
@@ -730,5 +731,6 @@ def _ppt_dual(
     problem.set_objective("min", picos.trace(y_var))
     solution = _solve_problem(problem, solver, **kwargs)
 
-    measurements = [problem.get_constraint(k).dual for k in range(len(vectors))]
+    # picos returns the dual of a complex constraint as the conjugate of the measurement operator.
+    measurements = [np.array(problem.get_constraint(k).dual).conj() for k in range(len(vectors))]
     return solution.value, measurements

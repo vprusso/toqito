@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from toqito.matrix_ops._vectors import _to_flat_vectors
+
 
 def is_tight_frame(vectors: list[np.ndarray], tol: float = 1e-8) -> bool:
     r"""Check if a set of vectors constitutes a tight frame.
@@ -17,7 +19,8 @@ def is_tight_frame(vectors: list[np.ndarray], tol: float = 1e-8) -> bool:
     called the *frame bound* and equals \(n/d\) when the vectors all have unit norm.
 
     Args:
-        vectors: A list of 1D numpy arrays (vectors) of the same dimension.
+        vectors: A list of vectors of the same dimension. Each vector may be a column of shape `(n, 1)`, a row of
+            shape `(1, n)`, or a 1-D array of shape `(n,)`.
         tol: Numerical tolerance for the comparison. Default 1e-8.
 
     Returns:
@@ -54,12 +57,14 @@ def is_tight_frame(vectors: list[np.ndarray], tol: float = 1e-8) -> bool:
     if not vectors:
         raise ValueError("At least one vector must be provided.")
 
-    dim = vectors[0].shape[0]
-    if any(v.shape[0] != dim for v in vectors):
+    # Read the dimension from the flattened vectors so that a row vector of shape `(1, n)` has dimension `n`, not 1.
+    flat_vectors = _to_flat_vectors(vectors)
+    dim = flat_vectors[0].size
+    if any(v.size != dim for v in flat_vectors):
         raise ValueError("All vectors must have the same dimension.")
 
     # Compute the frame operator S = sum_i v_i v_i^* = V V^* where V stacks the vectors as columns.
-    v_mat = np.column_stack([v.reshape(-1) for v in vectors])
+    v_mat = np.column_stack(flat_vectors)
     frame_op = v_mat @ v_mat.conj().T
 
     # A tight frame requires S = A * I for some scalar A > 0.

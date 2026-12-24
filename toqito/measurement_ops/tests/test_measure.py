@@ -165,3 +165,31 @@ def test_measure_invalid_density_matrix():
 
     with pytest.raises(ValueError, match="Input must be a valid density matrix"):
         measure(invalid_state, measurement)
+
+
+@pytest.mark.parametrize("state_update", [True, False])
+def test_measure_stacked_array_matches_list(state_update):
+    """A 3-D array of operators gives the same outcomes as the list of its slices."""
+    hadamard = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+    kraus = [np.diag([1.0, 0.0]) @ hadamard, np.diag([0.0, 1.0]) @ hadamard]
+    state = np.array([[0.75, 0.25], [0.25, 0.25]])
+
+    from_list = measure(state, kraus, state_update=state_update)
+    from_array = measure(state, np.array(kraus), state_update=state_update)
+
+    assert len(from_array) == len(from_list) == 2
+    if state_update:
+        for (arr_p, arr_post), (list_p, list_post) in zip(from_array, from_list):
+            assert np.isclose(arr_p, list_p)
+            np.testing.assert_allclose(arr_post, list_post)
+        assert np.isclose(from_array[0][0], 0.75)
+    else:
+        np.testing.assert_allclose(from_array, [0.75, 0.25])
+
+
+def test_measure_stacked_array_completeness_failure():
+    """A 3-D array of operators is checked for completeness like a list."""
+    state = np.array([[0.5, 0.5], [0.5, 0.5]])
+    measurements = np.array([np.diag([1.0, 0.0]), np.diag([1.0, 0.0])])
+    with pytest.raises(ValueError, match="Kraus operators do not satisfy completeness relation"):
+        measure(state, measurements)

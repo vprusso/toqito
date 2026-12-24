@@ -77,7 +77,7 @@ def has_symmetric_inner_extension(
 
     if dim is None:
         dim_val = int(np.round(np.sqrt(len_mat)))
-    elif isinstance(dim, int):
+    elif isinstance(dim, (int, np.integer)):
         dim_val = dim
     else:
         dim_val = None

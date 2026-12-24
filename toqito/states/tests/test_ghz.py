@@ -145,3 +145,12 @@ def test_ghz_exact_values_and_dtype():
     res = ghz(2, 3, [1, 0])
     assert res.dtype == np.array([1, 0]).dtype
     assert np.array_equal(res, np.array([[1], [0], [0], [0], [0], [0], [0], [0]]))
+
+
+@pytest.mark.parametrize("coeff", [[0.70711, 0.70711], [1e-9, 1e-9]])
+def test_ghz_normalizes_nearly_normalized_and_small_coeff(coeff):
+    """Coefficients whose norm is close to 1 or to 0, but not equal, are still normalized."""
+    res = ghz(2, 3, coeff)
+    expected = np.zeros((8, 1))
+    expected[[0, 7], 0] = 1 / np.sqrt(2)
+    np.testing.assert_allclose(res, expected, rtol=0, atol=1e-15)

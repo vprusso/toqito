@@ -64,7 +64,7 @@ def is_block_positive(
     # Set default dimension if none was provided.
     if dim is None:
         dim_val = int(np.round(np.sqrt(dim_xy)))
-    elif isinstance(dim, int):
+    elif isinstance(dim, (int, np.integer)):
         dim_val = dim
     else:
         dim_val = None

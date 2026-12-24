@@ -178,3 +178,15 @@ def test_permute_systems_row_vector_with_explicit_dim():
         ),
         np.array([0, 4, 1, 5, 2, 6, 3, 7]),
     )
+
+
+def test_permute_systems_infers_dim_from_inexact_root():
+    """`64 ** (1 / 3)` is slightly below 4, and must still give three subsystems of dimension 4."""
+    mat = np.arange(64 * 64).reshape(64, 64)
+    np.testing.assert_array_equal(permute_systems(mat, [1, 2, 0]), permute_systems(mat, [1, 2, 0], [4, 4, 4]))
+
+
+def test_permute_systems_cannot_infer_dim():
+    """Raise when the size is not a perfect power, rather than returning a smaller matrix."""
+    with np.testing.assert_raises_regex(ValueError, "Cannot infer equal subsystem dimensions"):
+        permute_systems(np.eye(8), [1, 0])

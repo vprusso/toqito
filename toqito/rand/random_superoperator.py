@@ -68,7 +68,7 @@ def random_superoperator(
         ```
 
     """
-    if isinstance(dim, int):
+    if isinstance(dim, (int, np.integer)):
         dim_in, dim_out = dim, dim
     elif isinstance(dim, list) and len(dim) == 2:
         dim_in, dim_out = dim

@@ -77,9 +77,18 @@ def test_w_state_exact_values_and_dtype():
         (1, None),
         # Length of coefficient list needs to be equal to number of qubits.
         (4, [1, 2, 3]),
+        # Zero-norm coefficients.
+        (3, [0, 0, 0]),
     ],
 )
 def test_w_state_invalid(idx, coeff):
     """Test function works as expected for an invalid input."""
     with np.testing.assert_raises(ValueError):
         w_state(idx, coeff)
+
+
+@pytest.mark.parametrize("coeff", [[0.70711, 0.70711], [1e-9, 1e-9]])
+def test_w_state_normalizes_nearly_normalized_and_small_coeff(coeff):
+    """Coefficients whose norm is close to 1 or to 0, but not equal, are still normalized."""
+    res = w_state(2, coeff)
+    np.testing.assert_allclose(res, np.array([[0], [1], [1], [0]]) / np.sqrt(2), rtol=0, atol=1e-15)

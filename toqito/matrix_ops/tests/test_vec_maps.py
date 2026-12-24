@@ -18,7 +18,7 @@ def test_vec_partial_trace(sys):
     np.testing.assert_allclose((vec_map @ mat.ravel()).reshape(out_dim, out_dim), partial_trace(mat, sys, dims))
 
 
-@pytest.mark.parametrize("sys", [0, 1, 2, 3])
+@pytest.mark.parametrize("sys", [0, 1, 2, 3, np.int64(1)])
 def test_vec_partial_transpose_perm(sys):
     """The vectorized partial transpose agrees with `partial_transpose`."""
     dims = [2, 3, 2, 3]

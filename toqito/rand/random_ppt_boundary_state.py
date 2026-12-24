@@ -2,8 +2,8 @@
 
 import numpy as np
 
+from toqito.matrix_ops import partial_transpose
 from toqito.rand._ppt_sampling import _check_dims, _rejection_sample
-from toqito.state_props.is_ppt import is_ppt
 
 
 def random_ppt_boundary_state(
@@ -55,7 +55,8 @@ def random_ppt_boundary_state(
     npt_state = _rejection_sample(dims, False, max_draws, gen)
     for _ in range(num_steps):
         midpoint = (ppt_state + npt_state) / 2
-        if is_ppt(midpoint, dim=[dim_a, dim_b]):
+        # is_ppt accepts slightly negative eigenvalues, and the bisection would converge to that tolerance instead of 0.
+        if np.linalg.eigvalsh(partial_transpose(midpoint, [1], [dim_a, dim_b])).min() >= 0:
             ppt_state = midpoint
         else:
             npt_state = midpoint

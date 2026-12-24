@@ -282,3 +282,12 @@ def test_symmetric_extension_hierarchy_dim_as_sequence():
     sequence_dim = symmetric_extension_hierarchy(states=states, probs=[0.5, 0.5], level=1, dim=[2, 2])
 
     assert np.isclose(scalar_dim, sequence_dim)
+
+
+def test_symmetric_extension_hierarchy_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    states = [bell(0), bell(1)]
+    numpy_dim = symmetric_extension_hierarchy(states=states, probs=None, level=1, dim=np.int64(2))
+    python_dim = symmetric_extension_hierarchy(states=states, probs=None, level=1, dim=2)
+
+    assert np.isclose(numpy_dim, python_dim)

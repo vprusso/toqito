@@ -37,3 +37,8 @@ def test_validate_bipartite_dim_invalid(rho, dim, msg):
     """Invalid dimension specifications raise a clear ValueError."""
     with pytest.raises(ValueError, match=msg):
         validate_bipartite_dim(rho, dim)
+
+
+def test_validate_bipartite_dim_numpy_integer_dim():
+    """A NumPy integer `dim` gives the same result as a Python integer."""
+    np.testing.assert_array_equal(validate_bipartite_dim(np.eye(6), np.int64(2)), [2, 3])

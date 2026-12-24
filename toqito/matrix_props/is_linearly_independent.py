@@ -2,12 +2,15 @@
 
 import numpy as np
 
+from toqito.matrix_ops._vectors import _to_flat_vectors
+
 
 def is_linearly_independent(vectors: list[np.ndarray]) -> bool:
     r"""Check if set of vectors are linearly independent [@wikipedialinearindependence].
 
     Args:
-        vectors: Vectors to check the linear independence of.
+        vectors: Vectors to check the linear independence of. Each vector may be a column of shape `(n, 1)`, a row
+            of shape `(1, n)`, or a 1-D array of shape `(n,)`.
 
     Returns:
         Return `True` if vectors are linearly independent `False` otherwise.
@@ -42,4 +45,5 @@ def is_linearly_independent(vectors: list[np.ndarray]) -> bool:
 
     """
     # Check if the rank of the matrix equals the number of vectors.
-    return bool(np.linalg.matrix_rank(np.column_stack(vectors)) == len(vectors))
+    # Flattening first keeps a row vector of shape `(1, n)` from being stacked as `n` separate columns.
+    return bool(np.linalg.matrix_rank(np.column_stack(_to_flat_vectors(vectors))) == len(vectors))
