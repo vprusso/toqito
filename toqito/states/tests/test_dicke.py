@@ -48,6 +48,15 @@ def test_dicke_state(num_qubit, num_excited, expected_state):
     assert np.allclose(result, expected_state, atol=1e-6), f"Result: {result} does not match expected: {expected_state}"
 
 
+@pytest.mark.parametrize("num_qubit", range(1, 7))
+def test_dicke_states_have_fixed_hamming_weight(num_qubit):
+    """The entry at each index is 1 / sqrt(C(n, k)) if the index has k ones in binary, and 0 otherwise."""
+    weights = np.array([format(index, "b").count("1") for index in range(2**num_qubit)])
+    for num_excited in range(num_qubit + 1):
+        support = weights == num_excited
+        np.testing.assert_allclose(dicke(num_qubit, num_excited), support / np.sqrt(support.sum()))
+
+
 @pytest.mark.parametrize(
     "num_qubit, num_excited, expected_dm_shape",
     [
