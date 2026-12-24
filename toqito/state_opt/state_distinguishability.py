@@ -716,7 +716,7 @@ def _ppt_dual(
     **kwargs,
 ):
     """Semidefinite program with PPT constraints (dual problem)."""
-    d = vectors[0].shape[0]
+    d = calculate_vector_matrix_dimension(vectors[0])
 
     if strategy != "min_error":
         raise ValueError("Only min_error strategy is supported for PPT dual.")

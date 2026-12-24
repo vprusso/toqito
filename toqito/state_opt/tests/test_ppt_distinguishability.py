@@ -303,3 +303,17 @@ def test_ppt_state_distinguishability_invalid_strategy(
             solver=solver,
             primal_dual=primal_dual,
         )
+
+
+@pytest.mark.parametrize("shape", [(-1, 1), (1, -1), (-1,)])
+@pytest.mark.parametrize("primal_dual", ["primal", "dual"])
+def test_ppt_distinguishability_accepts_any_vector_shape(shape, primal_dual):
+    """Row vectors and 1-D arrays give the same value as column vectors."""
+    value, _ = state_distinguishability(
+        vectors=[bell(i).reshape(shape) for i in range(4)],
+        measurement="ppt",
+        subsystems=[0],
+        dimensions=[2, 2],
+        primal_dual=primal_dual,
+    )
+    assert np.isclose(value, 1 / 2, atol=1e-3)

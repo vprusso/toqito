@@ -18,8 +18,8 @@ def majorizes(a_var: np.ndarray | list[int], b_var: np.ndarray | list[int]) -> b
     This function was adapted from the QETLAB package [@qetlablink].
 
     Args:
-        a_var: Matrix or vector provided as list or np.array.
-        b_var: Matrix or vector provided as list or np.array.
+        a_var: Matrix or vector provided as list or np.array. A vector can be 1-D, a column, or a row.
+        b_var: Matrix or vector provided as list or np.array. A vector can be 1-D, a column, or a row.
 
     Returns:
         Return `True` if `a_var` majorizes `b_var` and `False` otherwise.
@@ -52,24 +52,8 @@ def majorizes(a_var: np.ndarray | list[int], b_var: np.ndarray | list[int]) -> b
         ```
 
     """
-    # If input if provided as list, convert to np.array.
-    if isinstance(a_var, list):
-        a_var = np.array(a_var)
-    if isinstance(b_var, list):
-        b_var = np.array(b_var)
-
-    # If matrix, obtain singular values for majorization.
-    if len(a_var.shape) == 1:
-        a_var = np.sort(a_var)[::-1]
-    # Otherwise, just sort in descending order.
-    else:
-        a_var = np.linalg.svd(a_var, compute_uv=False)
-
-    # Do the same for second input argument.
-    if len(b_var.shape) == 1:
-        b_var = np.sort(b_var)[::-1]
-    else:
-        b_var = np.linalg.svd(b_var, compute_uv=False)
+    a_var = _descending_values(a_var)
+    b_var = _descending_values(b_var)
 
     la_var = len(a_var)
     lb_var = len(b_var)
@@ -90,3 +74,12 @@ def majorizes(a_var: np.ndarray | list[int], b_var: np.ndarray | list[int]) -> b
         if cta < ctb:
             return False
     return True
+
+
+def _descending_values(var: np.ndarray | list[int]) -> np.ndarray:
+    """Sort the entries of a vector, or take the singular values of a matrix, in descending order."""
+    var = np.asarray(var)
+    # Column and row vectors are vectors, not matrices with a single singular value.
+    if var.ndim == 1 or 1 in var.shape:
+        return np.sort(var.ravel())[::-1]
+    return np.linalg.svd(var, compute_uv=False)

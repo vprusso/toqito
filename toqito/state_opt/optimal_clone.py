@@ -100,6 +100,8 @@ def optimal_clone(
         ```
 
     """
+    # The operator below needs column vectors.
+    states = [np.reshape(state, (-1, 1)) for state in states]
     dim = len(states[0]) ** 3
 
     # Construct the following operator:

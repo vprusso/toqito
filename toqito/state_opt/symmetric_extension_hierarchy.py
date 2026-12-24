@@ -3,6 +3,7 @@
 import cvxpy
 import numpy as np
 
+from toqito.matrix_ops import to_density_matrix
 from toqito.matrix_ops._sdp import solve_sdp
 from toqito.matrix_ops._symmetric_extension import symmetric_extension_sdp
 
@@ -193,13 +194,9 @@ def symmetric_extension_hierarchy(
     if not np.isclose(sum(probs), 1):
         raise ValueError("Probabilities must sum to 1.")
 
-    dim_xy, n_cols = states[0].shape
-
-    # The variable `states` is provided as a list of vectors. Transform them
-    # into density matrices.
-    if n_cols == 1:
-        for i, state_ket in enumerate(states):
-            states[i] = state_ket @ state_ket.conj().T
+    # Build a new list, so that the list of the caller keeps its vectors.
+    states = [to_density_matrix(state) for state in states]
+    dim_xy = states[0].shape[0]
 
     # Set default dimension if none was provided.
     if dim is None:
