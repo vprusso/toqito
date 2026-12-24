@@ -1,9 +1,14 @@
 """Generates the realignment channel of a matrix."""
 
+import cvxpy
 import numpy as np
+from cvxpy.expressions.expression import Expression
+from scipy import sparse
 
 
-def realignment(input_mat: np.ndarray, dim: int | list[int] | np.ndarray | None = None) -> np.ndarray:
+def realignment(
+    input_mat: np.ndarray | Expression, dim: int | list[int] | np.ndarray | None = None
+) -> np.ndarray | Expression:
     r"""Compute the realignment of a bipartite operator [@lupo2008bipartite].
 
     Gives the realignment of the matrix `input_mat`. By default, the number of rows and
@@ -16,7 +21,7 @@ def realignment(input_mat: np.ndarray, dim: int | list[int] | np.ndarray | None 
     second row of `dim`.
 
     Args:
-        input_mat: The input matrix.
+        input_mat: The input matrix, as a numpy array or a cvxpy expression.
         dim: Default has all equal dimensions.
 
     Returns:
@@ -43,6 +48,13 @@ def realignment(input_mat: np.ndarray, dim: int | list[int] | np.ndarray | None 
         ```
 
     """
+    # Realigning only moves entries, so realign the row-major positions and index the expression with them.
+    if isinstance(input_mat, Expression):
+        positions = realignment(np.arange(input_mat.size).reshape(input_mat.shape), dim)
+        return cvxpy.vec(input_mat, order="C")[positions]
+    if sparse.issparse(input_mat):
+        input_mat = input_mat.toarray()
+
     dim_mat = input_mat.shape
     round_dim = np.round(np.sqrt(dim_mat))
     if dim is None:
@@ -50,7 +62,7 @@ def realignment(input_mat: np.ndarray, dim: int | list[int] | np.ndarray | None 
         dim_arr = np.array([round_dim, round_dim]).T
     elif isinstance(dim, list):
         dim_arr = np.array(dim)
-    elif isinstance(dim, int):
+    elif isinstance(dim, (int, np.integer)):
         dim_arr = np.array([int(dim), int(dim_mat[0] / dim)])
         dim_arr[1] = np.round(dim_arr[1])
     else:
