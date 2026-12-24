@@ -54,3 +54,9 @@ def test_invalid_ind():
     """Invalid input for pauli operator index."""
     with pytest.raises(ValueError, match=r"Invalid Pauli operator index provided"):
         pauli(4)
+
+
+def test_pauli_numpy_integer_index():
+    """NumPy integers are accepted as indices, alone or in a list."""
+    np.testing.assert_array_equal(pauli(np.int64(1)), pauli(1))
+    np.testing.assert_array_equal(pauli([np.int64(1), np.int64(3)]), pauli([1, 3]))

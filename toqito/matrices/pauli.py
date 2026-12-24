@@ -103,7 +103,8 @@ def pauli(ind: int | str | list[int] | list[str], is_sparse: bool = False) -> np
 
 
     """
-    if isinstance(ind, (int, str)):
+    if isinstance(ind, (int, np.integer, str)):
+        ind = int(ind) if isinstance(ind, np.integer) else ind
         allowed_ind_options = {"x", "X", 1, "y", "Y", 2, "z", "Z", 3, "i", "I", 0}
         if ind not in allowed_ind_options:
             raise ValueError(f"Invalid Pauli operator index provided. Allowed options are {allowed_ind_options}.")
