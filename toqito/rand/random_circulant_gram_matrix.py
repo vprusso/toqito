@@ -18,8 +18,8 @@ def random_circulant_gram_matrix(dim: int, seed: int | None = None) -> np.ndarra
 
     The function creates a circulant matrix from a random diagonal matrix and the normalized DFT matrix.
     First, it generates a diagonal matrix with random non-negative entries. Next, it constructs the
-    normalized DFT matrix. Finally, it computes the circulant matrix, which is real due to its origin
-    from the DFT of a real diagonal matrix.
+    normalized DFT matrix. Finally, it computes the circulant matrix and returns the real part of the product, which
+    is complex in general.
 
     Args:
         dim: int The dimension of the circulant matrix to generate.
@@ -67,6 +67,6 @@ def random_circulant_gram_matrix(dim: int, seed: int | None = None) -> np.ndarra
     # Step 2: Construct the normalized DFT matrix
     dft_mat = np.fft.fft(np.eye(dim)) / np.sqrt(dim)
 
-    # Step 3: Compute the circulant matrix. Since circ_mat is formed from the DFT of a real
-    # diagonal matrix, it should be real
+    # Step 3: Compute the circulant matrix. The product is complex in general, so return
+    # its real part.
     return np.real(np.conj(dft_mat.T) @ diag_mat @ dft_mat)
