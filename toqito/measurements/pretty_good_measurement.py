@@ -6,7 +6,7 @@ from toqito.matrix_ops import to_density_matrix
 
 
 def pretty_good_measurement(
-    states: list[np.ndarray], probs: list[float] | None = None, tol: float = 1e-8
+    states: list[np.ndarray], probs: list[float] | None = None, tol: float | None = None
 ) -> list[np.ndarray]:
     r"""Return the set of pretty good measurements from a set of vectors and corresponding probabilities.
 
@@ -21,13 +21,17 @@ def pretty_good_measurement(
         P = \sum_{i=1}^n p_i \rho_i.
     \]
 
+    If the states do not span the space, \(P^{-1/2}\) is taken on the support of \(P\) and the projector onto the
+    kernel of \(P\) is split equally among the operators, so that they always sum to the identity.
+
     !!! See Also
         [pretty_bad_measurement()][toqito.measurements.pretty_bad_measurement.pretty_bad_measurement]
 
     Args:
         states: A collection of states provided as either vectors or density matrices.
         probs: A set of fixed probabilities for each quantum state. If not provided, a uniform distribution is assumed.
-        tol: A tolerance value for numerical comparisons.
+        tol: Eigenvalues of \(P\) that are at most `tol` are treated as zero. If not provided, the cutoff is relative to
+            the largest eigenvalue of \(P\).
 
     Returns:
         A list of POVM operators for the PGM.
@@ -83,10 +87,16 @@ def pretty_good_measurement(
     vals, vecs = np.linalg.eigh(p_var)
 
     # 3. Invert only the non‑zero eigenvalues.
-    inv_sqrt_vals = np.array([1 / np.sqrt(v) if v > tol else 0.0 for v in vals])
+    if tol is None:
+        tol = len(vals) * np.finfo(vals.dtype).eps * vals[-1]
+    support = vals > tol
+    inv_sqrt_vals = np.array([1 / np.sqrt(v) if s else 0.0 for v, s in zip(vals, support)])
 
     # 4. Reconstruct P^{-1/2}.
     P_inv_sqrt = vecs @ np.diag(inv_sqrt_vals) @ vecs.conj().T
 
-    # 5. Build PGM measurements.
-    return [P_inv_sqrt @ (probs[i] * states[i]) @ P_inv_sqrt for i in range(n)]
+    # 5. Projector onto the kernel of the average state, which none of the states reach.
+    kernel = vecs[:, ~support] @ vecs[:, ~support].conj().T
+
+    # 6. Build PGM measurements.
+    return [P_inv_sqrt @ (probs[i] * states[i]) @ P_inv_sqrt + kernel / n for i in range(n)]

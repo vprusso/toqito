@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from toqito.measurements import pretty_good_measurement
-from toqito.states import bell, trine
+from toqito.states import basis, bell, trine
 
 
 @pytest.mark.parametrize(
@@ -84,3 +84,26 @@ def test_pgm_empty_states():
     """Ensures at least one state is provided."""
     with np.testing.assert_raises(ValueError):
         pretty_good_measurement([])
+
+
+def _nearly_parallel_pair(angle=1e-4):
+    """Two pure states that span the qubit space but are almost parallel."""
+    return [np.array([[1.0], [0.0]]), np.array([[np.cos(angle)], [np.sin(angle)]])]
+
+
+@pytest.mark.parametrize(
+    "states",
+    [
+        # States that do not span the space.
+        [basis(3, 0), basis(3, 1)],
+        [basis(4, 0), basis(4, 0), basis(4, 2)],
+        # States that span the space, but whose average has a small eigenvalue.
+        _nearly_parallel_pair(),
+    ],
+)
+def test_pgm_is_povm(states):
+    """The operators are positive semidefinite and sum to the identity."""
+    operators = pretty_good_measurement(states)
+    for operator in operators:
+        assert np.linalg.eigvalsh(operator).min() > -1e-7
+    np.testing.assert_allclose(sum(operators), np.identity(len(states[0])), atol=1e-7)
