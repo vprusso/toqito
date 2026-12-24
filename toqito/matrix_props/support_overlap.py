@@ -16,8 +16,8 @@ def support_overlap(mat_1: np.ndarray, mat_2: np.ndarray, tol: float = 1e-12) ->
     Args:
         mat_1: A positive semidefinite matrix.
         mat_2: A positive semidefinite matrix of the same size.
-        tol: Eigenvalues at or below this threshold are treated as zero when
-            forming the support projectors.
+        tol: Eigenvalues at or below this fraction of the largest eigenvalue are
+            treated as zero when forming the support projectors.
 
     Returns:
         The overlap of the two supports.

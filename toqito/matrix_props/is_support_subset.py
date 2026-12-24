@@ -16,9 +16,9 @@ def is_support_subset(mat_1: np.ndarray, mat_2: np.ndarray, tol: float = 1e-12) 
     Args:
         mat_1: A positive semidefinite matrix.
         mat_2: A positive semidefinite matrix of the same size.
-        tol: Eigenvalues at or below this threshold are treated as zero when
-            forming the support projectors, and the same threshold bounds the
-            allowed leakage.
+        tol: Eigenvalues at or below this fraction of the largest eigenvalue are
+            treated as zero when forming the support projectors, and the same
+            number bounds the allowed leakage.
 
     Returns:
         ``True`` if the support of ``mat_1`` is contained in that of ``mat_2``.
