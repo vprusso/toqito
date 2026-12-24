@@ -237,7 +237,7 @@ def _two_channel_distinguishability(
 
         # optimal success probability is minimizing error probability (Bayes risk).
         difference = probs_arr[0] * phi - probs_arr[1] * psi
-        value = 1 / 2 * (1 + completely_bounded_trace_norm(difference, dim=[dim_in, dim_out]))
+        value = 1 / 2 * (1 + completely_bounded_trace_norm(difference, dim=[dim_in, dim_out], solver=solver, **kwargs))
         return float(value), []
 
     if primal_dual == "primal":

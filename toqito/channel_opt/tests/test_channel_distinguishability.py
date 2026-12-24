@@ -191,6 +191,12 @@ def test_bayesian_channel_distinguishability_uniform_default():
     assert pytest.approx(value_uniform, 1e-6) == value_default
 
 
+def test_bayesian_channel_distinguishability_unknown_solver():
+    """The Bayesian strategy for two channels passes the solver on, so an unknown one raises an error."""
+    with pytest.raises(ValueError, match="no_such_solver"):
+        channel_distinguishability(amp_damp_1, amp_damp_2, [0.5, 0.5], [2, 2], solver="no_such_solver")
+
+
 @pytest.mark.parametrize("primal_dual", ["primal", "dual"])
 def test_three_depolarizing_channels(primal_dual):
     """Discrimination among 3 depolarizing channels with distinct noise parameters."""
