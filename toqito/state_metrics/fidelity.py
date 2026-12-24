@@ -3,6 +3,7 @@
 import cvxpy
 import numpy as np
 
+from toqito.matrix_ops._psd_factor import _psd_factor
 from toqito.matrix_props import is_density
 
 
@@ -84,11 +85,12 @@ def fidelity(rho: np.ndarray, sigma: np.ndarray) -> float:
         raise ValueError("Fidelity is only defined for density operators.")
 
     # If `rho` or `sigma` are *not* cvxpy variables, compute fidelity normally, since this is much faster.
-    # Since `rho` is Hermitian PSD, its square root is obtained from an eigendecomposition, and the trace norm
-    # of `sq_rho @ sigma @ sq_rho` is the sum of the square roots of that matrix's (real, non-negative)
-    # eigenvalues. This avoids two dense Schur-based `scipy.linalg.sqrtm` calls. Tiny negative eigenvalues from
-    # floating-point error are clipped to zero.
-    w, v = np.linalg.eigh(rho)
-    sq_rho = (v * np.sqrt(np.clip(w, 0, None))) @ v.conj().T
-    m_mat = sq_rho @ sigma @ sq_rho
-    return np.sum(np.sqrt(np.clip(np.linalg.eigvalsh(m_mat), 0, None)))
+    # Write `rho = a @ a^*` and `sigma = b @ b^*`, with the factors taken from eigendecompositions. Then
+    # `sqrt(rho) @ sqrt(sigma)` is `a^* @ b` up to an isometry on each side, so the two have the same nonzero
+    # singular values, and the fidelity is the sum of the singular values of `a^* @ b`.
+    #
+    # The singular values are computed directly on purpose. Taking the square roots of the eigenvalues of
+    # `sqrt(rho) @ sigma @ sqrt(rho)` gives the same numbers in exact arithmetic, but there every eigenvalue that
+    # should be zero comes back as rounding noise near 1e-16 and its square root is near 1e-8. Pure and other
+    # rank-deficient states have such eigenvalues, and the fidelity was off by that much for them.
+    return np.linalg.svd(_psd_factor(rho).conj().T @ _psd_factor(sigma), compute_uv=False).sum()

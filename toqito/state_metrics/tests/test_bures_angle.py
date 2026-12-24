@@ -1,7 +1,9 @@
 """Tests for bures_angle."""
 
 import numpy as np
+import pytest
 
+from toqito.rand import random_unitary
 from toqito.state_metrics import bures_angle
 from toqito.states import basis
 
@@ -54,6 +56,16 @@ def test_bures_angle_keeps_distinct_states_nonzero():
     sigma = e_0 @ e_0.conj().T
 
     np.testing.assert_equal(bures_angle(rho, sigma) > 0, True)
+
+
+@pytest.mark.parametrize("angle", [1e-4, 3e-4, 1e-3])
+def test_bures_angle_nearby_pure_states(angle):
+    """Pure states at a small angle t are at Bures angle t, not at 0."""
+    u_mat = random_unitary(8, seed=1)
+    e_0, e_1 = u_mat[:, [0]], u_mat[:, [1]]
+    phi = np.cos(angle) * e_0 + np.sin(angle) * e_1
+    res = bures_angle(e_0 @ e_0.conj().T, phi @ phi.conj().T)
+    np.testing.assert_allclose(res, angle, rtol=1e-6)
 
 
 def test_bures_angle_non_square():
