@@ -244,11 +244,13 @@ def test_is_k_incoherent_solver_returns_none(monkeypatch):
     assert is_k_incoherent(mat, 3) is False
 
 
-@pytest.mark.parametrize("scale", [0.1, 0.5, 2.0])
+@pytest.mark.parametrize("scale", [1e-4, 0.1, 0.5, 2.0])
 def test_is_k_incoherent_positive_scaling(scale):
-    """Positive scaling must not change k-incoherence via the purity bound."""
+    """Positive scaling must not change k-incoherence via the purity bound or SDP fallback (#2145)."""
     rho = np.full((4, 4), 0.25)
     assert is_k_incoherent(scale * rho, 3) is False
+    mixed = 0.1 * np.eye(4) / 4 + 0.9 * rho
+    assert is_k_incoherent(scale * mixed, 3) is False
 
 
 @pytest.mark.parametrize("k", [1, 2, 3, 5])

@@ -88,14 +88,14 @@ def is_absolutely_k_incoherent(mat: np.ndarray, k: int, tol: float = 1e-15) -> b
     if lmax <= 1 / (n - k + 1) + tol:
         return True
 
-    if k == 2:
-        # [1] Theorem 7: Use the Frobenius norm condition.
+    if k >= 2:
+        # [1] Theorem 7: The Frobenius norm condition is sufficient for every k >= 2.
         frob_norm_sq = np.linalg.norm(mat, "fro") ** 2
         if frob_norm_sq <= 1 / (n - 1) + tol:
             return True
-        elif n <= 3:
+        if k == 2 and n <= 3:
             return False
-    elif k == n - 1:
+    if k == n - 1:
         # [1] Theorem 8 gives an SDP characterization of absolute (n-1)-incoherence. That SDP
         # admits a closed-form solution: factoring the Gram-type matrix in the SDP shows that it
         # is feasible if and only if

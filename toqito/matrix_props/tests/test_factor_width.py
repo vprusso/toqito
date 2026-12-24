@@ -339,7 +339,7 @@ def test_factor_width_solver_returns_components(monkeypatch):
     assert result["feasible"] is True
     assert result["status"] == factor_width_module.cp.OPTIMAL
     assert result["factors"]
-    np.testing.assert_allclose(result["factors"][0], np.eye(2))
+    np.testing.assert_allclose(result["factors"][0], 2 * np.eye(2))
 
 
 def test_intersect_with_zero_covers_degenerate_and_generic_cases():
@@ -504,3 +504,31 @@ def test_max_support_size_zero_columns_returns_zero():
     """Support counter should return zero when the basis has no columns."""
     basis = np.zeros((3, 0), dtype=np.complex128)
     assert factor_width_module._max_support_size(basis, tol=1e-8) == 0
+
+
+def test_factor_width_zero_row_subspace_and_scaling():
+    """Support enumeration preserves zero rows, deduplicates -0.0 keys, and scales by trace (#2145)."""
+    a, b = np.array([1.0, 1, 0, 0]), np.array([0.0, 0, 1, 1])
+    mat = np.outer(a, a) + np.outer(b, b)
+    assert factor_width(mat, k=2)["feasible"] is True
+
+    rng = np.random.default_rng(5)
+    for _ in range(10):
+        rand_mat = np.zeros((5, 5), dtype=complex)
+        for _ in range(2):
+            v = np.zeros(5, dtype=complex)
+            v[rng.choice(5, 3, replace=False)] = rng.standard_normal(3) + 1j * rng.standard_normal(3)
+            rand_mat += np.outer(v, v.conj())
+        assert factor_width(rand_mat, k=3)["feasible"] is True
+
+    # Canonical key normalizes -0.0 to 0.0.
+    basis = np.array([[1.0, 0.0], [0.0, 1.0], [0.0, -0.0]], dtype=np.complex128)
+    key_neg, _ = factor_width_module._canonical_key(basis, tol=1e-8)
+    key_pos, _ = factor_width_module._canonical_key(np.abs(basis), tol=1e-8)
+    assert key_neg == key_pos
+
+    # Scaling invariance for small matrices.
+    plus = np.full((4, 4), 0.25)
+    unscaled = 0.1 * np.eye(4) / 4 + 0.9 * plus
+    assert factor_width(unscaled, k=3)["feasible"] is False
+    assert factor_width(1e-4 * unscaled, k=3)["feasible"] is False

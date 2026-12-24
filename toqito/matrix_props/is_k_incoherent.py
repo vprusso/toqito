@@ -112,7 +112,8 @@ def is_k_incoherent(mat: np.ndarray, k: int, rtol: float = 1e-05, atol: float = 
             proj[i, j] = 1.0
         constraints.append(A_j >> 0)
         P_expr = P_expr + proj.T @ A_j @ proj
-    constraints.append(mat == P_expr)
+    scaled_mat = mat / trace_val if trace_val > 0 else mat
+    constraints.append(scaled_mat == P_expr)
     prob = cp.Problem(cp.Minimize(1), constraints)
     prob.solve(solver=cp.SCS, verbose=False)
 
