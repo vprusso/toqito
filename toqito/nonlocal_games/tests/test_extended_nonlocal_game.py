@@ -7,6 +7,8 @@ import cvxpy
 import numpy as np
 import pytest
 
+from toqito.matrix_props import is_density
+from toqito.measurement_props import is_povm
 from toqito.nonlocal_games.extended_nonlocal_game import ExtendedNonlocalGame
 from toqito.nonlocal_games.tests._constrained_games_fixtures import (
     bb84_extended_nonlocal_game,
@@ -603,6 +605,19 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
         np.testing.assert_allclose(
             strategy.bob_povms.sum(axis=3), np.broadcast_to(np.eye(2)[:, :, np.newaxis], (2, 2, 2)), atol=1e-6
         )
+
+    def test_quantum_strategy_returns_valid_povms_across_seeds(self):
+        """See-saw strategies with excess local dimension return valid POVMs and states across seeds."""
+        bb84 = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
+        for seed in (0, 1, 2, 3, 4):
+            value, strategy = bb84.quantum_value_lower_bound(dim=3, iters=1, seed=seed, return_strategy=True)
+            self.assertAlmostEqual(value, np.cos(np.pi / 8) ** 2, delta=1e-4)
+            self.assertAlmostEqual(bb84.quantum_strategy_value(strategy), value, delta=1e-5)
+            self.assertTrue(is_density(strategy.state))
+            for x in range(bb84.num_alice_in):
+                self.assertTrue(is_povm([strategy.alice_povms[:, :, x, a] for a in range(bb84.num_alice_out)]))
+            for y in range(bb84.num_bob_in):
+                self.assertTrue(is_povm([strategy.bob_povms[:, :, y, b] for b in range(bb84.num_bob_out)]))
 
     def test_nonsignaling_assemblage_attains_value(self):
         """The optimal assemblage is positive, normalised and wins with the non-signaling value."""
