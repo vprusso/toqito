@@ -40,3 +40,23 @@ def test_hilbert_schmidt_inner_product_linearity():
     ) + beta_2 * hilbert_schmidt_inner_product(random_hermitian_operator, b_mat_2)
     rhs = hilbert_schmidt_inner_product(random_hermitian_operator, beta_1 * b_mat_1 + beta_2 * b_mat_2)
     np.testing.assert_equal(np.isclose(lhs, rhs), True)
+
+
+def test_hilbert_schmidt_inner_product_rectangular_complex():
+    """The product conjugates the first matrix and supports rectangular operators."""
+    a = np.array([[1 + 1j, 2, 3], [4, 5j, 6]])
+    b = np.array([[2, 3j, 4], [5, 6, 7j]])
+    assert np.isclose(hilbert_schmidt_inner_product(a, b), np.trace(a.conj().T @ b))
+
+
+def test_hilbert_schmidt_inner_product_integer_accumulation():
+    """Preserve the widened trace accumulator for small integer dtypes."""
+    a = np.full((2, 10), 10, dtype=np.int8)
+    b = np.ones_like(a)
+    assert hilbert_schmidt_inner_product(a, b) == 200
+
+
+def test_hilbert_schmidt_inner_product_sparse_pauli():
+    """A sparse Pauli operator against a dense state gives its expectation value."""
+    rho = np.diag([0.75, 0.25])
+    assert np.isclose(hilbert_schmidt_inner_product(pauli("Z", is_sparse=True), rho), 0.5)
