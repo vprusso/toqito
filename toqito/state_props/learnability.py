@@ -165,30 +165,30 @@ def _solve_learnability_reduced(
     *,
     solver: str | None,
     solver_kwargs: dict[str, Any] | None,
-) -> tuple[float, str, dict[tuple[int, ...], cp.Variable]]:
+) -> tuple[float, str, dict[tuple[int, ...], cp.Expression]]:
+    """Solve on the support of the Gram matrix and return operators in label space."""
     n = gram_matrix.shape[0]
     if not 1 <= k <= n:
         raise ValueError(f"k must satisfy 1 <= k <= n (= {n}).")
 
-    combos = list(combinations(range(n), k))
-    variables = {combo: cp.Variable((n, n), hermitian=True) for combo in combos}
+    # G = B† B. In the support of G the measurement operators can sum to
+    # the identity even when the original states are linearly dependent.
+    eigenvalues, eigenvectors = np.linalg.eigh(gram_matrix)
+    cutoff = n * np.finfo(eigenvalues.dtype).eps * eigenvalues[-1]
+    support = eigenvalues > cutoff
+    factor = np.sqrt(eigenvalues[support])[:, None] * eigenvectors[:, support].conj().T
+    if factor.shape[0] == 1:
+        # Identical rays give the same cost for every outcome. A uniform
+        # measurement avoids a second solver call for scalar variables.
+        combos = list(combinations(range(n), k))
+        share = cp.Constant(gram_matrix / len(combos))
+        return (n - k) / n, cp.OPTIMAL, dict.fromkeys(combos, share)
 
-    constraints = [var >> 0 for var in variables.values()]
-    constraints.append(_sum_expressions(variables.values()) == gram_matrix)
+    densities = [np.outer(column, column.conj()) for column in factor.T]
+    value, status, measurements = _solve_learnability_general(densities, k, solver=solver, solver_kwargs=solver_kwargs)
 
-    objective_terms = []
-    for idx in range(n):
-        without_idx = [var for combo, var in variables.items() if idx not in combo]
-        if not without_idx:
-            objective_terms.append(0.0)
-            continue
-        summed = _sum_expressions(without_idx)
-        objective_terms.append(cp.real(summed[idx, idx]) / n)
-
-    problem = cp.Problem(cp.Minimize(cp.sum(objective_terms)), constraints)
-    value, status = _solve_problem(problem, solver, solver_kwargs)
-
-    return value, status, variables
+    operators = {combo: factor.conj().T @ measurement @ factor for combo, measurement in measurements.items()}
+    return value, status, operators
 
 
 def _convert_states(

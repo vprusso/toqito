@@ -12,16 +12,33 @@ from toqito.states import basis
 learnability_module = import_module("toqito.state_props.learnability")
 
 
-@pytest.fixture(autouse=True)
-def mock_cvxpy_problem_solve(monkeypatch):
-    """Replace CVXPY's solve method to avoid heavy solver calls in tests."""
+@pytest.mark.parametrize("k", [1, 2])
+def test_identical_states(k):
+    """Identical states give no information about which k labels to choose."""
+    states = [basis(2, 0)] * 3
+    result = learnability(states, k=k)
+    expected = (len(states) - k) / len(states)
+    assert result["value"] == pytest.approx(expected, abs=1e-5)
+    assert result["reduced_value"] == pytest.approx(expected, abs=1e-5)
 
-    def fake_solve(self, *args, **kwargs):
-        self._status = "optimal"
-        self._value = 0.0
-        return self._value
 
-    monkeypatch.setattr("cvxpy.problems.problem.Problem.solve", fake_solve)
+@pytest.mark.parametrize("solver", ["SCS", "CVXOPT"])
+def test_dependent_complex_states(solver):
+    """The reduced operators live in label space and sum to the singular Gram matrix."""
+    if solver not in learnability_module.cp.installed_solvers():
+        pytest.skip(f"{solver} is unavailable")
+    rng = np.random.default_rng(5)
+    vectors = rng.normal(size=(5, 2, 3))
+    states = [real + 1j * imag for real, imag in vectors]
+    states = [v / np.linalg.norm(v) for v in states]
+    result = learnability(states, k=1, solver=solver)
+    assert result["value"] == pytest.approx(0.443464, abs=1e-5)
+    assert result["reduced_value"] == pytest.approx(result["value"], abs=1e-5)
+    operators = result["reduced_operators"]
+    columns = np.column_stack(states)
+    np.testing.assert_allclose(sum(operators.values()), columns.conj().T @ columns, atol=1e-5)
+    for operator in operators.values():
+        assert np.linalg.eigvalsh(operator).min() >= -1e-5
 
 
 def test_learnability_accepts_vectors_and_matches_reduced():
@@ -31,7 +48,7 @@ def test_learnability_accepts_vectors_and_matches_reduced():
     result = learnability(
         states,
         k=1,
-        solver=None,
+        solver="SCS",
         solver_kwargs={"eps": 1e-6, "max_iters": 10_000},
         verify_tolerance=1e-3,
     )
@@ -52,7 +69,7 @@ def test_learnability_handles_mixed_states_and_skips_reduced():
     result = learnability(
         [rho_1, rho_2, rho_3],
         k=1,
-        solver=None,
+        solver="SCS",
         solver_kwargs={"eps": 1e-6, "max_iters": 5_000},
     )
     assert result["reduced_value"] is None
@@ -79,7 +96,7 @@ def test_learnability_returns_warning_on_large_gap(monkeypatch):
         learnability(
             states,
             k=1,
-            solver=None,
+            solver="SCS",
             solver_kwargs={"eps": 1e-6, "max_iters": 10_000},
             verify_tolerance=1e-9,
         )
@@ -91,7 +108,7 @@ def test_learnability_k_equals_number_of_states():
     result = learnability(
         states,
         k=2,
-        solver=None,
+        solver="SCS",
         solver_kwargs={"eps": 1e-6, "max_iters": 5_000},
     )
     assert result["value"] == pytest.approx(0.0, abs=1e-9)
@@ -103,7 +120,7 @@ def test_learnability_verify_reduced_disabled():
     result = learnability(
         states,
         k=1,
-        solver=None,
+        solver="SCS",
         solver_kwargs={"eps": 1e-6, "max_iters": 5_000},
         verify_reduced=False,
     )
@@ -151,7 +168,7 @@ def test_learnability_pure_density_matrices_extract_vector():
     result = learnability(
         [rho, rho],
         k=1,
-        solver=None,
+        solver="SCS",
         solver_kwargs={"eps": 1e-6, "max_iters": 5_000},
     )
     assert result["reduced_value"] is not None
