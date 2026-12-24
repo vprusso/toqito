@@ -8,7 +8,7 @@ from toqito.matrix_props import is_positive_semidefinite
 def is_nonnegative(input_mat: np.ndarray, mat_type: str = "nonnegative") -> bool:
     r"""Check if the matrix is nonnegative.
 
-    When all the entries in the matrix are larger than or equal to zero the matrix of interest is a
+    When all the entries in the matrix are real and larger than or equal to zero the matrix of interest is a
     nonnegative matrix [@wikipedianonnegative].
 
     When a matrix is nonnegative and positive semidefinite [@wikipediadefinite], the matrix is doubly nonnegative.
@@ -41,7 +41,7 @@ def is_nonnegative(input_mat: np.ndarray, mat_type: str = "nonnegative") -> bool
     if mat_type not in valid_types:
         raise ValueError(f"Invalid matrix check type: {mat_type}. Must be one of: {valid_types}.")
 
-    is_entrywise_nonnegative = bool(np.all(input_mat >= 0))
+    is_entrywise_nonnegative = bool(np.all(np.isreal(input_mat)) and np.all(np.real(input_mat) >= 0))
 
     if mat_type == "doubly":
         return is_entrywise_nonnegative and is_positive_semidefinite(input_mat)

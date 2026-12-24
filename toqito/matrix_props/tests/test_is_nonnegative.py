@@ -44,3 +44,10 @@ def test_doubly_branch_trivial_pass():
     """Covers the 'doubly' branch trivially to satisfy coverage."""
     mat = np.array([[1]])
     assert is_nonnegative(mat, "doubly") in {True, False}
+
+
+@pytest.mark.parametrize("mat_type", ["nonnegative", "doubly"])
+def test_nonnegative_requires_real_entries(mat_type):
+    """Nonzero imaginary entries are not nonnegative real numbers."""
+    assert is_nonnegative(1j * np.eye(2), mat_type) is False
+    assert is_nonnegative(np.eye(2, dtype=complex), mat_type) is True
