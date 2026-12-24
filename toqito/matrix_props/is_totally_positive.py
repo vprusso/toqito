@@ -16,11 +16,17 @@ def is_totally_positive(
     A totally positive matrix is a square matrix where all the minors are positive. Equivalently, the determinant of
     every square submatrix is a positive number.
 
+    By default, all minors are checked at once: they are positive exactly when the pivots of the Neville elimination of
+    the matrix and of its transpose are [@gasca1992total]. With `sub_sizes`, the minors of those sizes are computed one
+    by one.
+
     Args:
         mat: Matrix to check.
-        rtol: Relative tolerance applied (against the largest matrix entry) when testing whether
-            entries are positive. Defaults to ``0.0``, so by default only ``atol`` is used.
-        atol: Absolute tolerance parameter (default 1e-06).
+        rtol: Without `sub_sizes`, the cutoff for a pivot, relative to the entry of `mat` in the same position, where
+            ``0.0`` (the default) stands for ``1e-13``. With `sub_sizes`, a tolerance for the entries, relative to the
+            largest one.
+        atol: Without `sub_sizes`, the largest imaginary part allowed, relative to the largest entry. With `sub_sizes`,
+            an absolute tolerance for the entries and the larger minors. Defaults to ``1e-6``.
         sub_sizes: List of sizes of submatrices to consider. Default is all sizes up to `min(mat.shape)`.
 
     Returns:
@@ -101,19 +107,19 @@ def is_totally_positive(
     if mat.size == 0:
         raise ValueError("Cannot determine total positivity of an empty matrix.")
 
+    if sub_sizes is None:
+        if np.any(np.abs(np.imag(mat)) > atol * np.abs(mat).max()):
+            return False
+        real_mat = np.real(mat).astype(float, copy=False)
+        if not np.all(real_mat > 0):
+            return False
+        tol = rtol if rtol > 0 else 1e-13
+        return _neville_positive(real_mat, tol) and _neville_positive(real_mat.T, tol)
+
     dims = mat.shape
 
     # Entries must be above the combined relative/absolute threshold to count as positive.
     thresh = atol + rtol * np.abs(mat).max()
-
-    if sub_sizes is None:
-        if np.any(np.abs(np.imag(mat)) > atol):
-            return False
-        real_mat = np.real(mat).astype(float, copy=False)
-        if not bool(np.all(real_mat > 0)):
-            return False
-        tol = rtol if rtol > 0 else 1e-13
-        return _neville_positive(real_mat, tol) and _neville_positive(real_mat.T, tol)
 
     for j in sub_sizes:
         # Handle 1x1 determinants separately.
@@ -135,7 +141,7 @@ def is_totally_positive(
 
 
 def _neville_positive(a: np.ndarray, tol: float) -> bool:
-    """Check whether all Neville elimination pivots stay strictly positive."""
+    """Check whether every pivot of the Neville elimination of `a` is above `tol` times the entry it started from."""
     scale, work = a, a.astype(float, copy=True)
     for k in range(min(work.shape)):
         if np.any(work[k:, k] <= tol * scale[k:, k]):

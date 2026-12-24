@@ -62,3 +62,11 @@ def test_is_totally_positive_scale_invariant_and_large_matrices():
     assert is_totally_positive(hilbert(4))
     assert is_totally_positive(pascal(4) / 100)
     assert is_totally_positive(pascal(11).astype(float))
+
+
+@pytest.mark.parametrize("scale", [1e-6, 1, 1e6])
+def test_is_totally_positive_imaginary_part_is_relative(scale):
+    """The imaginary part is compared with the largest entry at every scale."""
+    mat = np.array([[5, 2], [2, 1]])
+    assert is_totally_positive(scale * (mat + 1e-9j * np.eye(2)))
+    assert not is_totally_positive(scale * (mat + 0.5j * np.eye(2)))
