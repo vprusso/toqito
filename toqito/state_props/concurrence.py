@@ -6,6 +6,7 @@ The concurrence property is an entanglement measure defined for the product stat
 import numpy as np
 
 from toqito.matrices import pauli
+from toqito.matrix_ops._psd_factor import _psd_factor
 
 
 def concurrence(rho: np.ndarray) -> float:
@@ -87,11 +88,18 @@ def concurrence(rho: np.ndarray) -> float:
     sigma_y = pauli("Y", False)
     sigma_y_y = np.kron(sigma_y, sigma_y)
 
-    rho_tilde = sigma_y_y @ rho.conj() @ sigma_y_y
-
-    # The eigenvalues of rho @ rho_tilde are real and nonnegative in theory, but np.linalg.eigvals can return small
-    # imaginary parts. Take the real part and clip away negative numerical noise before the square root, rather than
-    # using abs(sqrt(.)), which would distort genuinely complex numerical values.
-    eig_vals = np.real(np.linalg.eigvals(rho @ rho_tilde))
-    eig_vals = np.sqrt(np.sort(eig_vals.clip(min=0))[::-1])
-    return float(max(0, eig_vals[0] - eig_vals[1] - eig_vals[2] - eig_vals[3]))
+    # Write `rho = a @ a^*` and let `m = a^T @ sigma_y_y @ a`, a complex symmetric matrix. Then
+    # `rho @ rho_tilde = a @ conj(m) @ a^T @ sigma_y_y`, whose nonzero eigenvalues are those of
+    # `conj(m) @ a^T @ sigma_y_y @ a = conj(m) @ m`. Since `m` is symmetric, `conj(m)` is its conjugate transpose,
+    # so the square roots of these eigenvalues are the singular values of `m`.
+    #
+    # The singular values are computed directly on purpose. Taking the square roots of the eigenvalues of
+    # `rho @ rho_tilde` turns each eigenvalue that should be zero into the square root of rounding noise, about
+    # 1e-8, and a pure or other rank-deficient state has such eigenvalues.
+    #
+    # `m` has one row and column per nonzero eigenvalue of `rho`, so a state of rank below 4 leaves the remaining
+    # `lambdas` at zero.
+    factor = _psd_factor(rho)
+    lambdas = np.zeros(4)
+    lambdas[: factor.shape[1]] = np.linalg.svd(factor.T @ sigma_y_y @ factor, compute_uv=False)
+    return float(max(0.0, lambdas[0] - lambdas[1:].sum()))
