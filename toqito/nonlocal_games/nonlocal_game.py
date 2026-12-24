@@ -5,8 +5,8 @@ from dataclasses import dataclass
 import cvxpy
 import numpy as np
 
-from toqito._deterministic import max_deterministic_value
-from toqito._sdp import solve_sdp
+from toqito.matrix_ops._deterministic import max_deterministic_value
+from toqito.matrix_ops._sdp import solve_sdp
 from toqito.nonlocal_games._common import (
     AnswerEventConstraint,
     nonsignaling_cone,
