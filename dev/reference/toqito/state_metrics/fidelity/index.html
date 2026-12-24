@@ -11199,12 +11199,7 @@ corresponding to the case <code>rho = sigma</code>.</p>
 <span class="normal"><a href="#__codelineno-0-88">88</a></span>
 <span class="normal"><a href="#__codelineno-0-89">89</a></span>
 <span class="normal"><a href="#__codelineno-0-90">90</a></span>
-<span class="normal"><a href="#__codelineno-0-91">91</a></span>
-<span class="normal"><a href="#__codelineno-0-92">92</a></span>
-<span class="normal"><a href="#__codelineno-0-93">93</a></span>
-<span class="normal"><a href="#__codelineno-0-94">94</a></span>
-<span class="normal"><a href="#__codelineno-0-95">95</a></span>
-<span class="normal"><a href="#__codelineno-0-96">96</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">fidelity</span><span class="p">(</span><span class="n">rho</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sigma</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="normal"><a href="#__codelineno-0-91">91</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">fidelity</span><span class="p">(</span><span class="n">rho</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sigma</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Compute the fidelity of two density matrices [@wikipediafidelity].</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12"></a>
 <a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    Calculate the fidelity between the two density matrices `rho` and `sigma`, defined by:</span>
@@ -11282,15 +11277,10 @@ corresponding to the case <code>rho = sigma</code>.</p>
 <a id="__codelineno-0-85" name="__codelineno-0-85"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Fidelity is only defined for density operators.&quot;</span><span class="p">)</span>
 <a id="__codelineno-0-86" name="__codelineno-0-86"></a>
 <a id="__codelineno-0-87" name="__codelineno-0-87"></a>    <span class="c1"># If `rho` or `sigma` are *not* cvxpy variables, compute fidelity normally, since this is much faster.</span>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="c1"># Write `rho = a @ a^*` and `sigma = b @ b^*`, with the factors taken from eigendecompositions. Then</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>    <span class="c1"># `sqrt(rho) @ sqrt(sigma)` is `a^* @ b` up to an isometry on each side, so the two have the same nonzero</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="c1"># singular values, and the fidelity is the sum of the singular values of `a^* @ b`.</span>
-<a id="__codelineno-0-91" name="__codelineno-0-91"></a>    <span class="c1">#</span>
-<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="c1"># The singular values are computed directly on purpose. Taking the square roots of the eigenvalues of</span>
-<a id="__codelineno-0-93" name="__codelineno-0-93"></a>    <span class="c1"># `sqrt(rho) @ sigma @ sqrt(rho)` gives the same numbers in exact arithmetic, but there every eigenvalue that</span>
-<a id="__codelineno-0-94" name="__codelineno-0-94"></a>    <span class="c1"># should be zero comes back as rounding noise near 1e-16 and its square root is near 1e-8. Pure and other</span>
-<a id="__codelineno-0-95" name="__codelineno-0-95"></a>    <span class="c1"># rank-deficient states have such eigenvalues, and the fidelity was off by that much for them.</span>
-<a id="__codelineno-0-96" name="__codelineno-0-96"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">_psd_factor</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">_psd_factor</span><span class="p">(</span><span class="n">sigma</span><span class="p">),</span> <span class="n">compute_uv</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="c1"># Write `rho = a @ a^*` and `sigma = b @ b^*`. The nonzero singular values of `sqrt(rho) @ sqrt(sigma)` are those of</span>
+<a id="__codelineno-0-89" name="__codelineno-0-89"></a>    <span class="c1"># `a^* @ b`. The square roots of the eigenvalues of `sqrt(rho) @ sigma @ sqrt(rho)` are the same numbers, but they</span>
+<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="c1"># are only accurate to about 1e-8 when a state is rank deficient.</span>
+<a id="__codelineno-0-91" name="__codelineno-0-91"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">_psd_factor</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">_psd_factor</span><span class="p">(</span><span class="n">sigma</span><span class="p">),</span> <span class="n">compute_uv</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

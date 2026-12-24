@@ -11057,8 +11057,8 @@
 
         <p>Compute the maximum value of a Bell inequality.</p>
 <p>Calculates the maximum value achievable for a given Bell inequality under classical, quantum,
-or no-signalling assumptions.</p>
-<p>The maximum classical and no-signalling values are computed exactly. The maximum quantum value
+or no-signaling assumptions.</p>
+<p>The maximum classical and no-signaling values are computed exactly. The maximum quantum value
 is upper bounded using the NPA (Navascués-Pironio-Acín) hierarchy
 <code>Navascues_2008_AConvergent</code><sup><a id="cite-toqito-state_opt-bell_inequality_max-bell_inequality_max-1" href="#ref-toqito-state_opt-bell_inequality_max-bell_inequality_max-1">1</a></sup>.</p>
 
@@ -11191,7 +11191,7 @@ is upper bounded using the NPA (Navascués-Pironio-Acín) hierarchy
 <p><span class="doc-section-title">Examples:</span></p>
     <p>The CHSH inequality in Full Correlator (FC) notation.
 The classical maximum is 2, the quantum maximum (Tsirelson's bound) is <span class="arithmatex">\(2\sqrt{2}\)</span>,
-and the no-signalling maximum is 4.</p>
+and the no-signaling maximum is 4.</p>
 <div class="arithmatex">\[
     \langle A_1 B_1 \rangle + \langle A_1 B_2 \rangle + \langle A_2 B_1 \rangle - \langle A_2 B_2 \rangle \le V
 \]</div>
@@ -11211,7 +11211,7 @@ and the no-signalling maximum is 4.</p>
 </code></pre></div>
 <p>The CHSH inequality in Collins-Gisin (CG) notation.
 The classical maximum is 0, the quantum maximum is <span class="arithmatex">\(1/\sqrt{2} - 1/2\)</span>,
-and the no-signalling maximum is 1/2.</p>
+and the no-signaling maximum is 1/2.</p>
 <div class="arithmatex">\[
     p(00|11)+p(00|12)+p(00|21)-p(00|22)-p_A(0|1)-p_B(0|1) \le V
 \]</div>
@@ -11230,7 +11230,7 @@ and the no-signalling maximum is 1/2.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>0.5000000016078486
 </code></pre></div>
 <p>The I3322 inequality in Collins-Gisin (CG) notation.
-Classical max = 1, No-signalling max = 2. Quantum value is between 1 and 2.</p>
+Classical max = 1, No-signaling max = 2. Quantum value is between 1 and 2.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">toqito.state_opt.bell_inequality_max</span><span class="w"> </span><span class="kn">import</span> <span class="n">bell_inequality_max</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">M_i3322_cg</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
@@ -11410,9 +11410,9 @@ Classical max = 1, No-signalling max = 2. Quantum value is between 1 and 2.</p>
 <a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Compute the maximum value of a Bell inequality.</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27"></a>
 <a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    Calculates the maximum value achievable for a given Bell inequality under classical, quantum,</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    or no-signalling assumptions.</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    or no-signaling assumptions.</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30"></a>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    The maximum classical and no-signalling values are computed exactly. The maximum quantum value</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    The maximum classical and no-signaling values are computed exactly. The maximum quantum value</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    is upper bounded using the NPA (Navascués-Pironio-Acín) hierarchy</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">    `Navascues_2008_AConvergent`[@navascues2008convergent].</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34"></a>
@@ -11445,7 +11445,7 @@ Classical max = 1, No-signalling max = 2. Quantum value is between 1 and 2.</p>
 <a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">    Examples:</span>
 <a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        The CHSH inequality in Full Correlator (FC) notation.</span>
 <a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        The classical maximum is 2, the quantum maximum (Tsirelson&#39;s bound) is \(2\sqrt{2}\),</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        and the no-signalling maximum is 4.</span>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        and the no-signaling maximum is 4.</span>
 <a id="__codelineno-0-65" name="__codelineno-0-65"></a>
 <a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">        \[</span>
 <a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">            \langle A_1 B_1 \rangle + \langle A_1 B_2 \rangle + \langle A_2 B_1 \rangle - \langle A_2 B_2 \rangle \le V</span>
@@ -11470,7 +11470,7 @@ Classical max = 1, No-signalling max = 2. Quantum value is between 1 and 2.</p>
 <a id="__codelineno-0-86" name="__codelineno-0-86"></a>
 <a id="__codelineno-0-87" name="__codelineno-0-87"></a><span class="sd">        The CHSH inequality in Collins-Gisin (CG) notation.</span>
 <a id="__codelineno-0-88" name="__codelineno-0-88"></a><span class="sd">        The classical maximum is 0, the quantum maximum is \(1/\sqrt{2} - 1/2\),</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a><span class="sd">        and the no-signalling maximum is 1/2.</span>
+<a id="__codelineno-0-89" name="__codelineno-0-89"></a><span class="sd">        and the no-signaling maximum is 1/2.</span>
 <a id="__codelineno-0-90" name="__codelineno-0-90"></a>
 <a id="__codelineno-0-91" name="__codelineno-0-91"></a><span class="sd">        \[</span>
 <a id="__codelineno-0-92" name="__codelineno-0-92"></a><span class="sd">            p(00|11)+p(00|12)+p(00|21)-p(00|22)-p_A(0|1)-p_B(0|1) \le V</span>
@@ -11493,7 +11493,7 @@ Classical max = 1, No-signalling max = 2. Quantum value is between 1 and 2.</p>
 <a id="__codelineno-0-109" name="__codelineno-0-109"></a><span class="sd">        ```</span>
 <a id="__codelineno-0-110" name="__codelineno-0-110"></a>
 <a id="__codelineno-0-111" name="__codelineno-0-111"></a><span class="sd">        The I3322 inequality in Collins-Gisin (CG) notation.</span>
-<a id="__codelineno-0-112" name="__codelineno-0-112"></a><span class="sd">        Classical max = 1, No-signalling max = 2. Quantum value is between 1 and 2.</span>
+<a id="__codelineno-0-112" name="__codelineno-0-112"></a><span class="sd">        Classical max = 1, No-signaling max = 2. Quantum value is between 1 and 2.</span>
 <a id="__codelineno-0-113" name="__codelineno-0-113"></a>
 <a id="__codelineno-0-114" name="__codelineno-0-114"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
 <a id="__codelineno-0-115" name="__codelineno-0-115"></a><span class="sd">        import numpy as np</span>
@@ -11537,7 +11537,7 @@ Classical max = 1, No-signalling max = 2. Quantum value is between 1 and 2.</p>
 <a id="__codelineno-0-153" name="__codelineno-0-153"></a>            <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
 <a id="__codelineno-0-154" name="__codelineno-0-154"></a>                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Error generating NPA constraints: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 <a id="__codelineno-0-155" name="__codelineno-0-155"></a>            <span class="c1"># Level 1 does not force the full probabilities to be non-negative (for example the last-output</span>
-<a id="__codelineno-0-156" name="__codelineno-0-156"></a>            <span class="c1"># ones), so require them explicitly to keep the bound below the no-signalling value.</span>
+<a id="__codelineno-0-156" name="__codelineno-0-156"></a>            <span class="c1"># ones), so require them explicitly to keep the bound below the no-signaling value.</span>
 <a id="__codelineno-0-157" name="__codelineno-0-157"></a>            <span class="n">constraints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_cg_to_fp_map</span><span class="p">(</span><span class="n">oa</span><span class="p">,</span> <span class="n">ma</span><span class="p">)</span> <span class="o">@</span> <span class="n">p_cg</span> <span class="o">@</span> <span class="n">_cg_to_fp_map</span><span class="p">(</span><span class="n">ob</span><span class="p">,</span> <span class="n">mb</span><span class="p">)</span><span class="o">.</span><span class="n">T</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-158" name="__codelineno-0-158"></a>
 <a id="__codelineno-0-159" name="__codelineno-0-159"></a>        <span class="n">problem</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span><span class="n">cp</span><span class="o">.</span><span class="n">Maximize</span><span class="p">(</span><span class="n">cp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">cp</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">p_cg</span><span class="p">))),</span> <span class="n">constraints</span><span class="p">)</span>
