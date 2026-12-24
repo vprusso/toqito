@@ -92,3 +92,13 @@ def test_channel_fidelity_non_perfect_square_dim_raises():
     mat = np.eye(6, dtype=complex)
     with pytest.raises(ValueError, match="perfect square"):
         channel_fidelity(mat, mat)
+
+
+def test_channel_fidelity_unequal_dimensions():
+    """With `dim` given, a channel between spaces of different dimension has fidelity 1 with itself."""
+    encode = kraus_to_choi([np.eye(8)[:, [0, 7]]])
+    discard = kraus_to_choi([np.kron(np.eye(2), np.eye(4)[[j]]) for j in range(4)])
+    assert channel_fidelity(encode, encode, dim=[2, 8]) == pytest.approx(1, abs=1e-5)
+    assert channel_fidelity(discard, discard, dim=[8, 2]) == pytest.approx(1, abs=1e-5)
+    with pytest.raises(ValueError, match="must agree with phi"):
+        channel_fidelity(encode, encode, dim=[2, 4])

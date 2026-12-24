@@ -7,7 +7,11 @@ from toqito.channel_ops.choi_to_kraus import choi_to_kraus
 from toqito.channel_props._kraus_format import minimal_kraus
 
 
-def is_extremal(phi: np.ndarray | list[np.ndarray | list[np.ndarray]], tol: float = 1e-9) -> bool:
+def is_extremal(
+    phi: np.ndarray | list[np.ndarray | list[np.ndarray]],
+    tol: float = 1e-9,
+    dim: int | list[int] | np.ndarray | None = None,
+) -> bool:
     r"""Determine whether a quantum channel is extremal.
 
     (Section 2.2.4: Extremal Channels from [@watrous2018theory]).
@@ -32,6 +36,9 @@ def is_extremal(phi: np.ndarray | list[np.ndarray | list[np.ndarray]], tol: floa
     Args:
         phi: The quantum channel, which may be given as a Choi matrix or a list of Kraus operators.
         tol: Tolerance value for numerical precision in rank computation.
+        dim: The input and output dimensions of a Choi matrix, as in
+            [`choi_to_kraus`][toqito.channel_ops.choi_to_kraus.choi_to_kraus]. If `None`, they are assumed to be equal.
+            Not used for Kraus operators.
 
     Returns:
         True if the channel is extremal; False otherwise.
@@ -57,7 +64,7 @@ def is_extremal(phi: np.ndarray | list[np.ndarray | list[np.ndarray]], tol: floa
     """
     # If input is a Choi matrix, convert to a (flat) list of Kraus operators.
     if isinstance(phi, np.ndarray):
-        kraus_ops = choi_to_kraus(phi)
+        kraus_ops = choi_to_kraus(phi, dim=dim)
         # For a non-completely-positive (or non-Hermitian) Choi matrix, choi_to_kraus returns operators in the paired
         # [[A, B], ...] form. Extremality is only defined for completely positive channels, so reject that case with a
         # clear error instead of crashing on A.conj().T below.

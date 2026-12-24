@@ -127,7 +127,7 @@ def fidelity_of_separability(
         raise AssertionError("For State SDP: require bipartite state dims.")
     if not is_pure(input_state_rho):
         raise ValueError("This function only works for pure states.")
-    is_sep, sep_reason = is_separable(input_state_rho)
+    is_sep, sep_reason = is_separable(input_state_rho, dim=input_state_rho_dims)
     if not is_sep:
         raise ValueError(f"Provided input state is entangled ({sep_reason}).")
 

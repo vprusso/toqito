@@ -99,3 +99,11 @@ def test_is_extremal_non_cp_choi_raises():
     """A non-completely-positive Choi matrix (e.g. the swap operator) raises a clear error."""
     with pytest.raises(ValueError, match="completely positive"):
         is_extremal(swap_operator(2))
+
+
+def test_is_extremal_choi_with_unequal_dimensions():
+    """An equal mixture of two isometries from C^2 to C^8 is not extremal, whichever way it is given."""
+    e = np.eye(8)
+    kraus_ops = [e[:, [0, 1]] / np.sqrt(2), e[:, [2, 5]] / np.sqrt(2)]
+    assert not is_extremal(kraus_ops)
+    assert not is_extremal(kraus_to_choi(kraus_ops), dim=[2, 8])

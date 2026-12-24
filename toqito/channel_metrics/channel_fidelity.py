@@ -5,10 +5,16 @@ import warnings
 import cvxpy
 import numpy as np
 
+from toqito.channel_props.channel_dim import channel_dim
 from toqito.matrix_ops import partial_trace
 
 
-def channel_fidelity(choi_1: np.ndarray, choi_2: np.ndarray, eps: float = 1e-7) -> float:
+def channel_fidelity(
+    choi_1: np.ndarray,
+    choi_2: np.ndarray,
+    eps: float = 1e-7,
+    dim: int | list[int] | np.ndarray | None = None,
+) -> float:
     r"""Compute the channel fidelity between two quantum channels [@katariya2021geometric].
 
     Let \(\Phi : \text{L}(\mathcal{Y}) \rightarrow \text{L}(\mathcal{X})\) and
@@ -45,6 +51,7 @@ def channel_fidelity(choi_1: np.ndarray, choi_2: np.ndarray, eps: float = 1e-7) 
         choi_1: The Choi matrix of the first quantum channel.
         choi_2: The Choi matrix of the second quantum channel.
         eps: The solver tolerance for convergence to feasibility.
+        dim: The input and output dimensions of the channels. If `None`, they are assumed to be equal.
 
     Returns:
         The channel fidelity between the channels specified by the quantum channels corresponding to the Choi matrices
@@ -53,6 +60,7 @@ def channel_fidelity(choi_1: np.ndarray, choi_2: np.ndarray, eps: float = 1e-7) 
     Raises:
         ValueError: If matrices are not of equal dimension.
         ValueError: If matrices are not square.
+        ValueError: If `dim` does not match the matrices, or is not given and their dimension is not a perfect square.
 
     Examples:
         For two identical channels, we should expect that the channel fidelity should yield a value of
@@ -90,11 +98,12 @@ def channel_fidelity(choi_1: np.ndarray, choi_2: np.ndarray, eps: float = 1e-7) 
         raise ValueError("The Choi matrix provided must be square.")
 
     choi_dim = choi_dim_x
-    # The Choi matrix of a channel with equal input/output dimension d is d^2 by d^2, so the subsystem dimension is
-    # sqrt(choi_dim). The previous int(log2(choi_dim)) only coincided with this for d <= 4 and was wrong for larger d.
-    dim = int(round(np.sqrt(choi_dim)))
-    if dim * dim != choi_dim:
-        raise ValueError("The Choi matrix dimension must be a perfect square (equal input and output dimensions).")
+    if dim is None and int(round(np.sqrt(choi_dim))) ** 2 != choi_dim:
+        raise ValueError(
+            "The Choi matrix dimension must be a perfect square (equal input and output dimensions) "
+            "unless `dim` is given."
+        )
+    dim_in, dim_out, _ = channel_dim(choi_1, allow_rect=False, dim=dim, compute_env_dim=False)
 
     basis_1, spectrum_1 = _support(choi_1)
     basis_2, spectrum_2 = _support(choi_2)
@@ -102,11 +111,11 @@ def channel_fidelity(choi_1: np.ndarray, choi_2: np.ndarray, eps: float = 1e-7) 
     lam = cvxpy.Variable(nonneg=True)
     q_small = cvxpy.Variable((basis_2.shape[1], basis_1.shape[1]), complex=True)
     q_var = basis_2 @ q_small @ basis_1.conj().T
-    traced = partial_trace(q_var, [1], [dim, dim])
+    traced = partial_trace(q_var, [1], [dim_in, dim_out])
 
     constraints = [
         cvxpy.bmat([[np.diag(spectrum_1), q_small.H], [q_small, np.diag(spectrum_2)]]) >> 0,
-        (traced + traced.H) / 2 >> lam * np.identity(dim),
+        (traced + traced.H) / 2 >> lam * np.identity(dim_in),
     ]
     problem = cvxpy.Problem(cvxpy.Maximize(lam), constraints)
 
