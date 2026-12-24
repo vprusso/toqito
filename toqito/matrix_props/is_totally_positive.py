@@ -8,19 +8,20 @@ import numpy as np
 def is_totally_positive(
     mat: np.ndarray,
     rtol: float = 0.0,
-    atol: float = 1e-6,
+    atol: float = 1e-15,
     sub_sizes: list | None = None,
 ) -> bool:
     r"""Determine whether a matrix is totally positive [@wikipediatotallypositive].
 
-    A totally positive matrix is a square matrix where all the minors are positive. Equivalently, the determinant of
+    A matrix is totally positive when all its minors are positive. Equivalently, the determinant of
     every square submatrix is a positive number.
 
     Args:
         mat: Matrix to check.
         rtol: Relative tolerance applied (against the largest matrix entry) when testing whether
-            entries are positive. Defaults to ``0.0``, so by default only ``atol`` is used.
-        atol: Absolute tolerance parameter (default 1e-06).
+            entries are positive. Defaults to ``0.0``.
+        atol: Tolerance for determinants after scaling each row to unit length (default 1e-15).
+            For individual entries this bounds the imaginary component.
         sub_sizes: List of sizes of submatrices to consider. Default is all sizes up to `min(mat.shape)`.
 
     Returns:
@@ -101,28 +102,38 @@ def is_totally_positive(
     if mat.size == 0:
         raise ValueError("Cannot determine total positivity of an empty matrix.")
 
-    dims = mat.shape
+    rows, cols = mat.shape
 
-    # Entries must be above the combined relative/absolute threshold to count as positive.
-    thresh = atol + rtol * np.abs(mat).max()
+    def positive_minor(block: np.ndarray) -> bool:
+        """Divide out a positive scale per row before comparing determinants."""
+        scales = np.max(np.abs(block), axis=1, keepdims=True)
+        if np.any(scales == 0):
+            return False
+        normalized = block / scales
+        det = np.linalg.det(normalized / np.linalg.norm(normalized, axis=1, keepdims=True))
+        return bool(det.real > atol and abs(det.imag) <= atol)
 
     if sub_sizes is None:
-        sub_sizes = range(1, min(dims) + 1)
+        # The initial minors characterize strict total positivity. Each is
+        # the largest contiguous square ending at (row, col) touching the top or left.
+        threshold = rtol * np.abs(mat).max()
+        if np.any(mat.real <= threshold) or np.any(np.abs(mat.imag) > atol):
+            return False
+        for row in range(1, rows):
+            for col in range(1, cols):
+                offset = min(row, col)
+                if not positive_minor(mat[row - offset : row + 1, col - offset : col + 1]):
+                    return False
+        return True
 
-    for j in sub_sizes:
-        # Handle 1x1 determinants separately.
-        if j == 1:
-            if np.any(np.real(mat) < thresh) or np.any(np.abs(np.imag(mat)) > thresh):
+    # The initial-minor criterion requires all orders. A subset still needs every requested minor.
+    for size in sub_sizes:
+        if size == 1:
+            if np.any(mat.real <= rtol * np.abs(mat).max()) or np.any(np.abs(mat.imag) > atol):
                 return False
-
-        # Handle larger determinants.
-        else:
-            sub_ind_r = list(combinations(range(dims[0]), j))
-            sub_ind_c = list(combinations(range(dims[1]), j)) if dims[0] != dims[1] else sub_ind_r
-
-            for kr in sub_ind_r:
-                for kc in sub_ind_c:
-                    d = np.linalg.det(mat[np.ix_(kr, kc)])
-                    if d < atol or abs(np.imag(d)) > atol:
-                        return False
+            continue
+        for row_indices in combinations(range(rows), size):
+            for col_indices in combinations(range(cols), size):
+                if not positive_minor(mat[np.ix_(row_indices, col_indices)]):
+                    return False
     return True

@@ -4,6 +4,7 @@ import re
 
 import numpy as np
 import pytest
+from scipy.linalg import hilbert, pascal
 
 from toqito.matrix_props import is_totally_positive
 
@@ -54,3 +55,18 @@ def test_is_totally_positive_invalid(mat, tol, sub_sizes):
     """Test function works as expected for an invalid input."""
     with pytest.raises(ValueError, match=re.escape("Cannot determine total positivity of an empty matrix.")):
         is_totally_positive(mat, atol=tol, sub_sizes=sub_sizes)
+
+
+def test_scaled_hilbert_and_rectangular_pascal():
+    """Positive scaling preserves total positivity even for small high-order minors."""
+    for mat in (hilbert(4), pascal(5)[:4, :], pascal(5)[:, :4]):
+        for scale in (1e-12, 1.0, 1e12):
+            assert is_totally_positive(scale * mat)
+            assert is_totally_positive(scale * mat, sub_sizes=[2, 3])
+
+
+def test_noninitial_minor_when_order_is_restricted():
+    """For order two alone, a non-adjacent column pair can give a negative determinant."""
+    mat = np.array([[1, -1, 1], [1, -0.75, 0.5]])
+    assert not is_totally_positive(mat, sub_sizes=[2])
+    assert not is_totally_positive(np.eye(2), atol=0)
