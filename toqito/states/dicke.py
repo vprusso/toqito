@@ -1,9 +1,8 @@
 """Dicke states are an equal-weight superposition of all n-qubit states with Hamming Weight k."""
 
-import itertools
+import math
 
 import numpy as np
-import scipy.special
 
 
 def dicke(num_qubit: int, num_excited: int, return_dm: bool = False) -> np.ndarray:
@@ -44,15 +43,9 @@ def dicke(num_qubit: int, num_excited: int, return_dm: bool = False) -> np.ndarr
     if num_excited > num_qubit:
         raise ValueError("Number of excitations cannot exceed the number of qubits.")
 
-    num_term = int(scipy.special.comb(num_qubit, num_excited))
-    d_base_excited_pos = list(itertools.combinations(range(num_qubit), num_excited))
-
-    index_excited_pos = [sum(2**i for i in pos) for pos in d_base_excited_pos]
-    dicke_state = np.zeros(2**num_qubit, dtype=np.float64)
-
-    for pos in index_excited_pos:
-        dicke_state[pos] = 1
-    dicke_state /= np.sqrt(num_term)
+    # The basis states with `num_excited` ones in their binary form.
+    dicke_state = (np.bitwise_count(np.arange(2**num_qubit)) == num_excited).astype(np.float64)
+    dicke_state /= np.sqrt(math.comb(num_qubit, num_excited))
 
     if return_dm:
         return dicke_state[:, np.newaxis] @ dicke_state[np.newaxis, :]
