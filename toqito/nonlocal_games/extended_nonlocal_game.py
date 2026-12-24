@@ -13,6 +13,7 @@ from toqito.nonlocal_games._common import (
     answer_event_probability,
     npa_upper_bound,
     parallel_repetition,
+    real_part,
     seesaw,
     validate_game,
 )
@@ -260,7 +261,9 @@ class ExtendedNonlocalGame:
         for x in range(alice_in):
             reference = k_mat[x, 0] @ sum_b.T
             constraints += [k_mat[x, y] @ sum_b.T == reference for y in range(1, bob_in)]
-        constraints.append(cvxpy.real(cvxpy.trace(sum_a @ k_mat[0, 0] @ sum_b.T)) == 1)
+        # For a scalar referee, tracing the real matrix product can itself create a real atom in cvxpy.
+        normalization = cvxpy.sum(k_mat[0, 0]) if dim == 1 else real_part(cvxpy.trace(sum_a @ k_mat[0, 0] @ sum_b.T))
+        constraints.append(normalization == 1)
 
         problem = cvxpy.Problem(cvxpy.Maximize(p_win), constraints)
         value = solve_sdp(problem, solver, solver_params)

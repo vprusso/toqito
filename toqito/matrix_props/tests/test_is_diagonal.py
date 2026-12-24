@@ -28,3 +28,10 @@ def test_is_diagonal_tolerance_and_edge_cases():
     assert is_diagonal(np.array([[5.0]])) is True
     assert is_diagonal(np.array([[1.0, 1e-12], [0.0, 2.0]])) is True
     assert is_diagonal(np.array([[1.0, 0.5], [0.0, 2.0]])) is False
+
+
+def test_is_diagonal_relative_tolerance():
+    """The off-diagonal tolerance is relative to the scale of the matrix."""
+    mat = np.array([[1e6, 1e-3], [0, 1e6]])
+    assert is_diagonal(mat, rtol=1e-8, atol=0)
+    assert not is_diagonal(mat, rtol=1e-12, atol=0)

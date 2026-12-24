@@ -52,6 +52,10 @@ def spark(mat: np.ndarray) -> int:
     if np.any(np.all(mat == 0, axis=0)):
         return 1
 
+    # Full column rank rules out any linearly dependent subset.
+    if 0 < n_cols <= m and np.linalg.matrix_rank(mat) == n_cols:
+        return n_cols + 1
+
     for k in range(1, min(m, n_cols) + 1):
         for cols in combinations(range(n_cols), k):
             submatrix = mat[:, cols]

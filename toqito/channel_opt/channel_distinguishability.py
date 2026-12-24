@@ -227,6 +227,7 @@ def _two_channel_distinguishability(
 
     if not np.array_equal(dim_phi, dim_psi):
         raise ValueError("The channels must have the same dimension input and output spaces as each other.")
+    dim_in, dim_out = int(d_in_phi[0]), int(d_out_phi[0])
 
     if strategy.lower() == "bayesian":
         probs_arr = _validate_probs(probs, 2)
@@ -235,13 +236,14 @@ def _two_channel_distinguishability(
             return 1.0, []
 
         # optimal success probability is minimizing error probability (Bayes risk).
-        value = 1 / 2 * (1 + completely_bounded_trace_norm(probs_arr[0] * phi - probs_arr[1] * psi))
+        difference = probs_arr[0] * phi - probs_arr[1] * psi
+        value = 1 / 2 * (1 + completely_bounded_trace_norm(difference, dim=[dim_in, dim_out], solver=solver, **kwargs))
         return float(value), []
 
     if primal_dual == "primal":
-        return _minimax_primal(phi, psi, d_in_phi[0], d_out_phi[0], solver=solver, **kwargs)
+        return _minimax_primal(phi, psi, dim_in, dim_out, solver=solver, **kwargs)
 
-    return _minimax_dual(phi, psi, d_in_phi[0], d_out_phi[0], solver=solver, **kwargs)
+    return _minimax_dual(phi, psi, dim_in, dim_out, solver=solver, **kwargs)
 
 
 def _validate_probs(probs: list[float] | None, num_channels: int) -> np.ndarray:
@@ -361,12 +363,12 @@ def _minimax_dual(
     P_var = pc.RealVariable("P", 2)
     Y_var = pc.HermitianVariable("Y", (dimA * dimB, dimA * dimB))
 
-    Y0 = pc.partial_trace(Y_var, 1)
+    Y0 = pc.partial_trace(Y_var, subsystems=1, dimensions=[dimA, dimB])
 
     problem.add_list_of_constraints(Y_var >> P_var[i] * J_var[i] for i in range(2))
     problem.add_constraint(pc.sum(P_var) == 1)
     problem.add_constraint(Y_var >> 0)
-    problem.add_constraint(Y0 == a_var * np.eye(dimA))
+    problem.add_constraint(Y0 << a_var * np.eye(dimA))
     problem.add_list_of_constraints(p >= 0 for p in P_var)
 
     problem.set_objective("min", a_var)

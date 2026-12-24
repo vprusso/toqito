@@ -1,6 +1,7 @@
 """Tensor product operation calculates the tensor product between vectors or matrices."""
 
 import numpy as np
+from scipy import sparse
 
 
 def _kron(mat_a: np.ndarray, mat_b: np.ndarray) -> np.ndarray:
@@ -12,10 +13,13 @@ def _kron(mat_a: np.ndarray, mat_b: np.ndarray) -> np.ndarray:
     copied.
 
     The `type(...) is not np.ndarray` test is deliberately stricter than `isinstance`. Subclasses
-    such as `np.matrix` and masked arrays, along with scipy sparse operands, are handed to
-    `numpy.kron` so that its `subok` wrapping and the sparse return types are preserved.
+    such as `np.matrix` and masked arrays use `numpy.kron` to preserve subclass wrapping.
+    Sparse operands use `scipy.sparse.kron` with an explicit CSR format because the default
+    can pick BSR, which stores zeros and does not support scalar indexing.
     """
     if type(mat_a) is not np.ndarray or type(mat_b) is not np.ndarray:
+        if sparse.issparse(mat_a) or sparse.issparse(mat_b):
+            return sparse.kron(mat_a, mat_b, format="csr")
         return np.kron(mat_a, mat_b)
 
     if mat_a.ndim == 2 and mat_b.ndim == 2:
@@ -44,7 +48,8 @@ def tensor(*args: np.ndarray | int | list[np.ndarray]) -> np.ndarray:
     r"""Compute the Kronecker tensor product [@wikipediatensor].
 
     Tensor two matrices or vectors together using the standard Kronecker
-    operation provided from numpy.
+    operation provided from numpy. Products involving a SciPy sparse matrix
+    or array use `scipy.sparse.kron` and return the result in CSR format.
 
     Given two matrices \(A\) and \(B\), computes \(A \otimes B\).
     The same concept also applies to two vectors \(v\) and \(w\) which
@@ -173,8 +178,8 @@ def tensor(*args: np.ndarray | int | list[np.ndarray]) -> np.ndarray:
         return result
 
     # Tensor product one matrix `n` times with itself.
-    if len(args) == 2 and isinstance(args[1], int):
-        num_tensor = args[1]
+    if len(args) == 2 and isinstance(args[1], (int, np.integer)):
+        num_tensor = int(args[1])
         if num_tensor == 0:
             return np.eye(1, dtype=args[0].dtype)
         if num_tensor == 1:

@@ -23,7 +23,7 @@ def _sandwich_parameters(
     A singular \(X\) gives the exact endpoint \(\mu = 0\), which Corollary 1 of
     [@kossmann2024optimisingrelativeentropy] excludes. The remark following that
     corollary instead applies the method on \([\varepsilon, \lambda]\), leaving an
-    error of at most \(\varepsilon\) on the omitted \([0, \varepsilon]\).
+    error of at most \(\varepsilon \mathrm{tr}(Y)\) on the omitted \([0, \varepsilon]\).
     """
     try:
         w_xy = _generalized_eigenvalues(rho, sigma)
@@ -81,8 +81,9 @@ def _make_gamma(t: np.ndarray) -> np.ndarray:
     return gamma
 
 
-def _integral_correction(lam: float) -> float:
-    return float(np.log(lam) + 1 - lam)
+def _integral_correction(mat_x: cvxpy.Expression, mat_y: cvxpy.Expression, lam: float) -> cvxpy.Expression:
+    r"""Return the terms outside the integral, \(\mathrm{tr}(X) (\log\lambda + 1) - \lambda \mathrm{tr}(Y)\)."""
+    return float(np.log(lam) + 1) * cvxpy.trace(mat_x) - float(lam) * cvxpy.trace(mat_y)
 
 
 def _require_valid_sandwich(mu: float, lam: float) -> None:

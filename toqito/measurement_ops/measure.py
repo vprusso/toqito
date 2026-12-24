@@ -149,7 +149,7 @@ def measure(
     # validate it unconditionally whenever a list/tuple of Kraus operators is provided.
     d = state.shape[0]
     completeness = sum(op.conj().T @ op for op in measurement)
-    if not np.allclose(completeness, np.eye(d), atol=tol):
+    if not np.allclose(completeness, np.eye(d), rtol=0, atol=tol):
         raise ValueError("Kraus operators do not satisfy completeness relation: ∑ Kᵢ†Kᵢ ≠ I.")
 
     outcomes: list[float | tuple[float, np.ndarray]] = []

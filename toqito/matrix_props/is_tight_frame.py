@@ -21,7 +21,7 @@ def is_tight_frame(vectors: list[np.ndarray], tol: float = 1e-8) -> bool:
     Args:
         vectors: A list of vectors of the same dimension. Each vector may be a column of shape `(n, 1)`, a row of
             shape `(1, n)`, or a 1-D array of shape `(n,)`.
-        tol: Numerical tolerance for the comparison. Default 1e-8.
+        tol: Numerical tolerance relative to the frame bound. Default 1e-8.
 
     Returns:
         `True` if the vectors form a tight frame; `False` otherwise.
@@ -71,7 +71,7 @@ def is_tight_frame(vectors: list[np.ndarray], tol: float = 1e-8) -> bool:
     # The frame bound A is trace(S) / d.
     frame_bound = np.real(np.trace(frame_op)) / dim
 
-    if frame_bound < tol:
+    if frame_bound <= 0:
         return False
 
-    return bool(np.allclose(frame_op, frame_bound * np.eye(dim), rtol=0, atol=tol))
+    return bool(np.allclose(frame_op, frame_bound * np.eye(dim), rtol=0, atol=tol * frame_bound))

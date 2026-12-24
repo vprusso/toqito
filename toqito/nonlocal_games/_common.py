@@ -223,6 +223,11 @@ def seesaw(
     return best_value, *best_operators
 
 
+def real_part(expression: cvxpy.Expression) -> cvxpy.Expression:
+    """Extract the real part without adding an unsupported atom to a real expression."""
+    return expression if expression.is_real() else cvxpy.real(expression)
+
+
 def answer_event_probability(
     assemblage: dict[tuple[int, int], cvxpy.Expression], a: int, b: int, x: int, y: int, referee_dim: int
 ) -> cvxpy.Expression:
@@ -273,7 +278,7 @@ def answer_event_linear_constraint(
                 )
             terms.append(float(coeff) * answer_event_probability(assemblage, a, b, x, y, referee_dim))
 
-    linear_expr = cvxpy.real(cvxpy.sum(terms)) if terms else cvxpy.Constant(0)
+    linear_expr = real_part(cvxpy.sum(terms)) if terms else cvxpy.Constant(0)
 
     if op == "==":
         return linear_expr == rhs

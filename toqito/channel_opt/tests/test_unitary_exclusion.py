@@ -70,3 +70,10 @@ def test_invalid_inputs():
 
     with pytest.raises(ValueError, match="probe length"):
         unitary_exclusion(PAULIS, probe=np.array([1, 0, 0]))
+
+
+@pytest.mark.parametrize("scale", [0.5, 2.0])
+def test_unnormalized_probe_is_rejected(scale):
+    """The input probe must be a normalized pure state."""
+    with pytest.raises(ValueError, match="unit norm"):
+        unitary_exclusion(pauli_roots(np.pi / 3), probe=scale * bell(0), cvxopt_kktsolver="ldl")

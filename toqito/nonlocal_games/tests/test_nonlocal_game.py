@@ -8,7 +8,9 @@ import cvxpy
 import numpy as np
 import pytest
 
-from toqito.nonlocal_games.nonlocal_game import NonlocalGame
+from toqito.matrix_props import is_density
+from toqito.measurement_props import is_povm
+from toqito.nonlocal_games.nonlocal_game import NonlocalGame, _strategy_from_seesaw
 
 
 class TestNonlocalGame(unittest.TestCase):
@@ -285,6 +287,16 @@ class TestNonlocalGame(unittest.TestCase):
         expected_res = 0.8535
         self.assertEqual(np.isclose(res, expected_res, atol=1e-3), True)
 
+    def test_commuting_measurement_value_with_real_constraint(self):
+        """The real-valued game with agreement capped at one half has value one half."""
+        prob_mat = np.ones((1, 1))
+        pred_mat = np.eye(2)[:, :, np.newaxis, np.newaxis]
+        game = NonlocalGame(prob_mat, pred_mat)
+
+        constraint = ({(0, 0, 0, 0): 1.0, (1, 1, 0, 0): 1.0}, "<=", 0.5)
+        value = game.commuting_measurement_value_upper_bound(k=1, constraints=[constraint])
+        self.assertAlmostEqual(value, 0.5, delta=1e-4)
+
     def test_ffl_game_commuting_measurement_value(self):
         """Commuting measurement value for the FFL game."""
         prob_mat, pred_mat = self.ffl_nonlocal_game()
@@ -476,6 +488,47 @@ class TestNonlocalGameStrategies(unittest.TestCase):
         self.assertEqual(strategy.state.shape, (9, 9))
         self.assertEqual(strategy.alice_povms.shape, (3, 3, 2, 2))
         self.assertAlmostEqual(chsh.quantum_strategy_value(strategy), value, delta=1e-6)
+        self.assertTrue(is_density(strategy.state))
+        for x in range(2):
+            self.assertTrue(is_povm([strategy.alice_povms[:, :, x, a] for a in range(2)]))
+        for y in range(2):
+            self.assertTrue(is_povm([strategy.bob_povms[:, :, y, b] for b in range(2)]))
+
+    def test_strategy_from_seesaw_projects_solver_noise(self):
+        """Small negative solver eigenvalues and near-zero reduced-state eigenvalues still yield valid POVMs."""
+        # Question 0 has a small negative eigenvalue along a near-null direction of tau (1e-9),
+        # and question 1 has a small constraint residual along a borderline eigenvalue (2e-7).
+        rho_vals = np.array(
+            [
+                [
+                    np.diag([0.5, 1e-7, 2e-9]),
+                    np.diag([0.5, 1e-7, -1e-9]),
+                ],
+                [
+                    np.diag([0.4, 1.1e-7, 0.0]),
+                    np.diag([0.6, 1.1e-7, 0.0]),
+                ],
+            ],
+            dtype=complex,
+        )
+        bob_vals = np.array(
+            [
+                [
+                    np.diag([1.0, 0.0, -1e-8]),
+                    np.diag([0.0, 1.0, 1.0 + 1e-8]),
+                ],
+            ],
+            dtype=complex,
+        )
+        strategy = _strategy_from_seesaw(rho_vals, bob_vals)
+        self.assertTrue(is_density(strategy.state))
+        for x in range(2):
+            self.assertTrue(is_povm([strategy.alice_povms[:, :, x, a] for a in range(2)]))
+            for a in range(2):
+                self.assertGreaterEqual(np.linalg.eigvalsh(strategy.alice_povms[:, :, x, a]).min(), -1e-12)
+        self.assertTrue(is_povm([strategy.bob_povms[:, :, 0, b] for b in range(2)]))
+        for b in range(2):
+            self.assertGreaterEqual(np.linalg.eigvalsh(strategy.bob_povms[:, :, 0, b]).min(), -1e-12)
 
     def test_nonsignaling_distribution_attains_value(self):
         """The optimal non-signaling distribution is normalised, non-signaling and wins with the value."""

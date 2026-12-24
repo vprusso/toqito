@@ -125,3 +125,11 @@ def test_schmidt_rank_numpy_integer_dim():
     """A NumPy integer `dim` gives the same result as a Python integer."""
     vec = bell(0).ravel()
     np.testing.assert_allclose(schmidt_rank(vec, np.int64(2)), schmidt_rank(vec, 2))
+
+
+@pytest.mark.parametrize("dim", [[2, 2, 2], np.array([2, 2, 2])])
+def test_schmidt_rank_rejects_multipartite_dimensions(dim):
+    """The Schmidt rank of a vector needs a bipartition."""
+    ghz = np.array([1, 0, 0, 0, 0, 0, 0, 1]) / np.sqrt(2)
+    with pytest.raises(ValueError, match="two subsystem dimensions"):
+        schmidt_rank(ghz, dim)

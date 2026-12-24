@@ -12,7 +12,7 @@ def is_diagonal(mat: np.ndarray, rtol: float = 1e-05, atol: float = 1e-08) -> bo
 
     Args:
         mat: The matrix to check.
-        rtol: The relative tolerance parameter (default 1e-05).
+        rtol: Relative tolerance scaled by the Frobenius norm (default 1e-05).
         atol: The absolute tolerance parameter (default 1e-08).
 
     Returns:
@@ -74,6 +74,5 @@ def is_diagonal(mat: np.ndarray, rtol: float = 1e-05, atol: float = 1e-08) -> bo
     """
     if not is_square(mat):
         return False
-    # The matrix is diagonal when it equals the matrix of just its diagonal, up to tolerance. This handles
-    # near-zero off-diagonal noise and the 1x1 case, unlike an exact comparison.
-    return bool(np.allclose(mat, np.diag(np.diag(mat)), rtol=rtol, atol=atol))
+    off_diagonal = mat - np.diag(np.diag(mat))
+    return bool(np.linalg.norm(off_diagonal) <= atol + rtol * np.linalg.norm(mat))

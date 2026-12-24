@@ -104,6 +104,23 @@ def test_meausred_relative_entropy_invalid_input(r: np.ndarray, s: np.ndarray, e
         measured_relative_entropy(rho, sigma, eps)
 
 
+@pytest.mark.parametrize("t", [0.05, 0.01, 1e-7])
+def test_measured_relative_entropy_close_commuting_states(t):
+    """Close commuting states agree with classical relative entropy to the requested tolerance."""
+    p = np.array([(1 + t) / 2, (1 - t) / 2])
+    q = np.full(2, 0.5)
+    expected = rel_entr(p, q).sum()
+    assert measured_relative_entropy(np.diag(p), np.diag(q), eps) == pytest.approx(expected, abs=eps)
+
+
+def test_measured_relative_entropy_equivalent_pure_states():
+    """Round-off in equivalent rank-one states does not produce an invalid quadrature size."""
+    plus = np.array([[1.0], [1.0]]) / np.sqrt(2)
+    rho = plus @ plus.T
+    sigma = np.full((2, 2), 0.5)
+    assert measured_relative_entropy(rho, sigma, eps) == pytest.approx(0.0, abs=eps)
+
+
 def test_measured_relative_entropy_pure_against_maximally_mixed():
     """|0><0| against I/2 is ln(2): the computational-basis measurement attains the Umegaki value."""
     rho = np.diag([1.0, 0.0])

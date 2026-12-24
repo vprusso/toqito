@@ -30,3 +30,11 @@ def test_is_normal_not_square():
     """Input must be a square matrix."""
     mat = np.array([[-1, 1, 1], [1, 2, 3]])
     np.testing.assert_equal(is_normal(mat), False)
+
+
+def test_normal_large_scale():
+    """Large normal matrices remain normal despite floating point cancellation."""
+    c, s = np.cos(0.3), np.sin(0.3)
+    rotation = np.array([[c, -s], [s, c]])
+    assert is_normal(1e6 * rotation)
+    assert not is_normal(1e6 * np.array([[0, 1], [0, 0]]))

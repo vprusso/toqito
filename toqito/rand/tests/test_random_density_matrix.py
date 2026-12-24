@@ -94,3 +94,10 @@ def test_random_density_matrix_mean_is_maximally_mixed(is_real):
     for s in range(n_samples):
         acc += random_density_matrix(dim, is_real=is_real, seed=s)
     np.testing.assert_allclose(acc / n_samples, np.eye(dim) / dim, atol=0.02)
+
+
+@pytest.mark.parametrize("metric", ["Bures", "unknown", ""])
+def test_random_density_matrix_rejects_unknown_metric(metric):
+    """An unsupported metric must not silently select the Haar measure."""
+    with pytest.raises(ValueError, match="distance_metric"):
+        random_density_matrix(3, distance_metric=metric, seed=7)

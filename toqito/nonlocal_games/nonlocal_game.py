@@ -40,6 +40,36 @@ class QuantumStrategy:
     bob_povms: np.ndarray
 
 
+_SEESAW_SUPPORT_RTOL = 1e-7
+
+
+def _project_psd(operators: np.ndarray) -> np.ndarray:
+    """Project each matrix along the trailing two axes onto the positive semidefinite cone."""
+    hermitian = (operators + operators.conj().swapaxes(-1, -2)) / 2
+    eigvals, eigvecs = np.linalg.eigh(hermitian)
+    return (eigvecs * np.maximum(eigvals, 0.0)[..., np.newaxis, :]) @ eigvecs.conj().swapaxes(-1, -2)
+
+
+def _recover_povms(operators: np.ndarray, *, transpose: bool = False) -> np.ndarray:
+    """Normalize PSD operator families ``operators[x, a]`` into valid POVMs of shape ``(d, d, num_in, num_out)``."""
+    num_in, num_out, dim, _ = operators.shape
+    povms = np.empty((dim, dim, num_in, num_out), dtype=np.result_type(operators.dtype, float))
+    eye = np.eye(dim)
+    subscripts = "ij,ajk,kl->lia" if transpose else "ij,ajk,kl->ila"
+    for idx in range(num_in):
+        total = operators[idx].sum(axis=0)
+        total = (total + total.conj().T) / 2
+        eigvals, eigvecs = np.linalg.eigh(total)
+        cutoff = max(0.0, _SEESAW_SUPPORT_RTOL * float(eigvals.max()))
+        support = eigvals > cutoff
+        inv_sqrt = (eigvecs[:, support] / np.sqrt(eigvals[support])) @ eigvecs[:, support].conj().T
+        complement = eye - eigvecs[:, support] @ eigvecs[:, support].conj().T
+        povm = np.einsum(subscripts, inv_sqrt, operators[idx], inv_sqrt)
+        povm[:, :, 0] += complement.T if transpose else complement
+        povms[:, :, idx, :] = (povm + povm.conj().transpose(1, 0, 2)) / 2
+    return povms
+
+
 def _strategy_from_seesaw(rho_vals: np.ndarray, bob_vals: np.ndarray, referee_dim: int = 1) -> QuantumStrategy:
     r"""Recover a quantum strategy from the operators the see-saw optimizes over.
 
@@ -47,8 +77,10 @@ def _strategy_from_seesaw(rho_vals: np.ndarray, bob_vals: np.ndarray, referee_di
     on the referee and Bob, with \(\tau = \sum_a \rho_a^x\) their reduced state. Taking the purification
     \(|\psi\rangle = \sum_{ij} \overline{\sqrt{\tau}}_{ij} |i\rangle|j\rangle\) on a copy of that space for Alice gives
     \(\mathrm{Tr}_A[(M \otimes \mathbb{1})|\psi\rangle\langle\psi|] = \sqrt{\tau} M^{\mathsf{T}} \sqrt{\tau}\), so
-    \(A_a^x = (\tau^{-1/2} \rho_a^x \tau^{-1/2})^{\mathsf{T}}\) reproduces every \(\rho_a^x\). The inverse is taken on
-    the support of \(\tau\) and the complement of the support is added to one element of each POVM.
+    \(A_a^x = (\tau^{-1/2} \rho_a^x \tau^{-1/2})^{\mathsf{T}}\) reproduces every \(\rho_a^x\). Each solver output is
+    first projected onto the positive semidefinite cone, the inverse is taken on the eigenspace above
+    \(10^{-7} \lambda_{\max}\) of each question's reduced state, and the complement of that support is added to one
+    element of each POVM.
 
     Args:
         rho_vals: Array of shape ``(num_alice_in, num_alice_out, d, d)`` holding \(\rho_a^x\).
@@ -56,23 +88,27 @@ def _strategy_from_seesaw(rho_vals: np.ndarray, bob_vals: np.ndarray, referee_di
         referee_dim: The referee dimension, with ``d = referee_dim * dim_bob``.
 
     """
-    alice_in, alice_out, joint_dim, _ = rho_vals.shape
+    _, _, joint_dim, _ = rho_vals.shape
     dim_bob = joint_dim // referee_dim
-    tau = rho_vals[0].sum(axis=0)
+    rho_psd = _project_psd(rho_vals)
+    bob_psd = _project_psd(bob_vals)
+
+    tau = rho_psd.sum(axis=1).mean(axis=0)
     tau = (tau + tau.conj().T) / 2
     eigvals, eigvecs = np.linalg.eigh(tau)
-    support = eigvals > 1e-10 * eigvals.max()
-    sqrt_tau = (eigvecs[:, support] * np.sqrt(eigvals[support])) @ eigvecs[:, support].conj().T
-    inv_sqrt_tau = (eigvecs[:, support] / np.sqrt(eigvals[support])) @ eigvecs[:, support].conj().T
-    complement = np.eye(joint_dim) - eigvecs[:, support] @ eigvecs[:, support].conj().T
+    cutoff = max(0.0, _SEESAW_SUPPORT_RTOL * float(eigvals.max()))
+    support = eigvals > cutoff
+    supported_eigvals = eigvals[support]
+    supported_eigvals = supported_eigvals / supported_eigvals.sum()
+    sqrt_tau = (eigvecs[:, support] * np.sqrt(supported_eigvals)) @ eigvecs[:, support].conj().T
 
-    alice_povms = np.einsum("ij,xajk,kl->lixa", inv_sqrt_tau, rho_vals, inv_sqrt_tau)  # transposed in the last step
-    alice_povms[:, :, :, 0] += complement.T[:, :, np.newaxis]
+    alice_povms = _recover_povms(rho_psd, transpose=True)
+    bob_povms = _recover_povms(bob_psd, transpose=False)
 
     # |psi> on Alice's copy tensored with (referee, Bob); reorder to (referee, Alice, Bob) for an extended game.
     psi = sqrt_tau.conj().reshape(joint_dim, referee_dim, dim_bob).transpose(1, 0, 2).reshape(-1)
     state = np.outer(psi, psi.conj())
-    return QuantumStrategy(state=state, alice_povms=alice_povms, bob_povms=bob_vals.transpose(2, 3, 0, 1))
+    return QuantumStrategy(state=state, alice_povms=alice_povms, bob_povms=bob_povms)
 
 
 class NonlocalGame:

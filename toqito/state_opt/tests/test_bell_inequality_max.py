@@ -617,3 +617,12 @@ def test_bell_inequality_max_qubits_minimal(joint_coe, a_coe, b_coe, a_val, b_va
     result = bim.bell_inequality_max_qubits(joint_coe, a_coe, b_coe, a_val, b_val)
     assert isinstance(result, float)
     assert result >= 0
+
+
+@pytest.mark.parametrize("shape", [(2, 3), (3, 2)])
+def test_bell_inequality_max_qubits_rectangular_coefficients(shape):
+    """The equal-settings implementation must reject rectangular joint coefficients."""
+    with pytest.raises(ValueError, match="square"):
+        bim.bell_inequality_max_qubits(
+            np.ones(shape), np.zeros(shape[0]), np.zeros(shape[1]), np.array([1, -1]), np.array([1, -1])
+        )

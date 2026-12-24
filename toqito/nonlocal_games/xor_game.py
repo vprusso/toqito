@@ -166,8 +166,8 @@ class XORGame:
         """Construct XOR game object.
 
         Raises:
-            ValueError: If dimension of probability matrix is not equal to
-                                                dimension of predicate matrix.
+            ValueError: If the probability and predicate matrices are incompatible, the predicate is not binary,
+                or the repetition count is not a positive integer.
 
         Args:
             prob_mat: A matrix whose (q_0, q_1)-entry gives the probability that
@@ -191,6 +191,10 @@ class XORGame:
         # predicate matrices are well-defined.
         if (q_0, q_1) != self.pred_mat.shape:
             raise ValueError("Invalid: The matrices `prob_mat` and `pred_mat` must be matrices of the same size.")
+        if not np.all(np.isin(self.pred_mat, (0, 1))):
+            raise ValueError("Invalid: The variable `pred_mat` must be a binary matrix.")
+        if not isinstance(reps, (int, np.integer)) or reps < 1:
+            raise ValueError("Invalid: `reps` must be a positive integer.")
         if -self.prob_mat.min() > self.tol:
             raise ValueError(
                 "Invalid: The variable `prob_mat` must be a probability matrix: its entries must be non-negative."

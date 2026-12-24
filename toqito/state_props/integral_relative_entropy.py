@@ -48,7 +48,7 @@ def evaluate_relative_entropy_integral(
 
     \[
         D(X\|Y) = \int_\mu^\lambda \frac{ds}{s}\,\mathrm{tr}^+[Y s - X]
-        + \log\lambda + 1 - \lambda
+        + \mathrm{tr}(X) (\log\lambda + 1) - \lambda \mathrm{tr}(Y)
     \]
 
     and returns the midpoint of the resulting lower and upper semidefinite bounds.

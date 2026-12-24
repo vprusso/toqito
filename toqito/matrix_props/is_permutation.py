@@ -1,15 +1,18 @@
 """Checks if the matrix is a permutation matrix."""
 
 import numpy as np
+from scipy import sparse
 
 
-def is_permutation(mat: np.ndarray, rtol: float = 1e-05, atol: float = 1e-08) -> bool:
+def is_permutation(
+    mat: np.ndarray | sparse.spmatrix | sparse.sparray, rtol: float = 1e-05, atol: float = 1e-08
+) -> bool:
     r"""Determine if a matrix is a permutation matrix [@wikipediapermutation].
 
     A matrix is a permutation matrix if it is square, every entry is 0 or 1, and each row and column sums to 1.
 
     Args:
-        mat: The matrix to check.
+        mat: The dense or sparse matrix to check.
         rtol: The relative tolerance parameter (default 1e-05).
         atol: The absolute tolerance parameter (default 1e-08).
 
@@ -62,12 +65,20 @@ def is_permutation(mat: np.ndarray, rtol: float = 1e-05, atol: float = 1e-08) ->
         ```
 
     """
-    mat = np.asarray(mat)
+    if not sparse.issparse(mat):
+        mat = np.asarray(mat)
     if mat.ndim != 2 or mat.shape[0] != mat.shape[1]:
         return False
 
-    # Every entry must be 0 or 1 (within tolerance).
-    is_zero_or_one = np.isclose(mat, 0, rtol=rtol, atol=atol) | np.isclose(mat, 1, rtol=rtol, atol=atol)
+    if sparse.issparse(mat):
+        mat = mat.tocsr(copy=True)
+        mat.sum_duplicates()
+        entries = mat.data
+    else:
+        entries = mat
+
+    # Every entry must be 0 or 1 (within tolerance); implicit sparse zeros already qualify.
+    is_zero_or_one = np.isclose(entries, 0, rtol=rtol, atol=atol) | np.isclose(entries, 1, rtol=rtol, atol=atol)
     if not np.all(is_zero_or_one):
         return False
 

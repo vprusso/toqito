@@ -40,3 +40,21 @@ def test_null_space_invalid_dimension_raises():
 def test_null_space_scale_invariant():
     """A small scalar multiple of a full-rank matrix still has an empty null space."""
     assert null_space(1e-9 * np.eye(3)).shape[1] == 0
+
+
+@pytest.mark.parametrize("shape", [(0, 3), (3, 0)])
+def test_null_space_rectangular_empty_matrix(shape):
+    """The kernel is a subspace of the input's column space, including empty matrices."""
+    basis = null_space(np.zeros(shape))
+    np.testing.assert_array_equal(basis, np.eye(shape[1]))
+
+
+def test_null_space_tall_rank_deficient_matrix():
+    """A tall matrix's kernel remains orthonormal and has the expected dimension."""
+    rng = np.random.default_rng(42)
+    mat = rng.standard_normal((100, 4))
+    mat[:, 3] = mat[:, 0] + mat[:, 1]
+    basis = null_space(mat)
+    assert basis.shape == (4, 1)
+    np.testing.assert_allclose(mat @ basis, 0, atol=1e-12)
+    np.testing.assert_allclose(basis.conj().T @ basis, np.eye(1), atol=1e-12)
