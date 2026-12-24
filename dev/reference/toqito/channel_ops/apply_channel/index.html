@@ -11033,12 +11033,12 @@
 <p>Specifically, an application of the channel is defined as</p>
 <div class="arithmatex">\[
     \Phi(X) = \text{Tr}_{\mathcal{X}} \left(J(\Phi)
-    \left(\mathbb{I}_{\mathcal{Y}} \otimes X^{T}\right)\right),
+            \left(X^{T} \otimes \mathbb{I}_{\mathcal{Y}}\right)\right),
 \]</div>
 <p>where</p>
 <div class="arithmatex">\[
     J(\Phi): \text{T}(\mathcal{X}, \mathcal{Y}) \rightarrow
-    \text{L}(\mathcal{Y} \otimes \mathcal{X})
+    \text{L}(\mathcal{X} \otimes \mathcal{Y})
 \]</div>
 <p>is the Choi representation of <span class="arithmatex">\(\Phi\)</span>.</p>
 <p>We assume the quantum channel given as <code>phi_op</code> is provided as either the Choi matrix
@@ -11286,14 +11286,14 @@ but illustrative) way of computing the transpose of a matrix.</p>
 <a id="__codelineno-0-14" name="__codelineno-0-14"></a>
 <a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    \[</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">        \Phi(X) = \text{Tr}_{\mathcal{X}} \left(J(\Phi)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">        \left(\mathbb{I}_{\mathcal{Y}} \otimes X^{T}\right)\right),</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">                \left(X^{T} \otimes \mathbb{I}_{\mathcal{Y}}\right)\right),</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    \]</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19"></a>
 <a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">    where</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21"></a>
 <a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    \[</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        J(\Phi): \text{T}(\mathcal{X}, \mathcal{Y}) \rightarrow</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        \text{L}(\mathcal{Y} \otimes \mathcal{X})</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        \text{L}(\mathcal{X} \otimes \mathcal{Y})</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    \]</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26"></a>
 <a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">    is the Choi representation of \(\Phi\).</span>

@@ -11050,7 +11050,7 @@ to determine if a given state is entangled or separable. For instance:</p>
 is assumed to live in bipartite space, where both subsystems have dimension equal to
 <code>sqrt(len(vec))</code>.</p>
 <p>The dimension may be specified by the 1-by-2 vector <code>dim</code> and the rank in that case is
-determined as the number of Schmidt coefficients larger than <code>tol</code>.</p>
+determined with <code>numpy.linalg.matrix_rank</code>, which uses its default tolerance.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -11265,7 +11265,7 @@ determined as the number of Schmidt coefficients larger than <code>tol</code>.</
 <a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">    `sqrt(len(vec))`.</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35"></a>
 <a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">    The dimension may be specified by the 1-by-2 vector `dim` and the rank in that case is</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">    determined as the number of Schmidt coefficients larger than `tol`.</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">    determined with `numpy.linalg.matrix_rank`, which uses its default tolerance.</span>
 <a id="__codelineno-0-38" name="__codelineno-0-38"></a>
 <a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">    Args:</span>
 <a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        rho: A bipartite state vector (flat, row, or column) or an operator.</span>

@@ -11088,8 +11088,8 @@ the Gram matrix of <span class="arithmatex">\(\left|\psi_1\right\rangle,\cdots,\
 <p class="admonition-title">Note</p>
 <p>For unambiguous discrimination, this function supports both pure states (vectors) and mixed states
 (density matrices). For pure states, the states should be linearly independent. For mixed states,
-the Gram matrix is computed as Tr(ρᵢ ρⱼ). If the states cannot be unambiguously distinguished,
-the optimal probability will be low or zero.</p>
+each operator is restricted to the common kernel of the other states. If they cannot be
+unambiguously distinguished, the optimal probability will be low or zero.</p>
 </div>
 <p><strong>Closed-form solutions.</strong> Two structural facts make it possible to obtain or verify optimal
 values analytically rather than only numerically.</p>
@@ -11216,7 +11216,7 @@ measurements and "ppt" for PPT (positive partial transpose) measurements.</p>
               <code><span title="float">float</span></code>
           –
           <div class="doc-md-description">
-            <p>The optimal probability with which Bob can guess the state he was not given from <code>states</code> along with the optimal</p>
+            <p>The optimal probability with which Bob can guess the state he was given from <code>states</code> along with the optimal</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -11273,10 +11273,10 @@ measurement operators which may be of interest to us.</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">around</span><span class="p">(</span><span class="n">measurements</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[[ 0.5+0.j -0. +0.j -0. +0.j  0.5+0.j]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[[ 0.5+0.j -0. +0.j  0. +0.j  0.5+0.j]
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> [-0. -0.j  0. +0.j  0. -0.j -0. -0.j]
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> [-0. -0.j  0. +0.j  0. +0.j -0. -0.j]
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> [ 0.5-0.j -0. +0.j -0. +0.j  0.5+0.j]]
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> [ 0. -0.j  0. +0.j  0. +0.j  0. -0.j]
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> [ 0.5-0.j -0. +0.j  0. +0.j  0.5+0.j]]
 </code></pre></div>
 <p>Unambiguous state distinguishability for unbiased pure states.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -11687,8 +11687,8 @@ option to a lower value (the default being <code>1e-8</code>).</p>
 <a id="__codelineno-0-80" name="__codelineno-0-80"></a><span class="sd">    !!! Note</span>
 <a id="__codelineno-0-81" name="__codelineno-0-81"></a><span class="sd">        For unambiguous discrimination, this function supports both pure states (vectors) and mixed states</span>
 <a id="__codelineno-0-82" name="__codelineno-0-82"></a><span class="sd">        (density matrices). For pure states, the states should be linearly independent. For mixed states,</span>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a><span class="sd">        the Gram matrix is computed as Tr(ρᵢ ρⱼ). If the states cannot be unambiguously distinguished,</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a><span class="sd">        the optimal probability will be low or zero.</span>
+<a id="__codelineno-0-83" name="__codelineno-0-83"></a><span class="sd">        each operator is restricted to the common kernel of the other states. If they cannot be</span>
+<a id="__codelineno-0-84" name="__codelineno-0-84"></a><span class="sd">        unambiguously distinguished, the optimal probability will be low or zero.</span>
 <a id="__codelineno-0-85" name="__codelineno-0-85"></a>
 <a id="__codelineno-0-86" name="__codelineno-0-86"></a><span class="sd">    **Closed-form solutions.** Two structural facts make it possible to obtain or verify optimal</span>
 <a id="__codelineno-0-87" name="__codelineno-0-87"></a><span class="sd">    values analytically rather than only numerically.</span>
@@ -11733,7 +11733,7 @@ option to a lower value (the default being <code>1e-8</code>).</p>
 <a id="__codelineno-0-126" name="__codelineno-0-126"></a><span class="sd">        kwargs: Additional arguments to pass to picos&#39; solve method.</span>
 <a id="__codelineno-0-127" name="__codelineno-0-127"></a>
 <a id="__codelineno-0-128" name="__codelineno-0-128"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-129" name="__codelineno-0-129"></a><span class="sd">        The optimal probability with which Bob can guess the state he was not given from `states` along with the optimal</span>
+<a id="__codelineno-0-129" name="__codelineno-0-129"></a><span class="sd">        The optimal probability with which Bob can guess the state he was given from `states` along with the optimal</span>
 <a id="__codelineno-0-130" name="__codelineno-0-130"></a><span class="sd">        set of measurements.</span>
 <a id="__codelineno-0-131" name="__codelineno-0-131"></a>
 <a id="__codelineno-0-132" name="__codelineno-0-132"></a><span class="sd">    Raises:</span>

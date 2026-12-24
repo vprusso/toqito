@@ -12338,7 +12338,7 @@ is <span class="arithmatex">\(3/4\)</span>.</p>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="nb">print</span><span class="p">(</span><span class="n">chsh</span><span class="o">.</span><span class="n">quantum_value_lower_bound</span><span class="p">())</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>0.8535533979045921
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>0.8535533960854107
 </code></pre></div>
         <p><strong>References</strong></p>
 <p><span id="ref-toqito-nonlocal_games-nonlocal_game-NonlocalGame-quantum_value_lower_bound-1"><sup><a href="#cite-toqito-nonlocal_games-nonlocal_game-NonlocalGame-quantum_value_lower_bound-1">1</a></sup> Liang, Yeong-Cherng and Doherty, Andrew. <em>Bounds on quantum correlations in Bell-inequality experiments</em>. <strong>Physical Review A</strong>. vol. 75(4). (2007). <a href="https://doi.org/10.1103/physreva.75.042103">doi:10.1103/physreva.75.042103</a>.</span></p>
@@ -12885,7 +12885,8 @@ is <span class="arithmatex">\(3/4\)</span>.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Whether to enforce the no-signaling constraints (default=True).</p>
+            <p>Enforce no-signaling constraints (default=True). Keep True for a useful bound.
+Setting it to False can give the trivial bound 1.0, as it does for CHSH at levels 1, 2, and 3.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -13000,7 +13001,8 @@ this distribution need not be realisable by commuting measurements.</p>
 <span class="normal"><a href="#__codelineno-0-529">529</a></span>
 <span class="normal"><a href="#__codelineno-0-530">530</a></span>
 <span class="normal"><a href="#__codelineno-0-531">531</a></span>
-<span class="normal"><a href="#__codelineno-0-532">532</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-488" name="__codelineno-0-488"></a><span class="k">def</span><span class="w"> </span><span class="nf">commuting_measurement_value_upper_bound</span><span class="p">(</span>
+<span class="normal"><a href="#__codelineno-0-532">532</a></span>
+<span class="normal"><a href="#__codelineno-0-533">533</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-488" name="__codelineno-0-488"></a><span class="k">def</span><span class="w"> </span><span class="nf">commuting_measurement_value_upper_bound</span><span class="p">(</span>
 <a id="__codelineno-0-489" name="__codelineno-0-489"></a>    <span class="bp">self</span><span class="p">,</span>
 <a id="__codelineno-0-490" name="__codelineno-0-490"></a>    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
 <a id="__codelineno-0-491" name="__codelineno-0-491"></a>    <span class="n">no_signaling</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
@@ -13026,25 +13028,26 @@ this distribution need not be realisable by commuting measurements.</p>
 <a id="__codelineno-0-511" name="__codelineno-0-511"></a>
 <a id="__codelineno-0-512" name="__codelineno-0-512"></a><span class="sd">    Args:</span>
 <a id="__codelineno-0-513" name="__codelineno-0-513"></a><span class="sd">        k: The level of the NPA hierarchy to use (default=1).</span>
-<a id="__codelineno-0-514" name="__codelineno-0-514"></a><span class="sd">        no_signaling: Whether to enforce the no-signaling constraints (default=True).</span>
-<a id="__codelineno-0-515" name="__codelineno-0-515"></a><span class="sd">        constraints: Optional linear constraints on answer probabilities.</span>
-<a id="__codelineno-0-516" name="__codelineno-0-516"></a><span class="sd">        solver: The cvxpy solver to use (default is cvxpy&#39;s choice).</span>
-<a id="__codelineno-0-517" name="__codelineno-0-517"></a><span class="sd">        solver_params: Extra keyword arguments passed to `cvxpy.Problem.solve`.</span>
-<a id="__codelineno-0-518" name="__codelineno-0-518"></a><span class="sd">        return_strategy: If True, also return the optimal distribution of the relaxation as an array of shape</span>
-<a id="__codelineno-0-519" name="__codelineno-0-519"></a><span class="sd">            ``(num_alice_out, num_bob_out, num_alice_in, num_bob_in)`` (default is False). At a finite level</span>
-<a id="__codelineno-0-520" name="__codelineno-0-520"></a><span class="sd">            this distribution need not be realisable by commuting measurements.</span>
-<a id="__codelineno-0-521" name="__codelineno-0-521"></a>
-<a id="__codelineno-0-522" name="__codelineno-0-522"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-523" name="__codelineno-0-523"></a><span class="sd">        The upper bound on the commuting strategy value of a nonlocal game, followed by the optimal distribution</span>
-<a id="__codelineno-0-524" name="__codelineno-0-524"></a><span class="sd">        of the relaxation when `return_strategy` is True.</span>
-<a id="__codelineno-0-525" name="__codelineno-0-525"></a>
-<a id="__codelineno-0-526" name="__codelineno-0-526"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-527" name="__codelineno-0-527"></a>    <span class="n">value</span><span class="p">,</span> <span class="n">assemblage</span> <span class="o">=</span> <span class="n">npa_upper_bound</span><span class="p">(</span>
-<a id="__codelineno-0-528" name="__codelineno-0-528"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">prob_mat</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pred_mat</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">],</span> <span class="n">k</span><span class="p">,</span> <span class="n">no_signaling</span><span class="p">,</span> <span class="n">constraints</span><span class="p">,</span> <span class="n">solver</span><span class="p">,</span> <span class="n">solver_params</span>
-<a id="__codelineno-0-529" name="__codelineno-0-529"></a>    <span class="p">)</span>
-<a id="__codelineno-0-530" name="__codelineno-0-530"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">return_strategy</span><span class="p">:</span>
-<a id="__codelineno-0-531" name="__codelineno-0-531"></a>        <span class="k">return</span> <span class="n">value</span>
-<a id="__codelineno-0-532" name="__codelineno-0-532"></a>    <span class="k">return</span> <span class="n">value</span><span class="p">,</span> <span class="n">assemblage</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">real</span>
+<a id="__codelineno-0-514" name="__codelineno-0-514"></a><span class="sd">        no_signaling: Enforce no-signaling constraints (default=True). Keep True for a useful bound.</span>
+<a id="__codelineno-0-515" name="__codelineno-0-515"></a><span class="sd">            Setting it to False can give the trivial bound 1.0, as it does for CHSH at levels 1, 2, and 3.</span>
+<a id="__codelineno-0-516" name="__codelineno-0-516"></a><span class="sd">        constraints: Optional linear constraints on answer probabilities.</span>
+<a id="__codelineno-0-517" name="__codelineno-0-517"></a><span class="sd">        solver: The cvxpy solver to use (default is cvxpy&#39;s choice).</span>
+<a id="__codelineno-0-518" name="__codelineno-0-518"></a><span class="sd">        solver_params: Extra keyword arguments passed to `cvxpy.Problem.solve`.</span>
+<a id="__codelineno-0-519" name="__codelineno-0-519"></a><span class="sd">        return_strategy: If True, also return the optimal distribution of the relaxation as an array of shape</span>
+<a id="__codelineno-0-520" name="__codelineno-0-520"></a><span class="sd">            ``(num_alice_out, num_bob_out, num_alice_in, num_bob_in)`` (default is False). At a finite level</span>
+<a id="__codelineno-0-521" name="__codelineno-0-521"></a><span class="sd">            this distribution need not be realisable by commuting measurements.</span>
+<a id="__codelineno-0-522" name="__codelineno-0-522"></a>
+<a id="__codelineno-0-523" name="__codelineno-0-523"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-524" name="__codelineno-0-524"></a><span class="sd">        The upper bound on the commuting strategy value of a nonlocal game, followed by the optimal distribution</span>
+<a id="__codelineno-0-525" name="__codelineno-0-525"></a><span class="sd">        of the relaxation when `return_strategy` is True.</span>
+<a id="__codelineno-0-526" name="__codelineno-0-526"></a>
+<a id="__codelineno-0-527" name="__codelineno-0-527"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-528" name="__codelineno-0-528"></a>    <span class="n">value</span><span class="p">,</span> <span class="n">assemblage</span> <span class="o">=</span> <span class="n">npa_upper_bound</span><span class="p">(</span>
+<a id="__codelineno-0-529" name="__codelineno-0-529"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">prob_mat</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pred_mat</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">],</span> <span class="n">k</span><span class="p">,</span> <span class="n">no_signaling</span><span class="p">,</span> <span class="n">constraints</span><span class="p">,</span> <span class="n">solver</span><span class="p">,</span> <span class="n">solver_params</span>
+<a id="__codelineno-0-530" name="__codelineno-0-530"></a>    <span class="p">)</span>
+<a id="__codelineno-0-531" name="__codelineno-0-531"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">return_strategy</span><span class="p">:</span>
+<a id="__codelineno-0-532" name="__codelineno-0-532"></a>        <span class="k">return</span> <span class="n">value</span>
+<a id="__codelineno-0-533" name="__codelineno-0-533"></a>    <span class="k">return</span> <span class="n">value</span><span class="p">,</span> <span class="n">assemblage</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">real</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
