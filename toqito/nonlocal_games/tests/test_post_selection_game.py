@@ -165,6 +165,15 @@ class TestAgreesWithNonlocalGame:
         # The paper's statistical power of the ideal CHSH behaviour, D((2 + sqrt 2) / 4 || 3 / 4) ~ 0.0463.
         assert game.statistical_power(distribution) == pytest.approx(0.0463, abs=1e-4)
 
+    @pytest.mark.parametrize("keep", [3e-5, 1e-5, 1e-9])
+    def test_bounds_do_not_depend_on_a_uniform_keep_probability(self, keep):
+        """Keeping every round with the same small probability changes no value, and scales the kept probability."""
+        nonlocal_game, _ = chsh_game()
+        game = PostSelectionGame(nonlocal_game.prob_mat, nonlocal_game.pred_mat, np.full((2, 2, 2, 2), keep))
+        assert game.nonsignaling_value() == pytest.approx(1.0, abs=1e-6)
+        assert game.commuting_measurement_value_upper_bound(k="1+ab") == pytest.approx(np.cos(np.pi / 8) ** 2, abs=1e-6)
+        assert game.post_selection_probability_upper_bound(0.8, k="1+ab") == pytest.approx(keep, rel=1e-6)
+
     def test_random_games_classical_value(self):
         """Random nonlocal games give the same classical value through either class."""
         rng = np.random.default_rng(7)

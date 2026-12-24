@@ -86,6 +86,8 @@ class PostSelectionGame:
         self._keep_mat = np.real(select_mat * prob_mat)
         if not np.any(self._keep_mat > 0):
             raise ValueError("Invalid: no answer event with positive probability is ever kept by the referee.")
+        # The programs below divide the weights by the largest one, since a solver cannot resolve tiny coefficients.
+        self._keep_scale = self._keep_mat.max()
         self._classical_value = None
 
     @classmethod
@@ -316,8 +318,8 @@ class PostSelectionGame:
         """
         alice_out, bob_out, alice_in, bob_in = self.pred_mat.shape
         p_var, scale, constraints = nonsignaling_cone(alice_out, bob_out, alice_in, bob_in)
-        win_weights = self._win_mat.reshape(alice_out * bob_out, alice_in * bob_in)
-        keep_weights = self._keep_mat.reshape(alice_out * bob_out, alice_in * bob_in)
+        win_weights = (self._win_mat / self._keep_scale).reshape(alice_out * bob_out, alice_in * bob_in)
+        keep_weights = (self._keep_mat / self._keep_scale).reshape(alice_out * bob_out, alice_in * bob_in)
         constraints.append(cvxpy.sum(cvxpy.multiply(keep_weights, p_var)) == 1)
         problem = cvxpy.Problem(cvxpy.Maximize(cvxpy.sum(cvxpy.multiply(win_weights, p_var))), constraints)
         value = solve_sdp(problem, solver, solver_params)
@@ -326,12 +328,12 @@ class PostSelectionGame:
         return value, p_var.value.reshape(alice_out, bob_out, alice_in, bob_in) / scale.value
 
     def _functionals(self) -> tuple[Assemblage, cvxpy.Expression, cvxpy.Expression]:
-        """Return a behaviour variable with the numerator and denominator of the value as expressions in it."""
+        """Return a behaviour variable with the value's numerator and denominator, both divided by `_keep_scale`."""
         alice_out, bob_out, alice_in, bob_in = self.pred_mat.shape
         assemblage = Assemblage(1, alice_out, bob_out, alice_in, bob_in)
         ones = np.ones_like(self.prob_mat)
-        numerator = assemblage.linear_functional(self._win_mat[np.newaxis, np.newaxis], ones)
-        denominator = assemblage.linear_functional(self._keep_mat[np.newaxis, np.newaxis], ones)
+        numerator = assemblage.linear_functional((self._win_mat / self._keep_scale)[np.newaxis, np.newaxis], ones)
+        denominator = assemblage.linear_functional((self._keep_mat / self._keep_scale)[np.newaxis, np.newaxis], ones)
         return assemblage, numerator, denominator
 
     @staticmethod
@@ -415,7 +417,7 @@ class PostSelectionGame:
         assemblage, numerator, denominator = self._functionals()
         constraints = npa_constraints(assemblage.exprs, k) + [numerator >= value * denominator]
         problem = cvxpy.Problem(cvxpy.Maximize(denominator), constraints)
-        kept = solve_sdp(problem, solver, self._solver_params(solver, solver_params))
+        kept = float(self._keep_scale * solve_sdp(problem, solver, self._solver_params(solver, solver_params)))
         if not return_strategy:
             return kept
         return kept, assemblage.value()[0, 0].real
