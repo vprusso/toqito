@@ -285,6 +285,16 @@ class TestNonlocalGame(unittest.TestCase):
         expected_res = 0.8535
         self.assertEqual(np.isclose(res, expected_res, atol=1e-3), True)
 
+    def test_commuting_measurement_value_with_real_constraint(self):
+        """The real-valued game with agreement capped at one half has value one half."""
+        prob_mat = np.ones((1, 1))
+        pred_mat = np.eye(2)[:, :, np.newaxis, np.newaxis]
+        game = NonlocalGame(prob_mat, pred_mat)
+
+        constraint = ({(0, 0, 0, 0): 1.0, (1, 1, 0, 0): 1.0}, "<=", 0.5)
+        value = game.commuting_measurement_value_upper_bound(k=1, constraints=[constraint])
+        self.assertAlmostEqual(value, 0.5, delta=1e-4)
+
     def test_ffl_game_commuting_measurement_value(self):
         """Commuting measurement value for the FFL game."""
         prob_mat, pred_mat = self.ffl_nonlocal_game()
