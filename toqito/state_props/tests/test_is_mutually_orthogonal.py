@@ -69,3 +69,12 @@ def test_is_mutually_orthogonal_column_row_and_flat_vectors(states, expected_res
     """Test column, row and 1-D vectors give the same result."""
     reshaped_states = [state.reshape(shape) for state in states]
     np.testing.assert_equal(is_mutually_orthogonal(reshaped_states), expected_result)
+
+
+@pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+def test_is_mutually_orthogonal_ignores_scale(scale):
+    """Test rescaling the vectors does not change the result."""
+    # The rounding error in these inner products grows with the vectors.
+    columns = np.linalg.qr(np.random.default_rng(3).standard_normal((4, 4)))[0].T
+    assert is_mutually_orthogonal([scale * column for column in columns])
+    assert not is_mutually_orthogonal([scale * np.array([1.0, 0.0]), scale * np.array([1.0, 1.0])])
