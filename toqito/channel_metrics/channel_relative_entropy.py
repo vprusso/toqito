@@ -8,12 +8,34 @@ import numpy as np
 
 from toqito.channel_props import is_completely_positive, is_quantum_channel
 from toqito.matrix_ops.partial_trace import partial_trace
+from toqito.matrix_props.is_support_subset import is_support_subset
 from toqito.state_props.integral_relative_entropy import (
     _make_delta,
     _make_gamma,
     _make_grid,
     _sandwich_parameters,
 )
+
+
+def _sandwich_parameters_on_second_support(
+    choi_1: np.ndarray,
+    choi_2: np.ndarray,
+    epsilon_dec: float,
+) -> tuple[float, float]:
+    """Compute sandwich parameters, restricting to the support of the second Choi matrix."""
+    eigvals, eigvecs = np.linalg.eigh((choi_2 + choi_2.conj().T) / 2)
+    support = eigvals > eigvals[-1] * 1e-12
+    if not np.any(support):
+        raise ValueError("The second Choi matrix must have a nonempty support.")
+    if np.all(support):
+        return _sandwich_parameters(choi_1, choi_2, epsilon_dec)
+    if not is_support_subset(choi_1, choi_2):
+        raise ValueError("The support of channel_1 must be contained in the support of channel_2.")
+
+    basis = eigvecs[:, support]
+    reduced_1 = basis.conj().T @ choi_1 @ basis
+    reduced_2 = basis.conj().T @ choi_2 @ basis
+    return _sandwich_parameters(reduced_1, reduced_2, epsilon_dec)
 
 
 def channel_relative_entropy(
@@ -46,9 +68,10 @@ def channel_relative_entropy(
         channel_1: Choi matrix for the first channel.
         channel_2: Choi matrix for the second map.
         in_dim: Input dimension \(d_A\) of the channels.
-        hamiltonian: Hermitian operator \(H_A\) used in the upper-bound SDP.
-            Defaults to the zero matrix of shape ``(in_dim, in_dim)``.
-        energy: Energy parameter ``E`` in the upper-bound SDP. Defaults to ``0.0``.
+        hamiltonian: Hermitian operator \(H_A\) used in the energy constraint for both
+            bounds. Defaults to the zero matrix of shape ``(in_dim, in_dim)``.
+        energy: Energy parameter ``E`` in the energy constraint for both bounds.
+            Defaults to ``0.0``.
         epsilon_dec: Grid refinement parameter for the discretized integral.
             Defaults to ``1e-2``.
         mean: If ``True``, return the average of the lower and upper bounds; otherwise
@@ -66,6 +89,8 @@ def channel_relative_entropy(
         ValueError: If ``channel_1`` is not a quantum channel or ``channel_2`` is not CP.
         ValueError: If the integral grid parameters satisfy ``mu <= 0`` or
             ``lambda <= mu`` (channels too close for the bound).
+        ValueError: If the second Choi matrix has empty support or the support
+            of ``channel_1`` is not contained in the support of ``channel_2``.
 
     Examples:
         The qubit dephasing-vs-depolarizing example from [@kossmann2025channelrelativeentropy]
@@ -126,7 +151,7 @@ def channel_relative_entropy(
     choi_2 = channel_2
     solve_kwargs = {"eps": 1e-8, "verbose": False, **kwargs}
 
-    mu, lam = _sandwich_parameters(choi_1, choi_2, epsilon_dec)
+    mu, lam = _sandwich_parameters_on_second_support(choi_1, choi_2, epsilon_dec)
     if mu <= 0 or lam <= mu:
         raise ValueError(
             "The integral representation requires 0 < mu < lambda. "
@@ -153,8 +178,11 @@ def channel_relative_entropy(
         + [qs[k] >> 0 for k in range(r - 1)]
         + [cvx.kron(rho_a, eye_out) - qs[k] >> 0 for k in range(r - 1)]
     )
+    # Tr[H rho] <= lambda_max(H) for every state, so only add the constraint when it can bind.
+    if energy < np.linalg.eigvalsh(hamiltonian)[-1]:
+        cons.append(cvx.real(cvx.trace(hamiltonian.T @ rho_a)) <= energy)
     lower_prob = cvx.Problem(
-        cvx.Maximize(cvx.real(cvx.trace(cvx.kron(rho_a, eye_out) @ (choi_1 - choi_2)) + lower_integral_terms)),
+        cvx.Maximize(cvx.real(cvx.trace(cvx.kron(rho_a, eye_out) @ (choi_1 - lam * choi_2)) + lower_integral_terms)),
         cons,
     )
     lower_prob.solve(solver=solver, **solve_kwargs)
@@ -163,7 +191,7 @@ def channel_relative_entropy(
     if lower_prob.status == cvx.OPTIMAL_INACCURATE:
         warnings.warn("Lower-bound SDP returned OPTIMAL_INACCURATE; result may be off.")
 
-    lower = lower_prob.value + np.log(lam) + 1 - lam
+    lower = lower_prob.value + np.log(lam)
 
     x_var, y_var = cvx.Variable(), cvx.Variable()
     gamma, delta = _make_gamma(t), _make_delta(t)
@@ -177,7 +205,13 @@ def channel_relative_entropy(
         + [ns[0] - choi_1 + choi_2 >> 0]
         + [ns[k] - gamma[k - 1] * choi_1 - delta[k - 1] * choi_2 >> 0 for k in range(1, r + 1)]
         + [ns[k] >> 0 for k in range(1, r + 1)]
-        + [x_var * eye_in + y_var * hamiltonian - traced_ns >> 0]
+        + [
+            x_var * eye_in
+            + y_var * hamiltonian.T
+            - traced_ns
+            - (1 - lam) * partial_trace(choi_2, [1], [in_dim, out_dim])
+            >> 0
+        ]
     )
     upper_prob = cvx.Problem(cvx.Minimize(cvx.real(x_var + y_var * energy)), upper_cons)
     upper_prob.solve(solver=solver, **solve_kwargs)
@@ -186,7 +220,7 @@ def channel_relative_entropy(
     if upper_prob.status == cvx.OPTIMAL_INACCURATE:
         warnings.warn("Upper-bound SDP returned OPTIMAL_INACCURATE; result may be off.")
 
-    upper = upper_prob.value + np.log(lam) + 1 - lam
+    upper = upper_prob.value + np.log(lam)
     if mean:
         return (lower + upper) / 2
     return lower, upper
