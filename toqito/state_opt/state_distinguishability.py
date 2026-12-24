@@ -80,7 +80,7 @@ def state_distinguishability(
     !!! Note
         For unambiguous discrimination, this function supports both pure states (vectors) and mixed states
         (density matrices). For pure states, the states should be linearly independent. For mixed states,
-        the Gram matrix is computed as Tr(ρᵢ ρⱼ). If the states cannot be unambiguously distinguished,
+        the function solves the unambiguous SDP on the common kernel of the density matrices. If the states cannot be unambiguously distinguished,
         the optimal probability will be low or zero.
 
     **Closed-form solutions.** Two structural facts make it possible to obtain or verify optimal
@@ -126,7 +126,7 @@ def state_distinguishability(
         kwargs: Additional arguments to pass to picos' solve method.
 
     Returns:
-        The optimal probability with which Bob can guess the state he was not given from `states` along with the optimal
+        The optimal probability with which Bob can guess the state he was given from `states` along with the optimal
         set of measurements.
 
     Raises:
