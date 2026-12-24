@@ -54,3 +54,9 @@ def test_hilbert_schmidt_inner_product_integer_accumulation():
     a = np.full((2, 10), 10, dtype=np.int8)
     b = np.ones_like(a)
     assert hilbert_schmidt_inner_product(a, b) == 200
+
+
+def test_hilbert_schmidt_inner_product_sparse_pauli():
+    """A sparse Pauli operator against a dense state gives its expectation value."""
+    rho = np.diag([0.75, 0.25])
+    assert np.isclose(hilbert_schmidt_inner_product(pauli("Z", is_sparse=True), rho), 0.5)
