@@ -30,6 +30,29 @@ def _clifford_generators(count: int) -> np.ndarray:
     return np.array(generators[:count])
 
 
+def _low_rank_vectors(gram: np.ndarray, weights: np.ndarray, tol: float = 1e-6) -> np.ndarray:
+    r"""Read unit vectors off a Gram matrix, in the fewest dimensions that keep the bias of the game.
+
+    A solver returns the zero eigenvalues of `gram` only to its own accuracy, so no cutoff on the eigenvalues fits every
+    solver. Instead, the leading eigendirections are kept one by one until the bias \(\sum_{i,j} W_{ij} \langle w_i, w_j
+    \rangle\) of the normalized vectors is within `tol` of the largest bias that any number of directions reaches.
+    """
+    eigvals, eigvecs = np.linalg.eigh(gram)
+    positive = eigvals > 0
+    # `eigh` sorts the eigenvalues in ascending order, so reverse them to put the leading directions first.
+    vectors = (eigvecs[:, positive] * np.sqrt(eigvals[positive]))[:, ::-1]
+
+    candidates = []
+    for rank in range(1, vectors.shape[1] + 1):
+        norms = np.linalg.norm(vectors[:, :rank], axis=1, keepdims=True)
+        # A vector without weight in these directions cannot be normalized.
+        if norms.min() > 1e-9:
+            unit = vectors[:, :rank] / norms
+            candidates.append((np.sum(weights * (unit @ unit.T)), unit))
+    best_bias = max(bias for bias, _ in candidates)
+    return next(unit for bias, unit in candidates if bias >= best_bias - tol)
+
+
 class XORGame:
     r"""Create two-player XOR game object.
 
@@ -271,11 +294,7 @@ class XORGame:
         if not return_strategy:
             return value
 
-        # Read the vectors off the Gram matrix, keeping only the directions that carry weight.
-        eigvals, eigvecs = np.linalg.eigh(gram.value)
-        keep = eigvals > 1e-9 * eigvals.max()
-        vectors = eigvecs[:, keep] * np.sqrt(eigvals[keep])
-        vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+        vectors = _low_rank_vectors(gram.value, weights)
         generators = _clifford_generators(vectors.shape[1])
         dim = generators.shape[1]
 
