@@ -152,6 +152,9 @@ def bell_inequality_max(
                 constraints += bell_npa_constraints(p_cg, desc, k)
             except ValueError as e:
                 raise ValueError(f"Error generating NPA constraints: {e}") from e
+            # Level 1 does not force the full probabilities to be non-negative (for example the last-output
+            # ones), so require them explicitly to keep the bound below the no-signalling value.
+            constraints.append(_cg_to_fp_map(oa, ma) @ p_cg @ _cg_to_fp_map(ob, mb).T >= 0)
 
         problem = cp.Problem(cp.Maximize(cp.sum(cp.multiply(M, p_cg))), constraints)
         with warnings.catch_warnings():
