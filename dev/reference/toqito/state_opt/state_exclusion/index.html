@@ -11116,7 +11116,7 @@ optimal probability with which Bob can conduct unambiguous quantum state exclusi
 \]</div>
 <div class="arithmatex">\[
     \begin{align*}
-        \text{maximize:} \quad &amp; 1 - \text{Tr}(N) \\
+        \text{maximize:} \quad &amp; \sum_{i=1}^n p_i\text{Tr}(\rho_i) - \text{Tr}(N) \\
         \text{subject to:} \quad &amp; a_1p_1\rho_1, \ldots, a_np_n\rho_n \succeq \sum_{i=1}^np_i\rho_i - N,\\
                                  &amp; N \succeq 0,\\
                                  &amp; a_1, \ldots, a_n \in\mathbb{R}
@@ -11848,7 +11848,7 @@ option to a lower value (the default being <code>1e-8</code>).</p>
 <a id="__codelineno-0-125" name="__codelineno-0-125"></a>
 <a id="__codelineno-0-126" name="__codelineno-0-126"></a><span class="sd">    \[</span>
 <a id="__codelineno-0-127" name="__codelineno-0-127"></a><span class="sd">        \begin{align*}</span>
-<a id="__codelineno-0-128" name="__codelineno-0-128"></a><span class="sd">            \text{maximize:} \quad &amp; 1 - \text{Tr}(N) \\</span>
+<a id="__codelineno-0-128" name="__codelineno-0-128"></a><span class="sd">            \text{maximize:} \quad &amp; \sum_{i=1}^n p_i\text{Tr}(\rho_i) - \text{Tr}(N) \\</span>
 <a id="__codelineno-0-129" name="__codelineno-0-129"></a><span class="sd">            \text{subject to:} \quad &amp; a_1p_1\rho_1, \ldots, a_np_n\rho_n \succeq \sum_{i=1}^np_i\rho_i - N,\\</span>
 <a id="__codelineno-0-130" name="__codelineno-0-130"></a><span class="sd">                                     &amp; N \succeq 0,\\</span>
 <a id="__codelineno-0-131" name="__codelineno-0-131"></a><span class="sd">                                     &amp; a_1, \ldots, a_n \in\mathbb{R}</span>

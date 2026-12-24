@@ -11051,7 +11051,7 @@ distinguishability SDP as defined in <code>state_distinguishability</code></p>
           –
           <div class="doc-md-description">
             <p>Respective list of probabilities each state is selected. If no probabilities are provided, a uniform
-probability distribution is assumed.</p>
+probability distribution is assumed. The probabilities need not sum to one.</p>
           </div>
         </li>
     </ul>
@@ -11091,8 +11091,7 @@ u_4 = \frac{1}{\sqrt{2}} \left(|01\rangle - |10\rangle\right).
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/state_props/is_distinguishable.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-11">11</a></span>
-<span class="normal"><a href="#__codelineno-0-12">12</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-12">12</a></span>
 <span class="normal"><a href="#__codelineno-0-13">13</a></span>
 <span class="normal"><a href="#__codelineno-0-14">14</a></span>
 <span class="normal"><a href="#__codelineno-0-15">15</a></span>
@@ -11129,45 +11128,56 @@ u_4 = \frac{1}{\sqrt{2}} \left(|01\rangle - |10\rangle\right).
 <span class="normal"><a href="#__codelineno-0-46">46</a></span>
 <span class="normal"><a href="#__codelineno-0-47">47</a></span>
 <span class="normal"><a href="#__codelineno-0-48">48</a></span>
-<span class="normal"><a href="#__codelineno-0-49">49</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">is_distinguishable</span><span class="p">(</span><span class="n">states</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">probs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Check whether a collection of vectors are (perfectly) distinguishable or not.</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    The ability to determine whether a set of quantum states are distinguishable can be obtained via the state</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    distinguishability SDP as defined in `state_distinguishability`</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">        states: A set of vectors consisting of quantum states to determine the distinguishability of.</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        probs: Respective list of probabilities each state is selected. If no probabilities are provided, a uniform</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">            probability distribution is assumed.</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        `True` if the vectors are distinguishable; `False` otherwise.</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        The set of Bell states are an example of distinguishable states. Recall that the Bell states are defined as:</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        \[</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        \begin{aligned}</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        u_1 &amp;= \frac{1}{\sqrt{2}} \left(|00\rangle + |11\rangle\right), \quad</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        u_2 = \frac{1}{\sqrt{2}} \left(|00\rangle - |11\rangle\right), \\</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        u_3 &amp;= \frac{1}{\sqrt{2}} \left(|01\rangle + |10\rangle\right), \quad</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        u_4 = \frac{1}{\sqrt{2}} \left(|01\rangle - |10\rangle\right).</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        \end{aligned}</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        \]</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        It can be checked in `toqito` that the Bell states are distinguishable:</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        from toqito.states import bell</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        from toqito.state_props import is_distinguishable</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        bell_states = [bell(0), bell(1), bell(2), bell(3)]</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        print(is_distinguishable(bell_states))</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a>    <span class="c1"># The dual problem is less computationally intensive to compute in comparison to primal.</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a>    <span class="n">opt_val</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">state_distinguishability</span><span class="p">(</span><span class="n">vectors</span><span class="o">=</span><span class="n">states</span><span class="p">,</span> <span class="n">probs</span><span class="o">=</span><span class="n">probs</span><span class="p">,</span> <span class="n">primal_dual</span><span class="o">=</span><span class="s2">&quot;dual&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a>    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">opt_val</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="normal"><a href="#__codelineno-0-49">49</a></span>
+<span class="normal"><a href="#__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#__codelineno-0-51">51</a></span>
+<span class="normal"><a href="#__codelineno-0-52">52</a></span>
+<span class="normal"><a href="#__codelineno-0-53">53</a></span>
+<span class="normal"><a href="#__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#__codelineno-0-55">55</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="k">def</span><span class="w"> </span><span class="nf">is_distinguishable</span><span class="p">(</span><span class="n">states</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">probs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Check whether a collection of vectors are (perfectly) distinguishable or not.</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    The ability to determine whether a set of quantum states are distinguishable can be obtained via the state</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    distinguishability SDP as defined in `state_distinguishability`</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        states: A set of vectors consisting of quantum states to determine the distinguishability of.</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">        probs: Respective list of probabilities each state is selected. If no probabilities are provided, a uniform</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">            probability distribution is assumed. The probabilities need not sum to one.</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        `True` if the vectors are distinguishable; `False` otherwise.</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        The set of Bell states are an example of distinguishable states. Recall that the Bell states are defined as:</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        \[</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        \begin{aligned}</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        u_1 &amp;= \frac{1}{\sqrt{2}} \left(|00\rangle + |11\rangle\right), \quad</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        u_2 = \frac{1}{\sqrt{2}} \left(|00\rangle - |11\rangle\right), \\</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        u_3 &amp;= \frac{1}{\sqrt{2}} \left(|01\rangle + |10\rangle\right), \quad</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        u_4 = \frac{1}{\sqrt{2}} \left(|01\rangle - |10\rangle\right).</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        \end{aligned}</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        \]</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        It can be checked in `toqito` that the Bell states are distinguishable:</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        from toqito.states import bell</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        from toqito.state_props import is_distinguishable</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        bell_states = [bell(0), bell(1), bell(2), bell(3)]</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        print(is_distinguishable(bell_states))</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a>    <span class="c1"># Perfect discrimination attains the total weight of the states. Divide by it, so that the value to reach is 1.</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a>    <span class="n">weights</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">)]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">)</span> <span class="k">if</span> <span class="n">probs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">probs</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a>    <span class="n">total_weight</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">weight</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">to_density_matrix</span><span class="p">(</span><span class="n">state</span><span class="p">)))</span> <span class="k">for</span> <span class="n">weight</span><span class="p">,</span> <span class="n">state</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">states</span><span class="p">))</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a>    <span class="n">weights</span> <span class="o">=</span> <span class="p">[</span><span class="n">weight</span> <span class="o">/</span> <span class="n">total_weight</span> <span class="k">for</span> <span class="n">weight</span> <span class="ow">in</span> <span class="n">weights</span><span class="p">]</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52"></a>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a>    <span class="c1"># The dual problem is less computationally intensive to compute in comparison to primal.</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a>    <span class="n">opt_val</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">state_distinguishability</span><span class="p">(</span><span class="n">vectors</span><span class="o">=</span><span class="n">states</span><span class="p">,</span> <span class="n">probs</span><span class="o">=</span><span class="n">weights</span><span class="p">,</span> <span class="n">primal_dual</span><span class="o">=</span><span class="s2">&quot;dual&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a>    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">opt_val</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
