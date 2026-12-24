@@ -169,7 +169,9 @@ def channel_relative_entropy(
     rho_a = cvx.Variable((in_dim, in_dim), complex=True)
     eye_out = np.eye(out_dim)
     eye_in = np.eye(in_dim)
-    lower_integral_terms = 0
+    # Corrects both bounds for a second map that does not preserve the trace, and is zero for one that does.
+    trace_correction = (1 - lam) * (partial_trace(choi_2, [1], [in_dim, out_dim]) - eye_in)
+    lower_integral_terms = cvx.trace(rho_a @ trace_correction)
     for k, q_var in enumerate(qs):
         lower_integral_terms += cvx.trace(q_var @ (alpha[k] * choi_1 + beta[k] * choi_2))
 
@@ -182,7 +184,7 @@ def channel_relative_entropy(
     if energy < np.linalg.eigvalsh(hamiltonian)[-1]:
         cons.append(cvx.real(cvx.trace(hamiltonian.T @ rho_a)) <= energy)
     lower_prob = cvx.Problem(
-        cvx.Maximize(cvx.real(cvx.trace(cvx.kron(rho_a, eye_out) @ (choi_1 - lam * choi_2)) + lower_integral_terms)),
+        cvx.Maximize(cvx.real(cvx.trace(cvx.kron(rho_a, eye_out) @ (choi_1 - choi_2)) + lower_integral_terms)),
         cons,
     )
     lower_prob.solve(solver=solver, **solve_kwargs)
@@ -191,7 +193,7 @@ def channel_relative_entropy(
     if lower_prob.status == cvx.OPTIMAL_INACCURATE:
         warnings.warn("Lower-bound SDP returned OPTIMAL_INACCURATE; result may be off.")
 
-    lower = lower_prob.value + np.log(lam)
+    lower = lower_prob.value + np.log(lam) + 1 - lam
 
     x_var, y_var = cvx.Variable(), cvx.Variable()
     gamma, delta = _make_gamma(t), _make_delta(t)
@@ -205,13 +207,7 @@ def channel_relative_entropy(
         + [ns[0] - choi_1 + choi_2 >> 0]
         + [ns[k] - gamma[k - 1] * choi_1 - delta[k - 1] * choi_2 >> 0 for k in range(1, r + 1)]
         + [ns[k] >> 0 for k in range(1, r + 1)]
-        + [
-            x_var * eye_in
-            + y_var * hamiltonian.T
-            - traced_ns
-            - (1 - lam) * partial_trace(choi_2, [1], [in_dim, out_dim])
-            >> 0
-        ]
+        + [x_var * eye_in + y_var * hamiltonian.T - traced_ns - trace_correction >> 0]
     )
     upper_prob = cvx.Problem(cvx.Minimize(cvx.real(x_var + y_var * energy)), upper_cons)
     upper_prob.solve(solver=solver, **solve_kwargs)
@@ -220,7 +216,7 @@ def channel_relative_entropy(
     if upper_prob.status == cvx.OPTIMAL_INACCURATE:
         warnings.warn("Upper-bound SDP returned OPTIMAL_INACCURATE; result may be off.")
 
-    upper = upper_prob.value + np.log(lam)
+    upper = upper_prob.value + np.log(lam) + 1 - lam
     if mean:
         return (lower + upper) / 2
     return lower, upper
