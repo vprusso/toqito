@@ -64,11 +64,10 @@ def is_equiangular_tight_frame(mat: np.ndarray, tol: float = 1e-8) -> bool:
     if mat.ndim != 2:
         raise ValueError("Input must be a 2D matrix.")
 
-    dim, num_vecs = mat.shape
+    num_vecs = mat.shape[1]
 
-    if num_vecs < 2:
-        # A single vector trivially satisfies ETF conditions if it has unit norm.
-        return bool(np.isclose(np.linalg.norm(mat[:, 0]), 1.0, rtol=0, atol=tol)) if num_vecs == 1 else False
+    if num_vecs == 0:
+        return False
 
     # 1. Check unit norms.
     norms = np.linalg.norm(mat, axis=0)
