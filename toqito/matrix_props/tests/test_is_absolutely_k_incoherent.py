@@ -136,3 +136,9 @@ def test_largest_eigenvalue_bound_is_unitarily_invariant(seed):
     mat = np.diag([1 / 3, 1 / 6, 1 / 6, 1 / 6, 1 / 6])
     unitary = random_unitary(5, seed=seed)
     assert is_absolutely_k_incoherent(unitary @ mat @ unitary.conj().T, 3)
+
+
+def test_is_absolutely_k_incoherent_monotone_in_k():
+    """A state that is absolutely 2-incoherent is absolutely k-incoherent for every larger k."""
+    rho = np.diag([0.38, 0.155, 0.155, 0.155, 0.155])
+    assert [is_absolutely_k_incoherent(rho, k) for k in range(1, 6)] == [False, True, True, True, True]

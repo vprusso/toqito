@@ -87,8 +87,13 @@ def factor_width(
             "subspaces": [np.eye(d, dtype=np.complex128)],
         }
 
+    # The tolerances below are absolute, so work with unit trace.
+    trace = float(np.real(np.trace(mat)))
+    scale = trace if trace > 0 else 1.0
+    scaled_mat = mat / scale
+
     # Obtain an orthonormal basis for the range of mat.
-    eig_vals, eig_vecs = np.linalg.eigh((mat + mat.conj().T) / 2)
+    eig_vals, eig_vecs = np.linalg.eigh((scaled_mat + scaled_mat.conj().T) / 2)
     support = eig_vals > tol
     if not np.any(support):
         return {
@@ -110,7 +115,7 @@ def factor_width(
         }
 
     # Build the SDP: variables live in the reduced coordinates of each subspace.
-    mat_block = _complex_to_real_block(mat)
+    mat_block = _complex_to_real_block(scaled_mat)
 
     variables: list[tuple[np.ndarray, cp.Variable]] = []
     components = []
@@ -155,7 +160,7 @@ def factor_width(
                     "subspaces": subspaces,
                 }
             local_factor = _real_block_to_complex(var.value)
-            factor_matrices.append(basis @ local_factor @ basis.conj().T)
+            factor_matrices.append(scale * (basis @ local_factor @ basis.conj().T))
 
     return {
         "feasible": feasible,
@@ -291,7 +296,8 @@ def _canonical_key(basis: np.ndarray, tol: float) -> tuple[bytes, np.ndarray]:
     q, _ = np.linalg.qr(basis)
     projector = q @ q.conj().T
     rounded = np.round(projector.real, decimals=8) + 1j * np.round(projector.imag, decimals=8)
-    return rounded.tobytes(), q
+    # Adding 0.0 turns -0.0 into 0.0, so equal projectors have equal bytes.
+    return (rounded + 0.0).tobytes(), q
 
 
 def _intersect_with_zero(basis: np.ndarray, index: int, tol: float) -> np.ndarray:
@@ -299,6 +305,8 @@ def _intersect_with_zero(basis: np.ndarray, index: int, tol: float) -> np.ndarra
     if basis.shape[1] == 0:
         return basis
     row = basis[index, :].reshape(1, -1)
+    if np.linalg.norm(row) <= tol:
+        return basis
     kernel = null_space(row, tol=tol)
     if kernel.size == 0:
         return np.zeros((basis.shape[0], 0), dtype=np.complex128)
