@@ -194,3 +194,30 @@ def test_random_psd_operator_wishart_valid_scale():
     assert op.shape == (dim, dim)
     assert_allclose(op, op.conj().T)
     assert is_positive_semidefinite(op)
+
+
+def test_random_psd_operator_wishart_complex_scale():
+    """A complex Hermitian `scale` is used as is, so the sample mean over many degrees approaches it."""
+    scale = np.array([[1, 0.9j], [-0.9j, 1]])
+    num_degrees = 4000
+    op = random_psd_operator(2, distribution="wishart", scale=scale, num_degrees=num_degrees, seed=0)
+    assert_allclose(op, op.conj().T)
+    assert is_positive_semidefinite(op)
+    assert_allclose(op / num_degrees, scale, atol=0.05)
+
+
+def test_random_psd_operator_wishart_complex_scale_real_output():
+    """A complex `scale` cannot give a real Wishart matrix."""
+    scale = np.array([[1, 0.9j], [-0.9j, 1]])
+    with pytest.raises(ValueError, match="scale must be real"):
+        random_psd_operator(2, is_real=True, distribution="wishart", scale=scale)
+
+
+def test_random_psd_operator_wishart_real_scale_real_output():
+    """A real `scale` with is_real=True gives a real Wishart matrix whose sample mean approaches it."""
+    scale = np.array([[2.0, 0.5], [0.5, 1.0]])
+    num_degrees = 4000
+    op = random_psd_operator(2, is_real=True, distribution="wishart", scale=scale, num_degrees=num_degrees, seed=0)
+    assert np.isrealobj(op)
+    assert_allclose(op, op.T)
+    assert_allclose(op / num_degrees, scale, atol=0.1)

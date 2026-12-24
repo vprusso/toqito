@@ -129,6 +129,10 @@ def random_psd_operator(
                 raise ValueError(f"scale must be a {dim}x{dim} matrix, got {scale.shape}.")
             if not is_positive_semidefinite(scale):
                 raise ValueError("scale must be a positive semidefinite matrix.")
+            if is_real:
+                if np.any(np.imag(scale) != 0):
+                    raise ValueError("scale must be real when is_real=True.")
+                scale = np.real(scale)
 
         if num_degrees is None:
             num_degrees = dim
@@ -141,9 +145,14 @@ def random_psd_operator(
                 stacklevel=2,
             )
 
+        # Write scale = factor @ factor^* from its SVD, the same way numpy's multivariate_normal
+        # does, so a complex Hermitian scale works too (numpy rejects a complex covariance).
+        _, sing_vals, v_h = np.linalg.svd(scale)
+        factor = (np.sqrt(sing_vals)[:, None] * v_h).conj().T
+
         gen = np.random.default_rng(seed=seed)
         if is_real:
-            x_mat = gen.multivariate_normal(np.zeros(dim), scale, size=num_degrees).T
+            x_mat = factor @ gen.standard_normal((num_degrees, dim)).T
         else:
             # Each component is drawn independently with covariance `scale`.
             # Dividing by sqrt(2) ensures the resulting complex Wishart matrix
@@ -151,8 +160,8 @@ def random_psd_operator(
             # rather than 2 * scale; see Goodman (1963), "Statistical analysis
             # based on a certain multivariate complex Gaussian distribution."
             x_mat = (
-                gen.multivariate_normal(np.zeros(dim), scale, size=num_degrees).T
-                + 1j * gen.multivariate_normal(np.zeros(dim), scale, size=num_degrees).T
+                factor @ gen.standard_normal((num_degrees, dim)).T
+                + 1j * (factor @ gen.standard_normal((num_degrees, dim)).T)
             ) / np.sqrt(2)
         return x_mat @ x_mat.conj().T
 
