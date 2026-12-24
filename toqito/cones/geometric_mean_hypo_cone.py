@@ -41,7 +41,7 @@ def geometric_mean_hypo_cone(
         T: A cvxpy expression representing a matrix.
         t: The weight in the range `[0, 1]`.
         fullhyp: Whether to use the full hypograph or the restricted hypograph.
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If the weight is not in the range `[0, 1]`.

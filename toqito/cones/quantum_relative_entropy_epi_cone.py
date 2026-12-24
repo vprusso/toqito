@@ -51,7 +51,7 @@ def quantum_relative_entropy_epi_cone(
         k: The number of square-roots to take.
         apx: Approximation mode passed to
             ``operator_relative_entropy_epi_cone``: ``-1`` / ``0`` / ``1``.
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``mat_x`` or ``mat_y`` is not square 2D.

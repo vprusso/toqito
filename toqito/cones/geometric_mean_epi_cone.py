@@ -33,7 +33,7 @@ def geometric_mean_epi_cone(
         B: A cvxpy expression representing a matrix.
         T: A cvxpy expression representing a matrix.
         t: The weight in the range `[-1, 0]` or `[1, 2]`.
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If the weight is not in the range `[-1, 0]` or `[1, 2]`.

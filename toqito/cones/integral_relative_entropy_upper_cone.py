@@ -46,7 +46,7 @@ def integral_relative_entropy_upper_cone(
         epsilon_dec: Grid refinement parameter \(\varepsilon\).
         mu: Optional sandwich lower endpoint.
         lam: Optional sandwich upper endpoint.
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``mat_x`` or ``mat_y`` is not square 2D.

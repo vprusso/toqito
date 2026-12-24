@@ -47,7 +47,7 @@ def tsallis_entropy_hypo_cone(
         mat_x: A CVXPY expression for a positive semidefinite matrix.
         t: A CVXPY scalar (or ``1 x 1``) hypograph variable.
         order: The Tsallis order \(r \in [0, 1]\) (the float API's ``t``).
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
         m: Quadrature nodes forwarded when ``order == 0``.
         k: Square-root depth forwarded when ``order == 0``.
         apx: Approximation mode forwarded when ``order == 0``.

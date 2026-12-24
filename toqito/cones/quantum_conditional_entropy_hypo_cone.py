@@ -65,7 +65,7 @@ def quantum_conditional_entropy_hypo_cone(
         m: Quadrature nodes forwarded to ``quantum_relative_entropy_epi_cone``.
         k: Square-root depth forwarded to ``quantum_relative_entropy_epi_cone``.
         apx: Approximation mode forwarded to ``quantum_relative_entropy_epi_cone``.
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``sys`` is not ``0`` or ``1``.

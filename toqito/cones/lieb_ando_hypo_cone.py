@@ -44,7 +44,7 @@ def lieb_ando_hypo_cone(
         mat_k: A fixed numpy weight of shape ``(n, m)``.
         t: A CVXPY scalar (or ``1 x 1``) hypograph variable.
         power: The Lieb--Ando exponent \(p \in [0, 1]\).
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``mat_a`` or ``mat_b`` is not square 2D.

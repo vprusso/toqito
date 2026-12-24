@@ -45,7 +45,7 @@ def trace_matrix_power_hypo_cone(
         t: A CVXPY scalar (or ``1 x 1``) hypograph variable.
         power: The matrix power \(p \in [0, 1]\).
         mat_c: A fixed positive semidefinite weight matrix (default: identity).
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``mat_a`` is not a square 2D expression.

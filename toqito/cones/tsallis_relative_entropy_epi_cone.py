@@ -52,7 +52,7 @@ def tsallis_relative_entropy_epi_cone(
         mat_y: A CVXPY expression for an ``n x n`` PSD matrix \(B\).
         t: A CVXPY scalar (or ``1 x 1``) epigraph variable.
         order: The Tsallis order \(r \in [0, 1]\) (the float API's ``t``).
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
         m: Quadrature nodes forwarded when ``order == 0``.
         k: Square-root depth forwarded when ``order == 0``.
         apx: Approximation mode forwarded when ``order == 0``.

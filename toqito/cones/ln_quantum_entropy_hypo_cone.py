@@ -51,7 +51,7 @@ def ln_quantum_entropy_hypo_cone(
         apx: Approximation mode for the entropy bound: ``+1`` upper-bounds
             \(H(X)\), ``-1`` lower-bounds \(H(X)\), and ``0`` is the two-sided
             Padé / Gauss--Legendre approximation.
-        hermitian: Whether the matrices are Hermitian or symmetric.
+        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
         ValueError: If ``mat_x`` is not a square 2D expression.
