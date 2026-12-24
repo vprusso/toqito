@@ -275,7 +275,7 @@ def bell_inequality_max_qubits(
         The upper bound for the maximum violation of the Bell inequality.
 
     Raises:
-        ValueError: If `a_val` or `b_val` are not length 2.
+        ValueError: If `joint_coe` is not square or `a_val` or `b_val` are not length 2.
 
     Examples:
         Consider the I3322 Bell inequality from [@collins2004relevant].
@@ -310,6 +310,8 @@ def bell_inequality_max_qubits(
         ```
 
     """
+    if joint_coe.ndim != 2 or joint_coe.shape[0] != joint_coe.shape[1]:
+        raise ValueError("The joint coefficient matrix must be square (equal numbers of measurement settings).")
     m, _ = joint_coe.shape
 
     # Ensure the input vectors are column vectors.
