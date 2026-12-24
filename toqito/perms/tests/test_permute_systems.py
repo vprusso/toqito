@@ -1,8 +1,10 @@
 """Test permute_systems."""
 
 import numpy as np
+import pytest
+from scipy import sparse
 
-from toqito.perms import permute_systems
+from toqito.perms import permutation_operator, permute_systems
 
 
 def test_permute_systems_vec():
@@ -190,3 +192,44 @@ def test_permute_systems_cannot_infer_dim():
     """Raise when the size is not a perfect power, rather than returning a smaller matrix."""
     with np.testing.assert_raises_regex(ValueError, "Cannot infer equal subsystem dimensions"):
         permute_systems(np.eye(8), [1, 0])
+
+
+@pytest.mark.parametrize("shape", [(24,), (1, 24), (24, 1)])
+@pytest.mark.parametrize("inv_perm", [False, True])
+def test_permute_systems_vector_matches_operator(shape, inv_perm):
+    """Permuting a vector applies the permutation operator and returns a new one-dimensional array."""
+    dim, perm = [2, 3, 4], [2, 0, 1]
+    vector = np.arange(24) * (1 + 2j)
+    expected = permutation_operator(dim, perm, inv_perm) @ vector
+    res = permute_systems(vector.reshape(shape), perm, dim, inv_perm=inv_perm)
+    assert res.shape == (24,)
+    np.testing.assert_array_equal(res, expected)
+    assert not np.shares_memory(permute_systems(vector, [0, 1, 2], dim), vector)
+
+
+@pytest.mark.parametrize("to_sparse", [sparse.csr_array, sparse.csc_matrix, sparse.coo_array])
+@pytest.mark.parametrize("row_only", [False, True])
+@pytest.mark.parametrize("inv_perm", [False, True])
+def test_permute_systems_sparse_matches_dense(to_sparse, row_only, inv_perm):
+    """A sparse matrix stays sparse and has the entries of the dense result, also when it is not square."""
+    mat = np.where(np.arange(24 * 30) % 7 == 0, np.arange(24 * 30), 0).reshape(24, 30)
+    dim = np.array([[2, 3, 4], [5, 2, 3]])
+    res = permute_systems(to_sparse(mat), [2, 0, 1], dim, row_only, inv_perm)
+    assert sparse.issparse(res)
+    np.testing.assert_array_equal(res.toarray(), permute_systems(mat, [2, 0, 1], dim, row_only, inv_perm))
+
+
+def test_permute_systems_sparse_large_operator():
+    """An operator on 20 qubits, which would need terabytes as a dense array, can be permuted."""
+    size = 2**20
+    diagonal = np.arange(size)
+    res = permute_systems(sparse.diags_array(diagonal), list(range(19, -1, -1)), [2] * 20)
+    assert res.nnz == size - 1
+    np.testing.assert_array_equal(res.diagonal(), permute_systems(diagonal, list(range(19, -1, -1)), [2] * 20))
+
+
+@pytest.mark.parametrize("to_sparse", [sparse.csr_array, sparse.csr_matrix])
+def test_permute_systems_sparse_vector(to_sparse):
+    """A sparse vector gives the same one-dimensional array as a dense one."""
+    vector = np.arange(6).reshape(1, 6)
+    np.testing.assert_array_equal(permute_systems(to_sparse(vector), [1, 0], [2, 3]), [0, 3, 1, 4, 2, 5])

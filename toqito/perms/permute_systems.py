@@ -6,8 +6,6 @@ import operator
 import numpy as np
 from scipy import sparse
 
-from toqito.perms import vec
-
 
 def permute_systems(
     input_mat: np.ndarray,
@@ -15,7 +13,7 @@ def permute_systems(
     dim: np.ndarray | list[int] | None = None,
     row_only: bool = False,
     inv_perm: bool = False,
-) -> np.ndarray:
+) -> np.ndarray | sparse.csr_array | sparse.csr_matrix:
     r"""Permute subsystems within a state or operator.
 
     Permutes the order of the subsystems of the vector or matrix `input_mat` according to the permutation vector
@@ -39,7 +37,8 @@ def permute_systems(
         inv_perm: Default: `False`
 
     Returns:
-        The matrix or vector that has been permuted.
+        The matrix or vector that has been permuted. A sparse matrix stays sparse, in CSR format. A vector is returned
+        as a one-dimensional array.
 
     Raises:
         ValueError: If dimension does not match the number of subsystems.
@@ -183,23 +182,11 @@ def permute_systems(
     if input_mat_dims[0] != prod_dim_r or (not row_only and input_mat_dims[1] != prod_dim_c):
         raise ValueError("InvalidDim: The dimensions specified in dim do not agree with the size of input_mat.")
     if is_vec:
-        # If `input_mat` is a 1-by-X row vector, ensure we "flatten it" appropriately:
-        if input_mat.shape[0] == 1:
-            input_mat = input_mat[0]
-            vec_orien = 1
-        # Rather than using subtraction to generate new indices,
-        # it's better to use methods designed for handling permutations directly.
-        # This avoids the risk of negative indices and is more straightforward.
-        num_sys -= 1  # 0-indexing (Since we're using 0-indexing, we need to subtract 1 from the number of subsystems.)
-        permuted_mat_1 = input_mat.reshape(dim_arr[vec_orien, ::-1].astype(int), order="F")
-        if inv_perm:
-            permuted_mat = vec(np.transpose(permuted_mat_1, np.argsort(num_sys - np.array(perm[::-1])))).T
-        else:
-            permuted_mat = vec(np.transpose(permuted_mat_1, num_sys - np.array(perm[::-1]))).T
-
-        # We need to flatten out the array.
-        permuted_mat = functools.reduce(operator.iconcat, permuted_mat, [])
-        return np.array(permuted_mat)
+        vec_dims = np.asarray(dim_arr[vec_orien], dtype=int).ravel()
+        vec_order = np.argsort(perm) if inv_perm else perm
+        if sparse.issparse(input_mat):
+            input_mat = input_mat.toarray()
+        return input_mat.reshape(vec_dims).transpose(vec_order).flatten()
 
     # If the dimensions are specified, ensure they are given to the
     # recursive calls as flattened lists.
@@ -216,13 +203,10 @@ def permute_systems(
     row_dims = np.asarray(dim_arr[0][:], dtype=int).ravel()
     row_perm = np.arange(int(np.prod(row_dims))).reshape(row_dims).transpose(row_order).ravel()
 
-    # This condition is only necessary if the `input_mat` variable is sparse.
+    # Not every sparse format supports indexing, so index a sparse operator in CSR format.
     if sparse.issparse(input_mat):
-        input_mat = input_mat.toarray()
-        permuted_mat = input_mat[row_perm, :]
-        permuted_mat = np.array(permuted_mat)
-    else:
-        permuted_mat = input_mat[row_perm, :]
+        input_mat = input_mat.tocsr()
+    permuted_mat = input_mat[row_perm, :]
 
     if not row_only:
         col_dims = np.asarray(dim_arr[1][:], dtype=int).ravel()

@@ -3,6 +3,7 @@
 import cvxpy
 import numpy as np
 import pytest
+from scipy import sparse
 
 from toqito.matrix_ops import partial_transpose
 from toqito.states import bell
@@ -713,6 +714,16 @@ def test_partial_transpose_non_square():
     expected = np.kron(np.eye(2, 3), np.ones((3, 2)))
     expected = np.kron(expected, np.eye(2, 3))
     np.testing.assert_equal(np.allclose(res, expected), True)
+
+
+@pytest.mark.parametrize("to_sparse", [sparse.csr_array, sparse.csc_matrix, sparse.coo_array])
+@pytest.mark.parametrize("sys", [[0], [1]])
+def test_partial_transpose_non_square_sparse(to_sparse, sys):
+    """A sparse matrix with unequal row and column dimensions gives the same dense result."""
+    mat = np.arange(120).reshape(6, 20)
+    dim = np.array([[2, 3], [4, 5]])
+    res = partial_transpose(to_sparse(mat), sys, dim.copy())
+    np.testing.assert_array_equal(res, partial_transpose(mat, sys, dim.copy()))
 
 
 def test_partial_transpose_non_square_matrix_2():

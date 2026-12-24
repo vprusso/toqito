@@ -4,6 +4,7 @@ import cvxpy
 import numpy as np
 from cvxpy.expressions.expression import Expression
 from cvxpy.expressions.variable import Variable
+from scipy import sparse
 
 from toqito.matrix_ops._vec_maps import _vec_partial_transpose_perm
 from toqito.matrix_ops.expr_as_np_array import expr_as_np_array
@@ -193,6 +194,9 @@ def partial_transpose(
 
     # Permute the subsystems so that we just have to do the partial transpose
     # on the first (potentially larger) subsystem.
+    # The reshapes below need a dense array, while `permute_systems` keeps a sparse matrix sparse.
+    if sparse.issparse(rho):
+        rho = rho.toarray()
     rho_permuted = permute_systems(rho, perm, dim)
 
     x_tmp = np.reshape(
