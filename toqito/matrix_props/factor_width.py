@@ -89,7 +89,8 @@ def factor_width(
 
     # The tolerances below are absolute, so work with unit trace.
     trace = float(np.real(np.trace(mat)))
-    scaled_mat = mat / trace if trace > 0 else mat
+    scale = trace if trace > 0 else 1.0
+    scaled_mat = mat / scale
 
     # Obtain an orthonormal basis for the range of mat.
     eig_vals, eig_vecs = np.linalg.eigh((scaled_mat + scaled_mat.conj().T) / 2)
@@ -159,7 +160,7 @@ def factor_width(
                     "subspaces": subspaces,
                 }
             local_factor = _real_block_to_complex(var.value)
-            factor_matrices.append(trace * (basis @ local_factor @ basis.conj().T))
+            factor_matrices.append(scale * (basis @ local_factor @ basis.conj().T))
 
     return {
         "feasible": feasible,
