@@ -367,7 +367,8 @@ def test_ppt_operators_attain_value_for_complex_states(primal_dual):
     )
     attained = sum(np.trace(np.array(m) @ to_density_matrix(s)).real for m, s in zip(measurements, states)) / 3
     np.testing.assert_allclose(attained, value, atol=1e-5)
-    
+
+
 def test_trine_states_min_error_primal():
     """The primal SDP correctly solves the symmetric trine-state ensemble."""
     vectors = [
