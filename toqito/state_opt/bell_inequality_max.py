@@ -8,9 +8,9 @@ from itertools import combinations
 import cvxpy as cp
 import numpy as np
 
-from toqito._deterministic import max_deterministic_value
-from toqito._sdp import solve_sdp
 from toqito.matrix_ops import partial_transpose
+from toqito.matrix_ops._deterministic import max_deterministic_value
+from toqito.matrix_ops._sdp import solve_sdp
 from toqito.perms import permutation_operator, swap
 from toqito.state_opt.npa_hierarchy import bell_npa_constraints
 

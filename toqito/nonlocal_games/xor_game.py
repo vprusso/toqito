@@ -5,7 +5,7 @@ from functools import cached_property
 import cvxpy
 import numpy as np
 
-from toqito._sdp import solve_sdp
+from toqito.matrix_ops._sdp import solve_sdp
 from toqito.nonlocal_games.nonlocal_game import NonlocalGame, QuantumStrategy
 
 

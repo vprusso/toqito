@@ -6,9 +6,9 @@ import cvxpy
 import numpy as np
 import scipy
 
-from toqito._sdp import solve_sdp
-from toqito._symmetric_extension import SymmetricExtension
 from toqito.channels.realignment import realignment
+from toqito.matrix_ops._sdp import solve_sdp
+from toqito.matrix_ops._symmetric_extension import SymmetricExtension
 from toqito.matrix_ops._vec_maps import (
     _apply_vec_map,
     _vec_kron_identity,

@@ -444,7 +444,7 @@ class TestNonlocalGameStrategies(unittest.TestCase):
         game = NonlocalGame(prob_mat, pred_mat)
         value, (alice_outputs, bob_outputs) = game.classical_value(return_strategy=True)
         # A budget of one byte puts every strategy in a block of its own.
-        with mock.patch("toqito._deterministic.STRATEGY_CHUNK_BYTES", 1):
+        with mock.patch("toqito.matrix_ops._deterministic.STRATEGY_CHUNK_BYTES", 1):
             chunked_value, (chunked_alice, chunked_bob) = game.classical_value(return_strategy=True)
         self.assertAlmostEqual(chunked_value, value)
         np.testing.assert_array_equal(chunked_alice, alice_outputs)

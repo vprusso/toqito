@@ -6,7 +6,7 @@ from unittest import mock
 import numpy as np
 import pytest
 
-from toqito._deterministic import deterministic_strategies, max_deterministic_value
+from toqito.matrix_ops._deterministic import deterministic_strategies, max_deterministic_value
 
 
 def _strategy_value(weights, alice_outputs, bob_outputs):
@@ -57,7 +57,7 @@ def test_blocked_enumeration_matches(budget):
     """Memory budgets that split the enumeration into single entries, column blocks or row blocks agree."""
     weights = np.random.default_rng(11).normal(size=(2, 2, 6, 6))
     expected_value, expected_alice, expected_bob = max_deterministic_value(weights)
-    with mock.patch("toqito._deterministic.STRATEGY_CHUNK_BYTES", budget):
+    with mock.patch("toqito.matrix_ops._deterministic.STRATEGY_CHUNK_BYTES", budget):
         value, alice_outputs, bob_outputs = max_deterministic_value(weights)
     assert value == pytest.approx(expected_value, abs=1e-12)
     np.testing.assert_array_equal(alice_outputs, expected_alice)

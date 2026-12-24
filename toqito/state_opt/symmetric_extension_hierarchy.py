@@ -3,8 +3,8 @@
 import cvxpy
 import numpy as np
 
-from toqito._sdp import solve_sdp
-from toqito._symmetric_extension import symmetric_extension_sdp
+from toqito.matrix_ops._sdp import solve_sdp
+from toqito.matrix_ops._symmetric_extension import symmetric_extension_sdp
 
 
 def symmetric_extension_hierarchy(

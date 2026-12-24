@@ -6,9 +6,9 @@
 import cvxpy
 import numpy as np
 
-from toqito._quadrature import _gauss_legendre_01
 from toqito.cones._utils import _infer_hermitian, _require_square_2d, _symmetric_like_variable
 from toqito.cones.geometric_mean_hypo_cone import geometric_mean_hypo_cone
+from toqito.matrix_ops._quadrature import _gauss_legendre_01
 
 
 def operator_relative_entropy_epi_cone(
@@ -152,7 +152,7 @@ def operator_relative_entropy_epi_cone(
 def _gauss_legendre(m: int) -> tuple[np.ndarray, np.ndarray]:
     """Compute Gauss-Legendre quadrature nodes and weights on [0, 1].
 
-    Delegates to the shared :func:`toqito._quadrature._gauss_legendre_01` helper.
+    Delegates to the shared :func:`toqito.matrix_ops._quadrature._gauss_legendre_01` helper.
     """
     return _gauss_legendre_01(m)
 

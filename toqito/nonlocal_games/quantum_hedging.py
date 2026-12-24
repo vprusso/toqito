@@ -3,8 +3,8 @@
 import cvxpy
 import numpy as np
 
-from toqito._sdp import solve_sdp
 from toqito.matrix_ops import partial_trace
+from toqito.matrix_ops._sdp import solve_sdp
 from toqito.perms import permutation_operator
 
 

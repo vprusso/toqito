@@ -12,8 +12,8 @@ import cvxpy
 import numpy as np
 import scipy.sparse
 
-from toqito._sdp import solve_sdp
 from toqito.matrix_ops import tensor
+from toqito.matrix_ops._sdp import solve_sdp
 from toqito.rand import random_povm, random_unitary
 from toqito.state_opt.npa_hierarchy import npa_constraints
 

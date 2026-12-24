@@ -3,7 +3,7 @@
 import cvxpy as cvx
 import numpy as np
 
-from toqito._quadrature import _gauss_legendre_01
+from toqito.matrix_ops._quadrature import _gauss_legendre_01
 from toqito.matrix_props import is_density, is_positive_semidefinite
 
 

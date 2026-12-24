@@ -5,9 +5,9 @@ import warnings
 import cvxpy as cvx
 import numpy as np
 
-from toqito._quadrature import _gauss_legendre_01
-from toqito._sdp import solve_sdp
 from toqito.channel_props import is_completely_positive, is_quantum_channel
+from toqito.matrix_ops._quadrature import _gauss_legendre_01
+from toqito.matrix_ops._sdp import solve_sdp
 
 
 def channel_measured_relative_entropy(

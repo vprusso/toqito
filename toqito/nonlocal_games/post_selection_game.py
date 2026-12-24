@@ -4,8 +4,8 @@ import cvxpy
 import numpy as np
 from scipy.special import xlogy
 
-from toqito._deterministic import STRATEGY_CHUNK_BYTES, deterministic_strategies
-from toqito._sdp import solve_sdp
+from toqito.matrix_ops._deterministic import STRATEGY_CHUNK_BYTES, deterministic_strategies
+from toqito.matrix_ops._sdp import solve_sdp
 from toqito.nonlocal_games._common import Assemblage, nonsignaling_cone, validate_game
 from toqito.nonlocal_games.nonlocal_game import QuantumStrategy
 from toqito.state_opt.npa_hierarchy import npa_constraints
