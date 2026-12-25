@@ -60,7 +60,7 @@ def is_abs_ppt(
         TypeError: If `mat` is not a `numpy` ndarray or a `cvxpy` Variable.
         ValueError: If `mat` is a `numpy` ndarray but is not square.
         ValueError: If `mat` is a `cvxpy` Variable but is not 1D.
-        ValueError: If `dim` does not divide the dimensions of `mat`.
+        ValueError: If `dim` is less than 1 or does not divide the dimensions of `mat`.
 
     Examples:
         A random density matrix will likely not be absolutely PPT:
@@ -107,6 +107,8 @@ def is_abs_ppt(
                 dim = j
             j += 1
 
+    if dim < 1:
+        raise ValueError(f"`dim` must be a positive integer; got {dim}.")
     if nm % dim != 0:
         raise ValueError("Calculated subsystem dimensions and provided matrix dimensions are incompatible")
 
