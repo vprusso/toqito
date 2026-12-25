@@ -29,6 +29,7 @@ def trace_distance(rho: np.ndarray, sigma: np.ndarray) -> float | np.floating:
 
     Raises:
         ValueError: If matrices are not of density operators.
+        ValueError: If `rho` and `sigma` do not have the same shape.
 
     Examples:
         Consider the following Bell state
@@ -64,4 +65,8 @@ def trace_distance(rho: np.ndarray, sigma: np.ndarray) -> float | np.floating:
     """
     if not is_density(rho) or not is_density(sigma):
         raise ValueError("Trace distance only defined for density matrices.")
+    if rho.shape != sigma.shape:
+        raise ValueError(
+            f"InvalidDim: `rho` and `sigma` must be matrices of the same size; got {rho.shape} and {sigma.shape}."
+        )
     return np.sum(np.abs(np.linalg.eigvalsh(rho - sigma))) / 2

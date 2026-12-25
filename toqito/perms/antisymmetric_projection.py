@@ -40,6 +40,9 @@ def antisymmetric_projection(dim: int, p_param: int = 2, partial: bool = False) 
     Returns:
         Projection onto the antisymmetric subspace.
 
+    Raises:
+        ValueError: If `dim` or `p_param` is less than 1.
+
     Examples:
         The \(2\)-dimensional antisymmetric projection with \(p=1\) is given as
         \(2\)-by-\(2\) identity matrix
@@ -86,6 +89,10 @@ def antisymmetric_projection(dim: int, p_param: int = 2, partial: bool = False) 
         ```
 
     """
+    if dim < 1:
+        raise ValueError("InvalidDim: `dim` must be at least 1.")
+    if p_param < 1:
+        raise ValueError("InvalidPVal: `p_param` must be at least 1.")
     dimp = dim**p_param
 
     if p_param == 1:

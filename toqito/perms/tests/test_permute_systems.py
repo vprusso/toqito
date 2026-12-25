@@ -233,3 +233,10 @@ def test_permute_systems_sparse_vector(to_sparse):
     """A sparse vector gives the same one-dimensional array as a dense one."""
     vector = np.arange(6).reshape(1, 6)
     np.testing.assert_array_equal(permute_systems(to_sparse(vector), [1, 0], [2, 3]), [0, 3, 1, 4, 2, 5])
+
+
+@pytest.mark.parametrize("input_mat", [np.identity(8), np.arange(8)])
+def test_permute_systems_dim_count_mismatch(input_mat):
+    """More subsystems in dim than in perm raises a clear error instead of numpy's "axes don't match array"."""
+    with pytest.raises(ValueError, match="subsystems but `perm` has"):
+        permute_systems(input_mat, [1, 0], [2, 2, 2])

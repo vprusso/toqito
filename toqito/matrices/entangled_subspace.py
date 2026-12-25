@@ -38,7 +38,7 @@ def entangled_subspace(
         the r-entangled subspace.
 
     Raises:
-        ValueError: If no r-entangled subspace of the requested dimension exists.
+        ValueError: If `r` is negative, or if no r-entangled subspace of the requested dimension exists.
 
     Examples:
         Generate a 1-entangled subspace of dimension 1 in a 3x3 system.
@@ -65,6 +65,8 @@ def entangled_subspace(
         local_dim = [local_dim, local_dim]
 
     d_a, d_b = local_dim[0], local_dim[1]
+    if r < 0:
+        raise ValueError(f"Entanglement parameter r must be nonnegative; got r={r}.")
     if r > min(d_a, d_b):
         raise ValueError(f"Entanglement parameter r={r} cannot exceed either local dimension ({d_a}, {d_b}).")
     max_dim = (d_a - r) * (d_b - r)

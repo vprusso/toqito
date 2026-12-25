@@ -1,6 +1,7 @@
 """Tests for hilbert_schmidt."""
 
 import numpy as np
+import pytest
 
 from toqito.state_metrics import hilbert_schmidt
 from toqito.states import bell
@@ -36,3 +37,9 @@ def test_hilbert_schmidt_non_density_matrix():
 
     with np.testing.assert_raises(ValueError):
         hilbert_schmidt(rho, sigma)
+
+
+def test_hilbert_schmidt_shape_mismatch():
+    """States of different sizes raise instead of broadcasting a 1-by-1 state against the other one."""
+    with pytest.raises(ValueError, match="same size"):
+        hilbert_schmidt(np.identity(2) / 2, np.array([[1.0]]))

@@ -6,7 +6,7 @@ from scipy.special import xlogy
 
 from toqito.matrix_ops._deterministic import STRATEGY_CHUNK_BYTES, deterministic_strategies
 from toqito.matrix_ops._sdp import solve_sdp
-from toqito.nonlocal_games._common import Assemblage, nonsignaling_cone, validate_game
+from toqito.nonlocal_games._common import Assemblage, deterministic_answers, nonsignaling_cone, validate_game
 from toqito.nonlocal_games.nonlocal_game import QuantumStrategy
 from toqito.state_opt.npa_hierarchy import npa_constraints
 
@@ -196,16 +196,17 @@ class PostSelectionGame:
             bob_outputs: Bob's answer to each of his questions, as an integer array of length ``num_bob_in``.
 
         Raises:
-            ValueError: If the strategy never passes post-selection.
+            ValueError: If the answers are not one integer in range per question, or the strategy never passes
+                post-selection.
 
         Returns:
             The probability of winning a kept round with these answers.
 
         """
-        alice_in, bob_in = self.prob_mat.shape
+        alice_out, bob_out, alice_in, bob_in = self.pred_mat.shape
         index = (
-            np.asarray(alice_outputs)[:, np.newaxis],
-            np.asarray(bob_outputs)[np.newaxis, :],
+            deterministic_answers(alice_outputs, alice_in, alice_out, "Alice")[:, np.newaxis],
+            deterministic_answers(bob_outputs, bob_in, bob_out, "Bob")[np.newaxis, :],
             np.arange(alice_in)[:, np.newaxis],
             np.arange(bob_in),
         )

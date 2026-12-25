@@ -129,3 +129,10 @@ def test_degenerate_zero_dim_subspace():
 def test_entangled_subspace_numpy_integer_local_dim():
     """A NumPy integer `local_dim` gives the same result as a Python integer."""
     np.testing.assert_array_equal(entangled_subspace(2, np.int64(3)), entangled_subspace(2, 3))
+
+
+@pytest.mark.parametrize("dim", [1, 12])
+def test_entangled_subspace_negative_r(dim):
+    """A negative r raises instead of passing the size check and returning fewer columns than asked for."""
+    with pytest.raises(ValueError, match="must be nonnegative"):
+        entangled_subspace(dim, 3, -1)

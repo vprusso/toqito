@@ -51,6 +51,7 @@ def depolarizing(dim: int, param_p: float = 0, return_kraus_ops: bool = False) -
 
     Raises:
         ValueError: If `param_p` is outside the interval [0,1].
+        ValueError: If `dim` is not a positive integer.
 
     Examples:
         The completely depolarizing channel (\(p = 0\)) maps every density matrix to the
@@ -103,6 +104,8 @@ def depolarizing(dim: int, param_p: float = 0, return_kraus_ops: bool = False) -
     # Compute the Choi matrix of the depolarizing channel.
     if param_p > 1 or param_p < 0:
         raise ValueError("The depolarizing probability must be between 0 and 1.")
+    if dim < 1:
+        raise ValueError(f"The dimension must be a positive integer; got {dim}.")
 
     if return_kraus_ops:
         # Phi_p(rho) = sqrt(p) I rho sqrt(p) I + sum_{i,j} (1-p)/d |i><j| rho |j><i|, so the Kraus

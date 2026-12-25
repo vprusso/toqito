@@ -131,3 +131,10 @@ def test_is_block_positive_numpy_integer_dim():
     """A NumPy integer `dim` gives the same result as a Python integer."""
     mat = swap_operator(2)
     assert is_block_positive(mat, 1, np.int64(2)) == is_block_positive(mat, 1, 2)
+
+
+@pytest.mark.parametrize("k", [0, -1])
+def test_is_block_positive_nonpositive_k(k):
+    """A k below 1 raises a clear error, also for PSD inputs that used to return True."""
+    with pytest.raises(ValueError, match="positive integer"):
+        is_block_positive(np.identity(4) / 4, k)

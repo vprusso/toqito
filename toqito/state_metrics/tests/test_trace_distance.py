@@ -1,6 +1,7 @@
 """Tests for trace_distance."""
 
 import numpy as np
+import pytest
 
 from toqito.state_metrics import trace_distance
 from toqito.states import basis
@@ -49,3 +50,9 @@ def test_trace_distance_non_density_matrix():
 
     with np.testing.assert_raises(ValueError):
         trace_distance(rho, sigma)
+
+
+def test_trace_distance_shape_mismatch():
+    """States of different sizes raise instead of broadcasting a 1-by-1 state against the other one."""
+    with pytest.raises(ValueError, match="same size"):
+        trace_distance(np.identity(2) / 2, np.array([[1.0]]))

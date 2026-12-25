@@ -119,6 +119,15 @@ def evaluate_relative_entropy_integral(
 
     mu, lam = _sandwich_parameters(mat_x_eval, mat_y_eval, epsilon_dec)
 
+    trace_x = float(np.real(np.trace(mat_x_eval)))
+    trace_y = float(np.real(np.trace(mat_y_eval)))
+    if mu == lam and np.isclose(trace_x, lam * trace_y):
+        # Here X = lam * Y, so the integral is over a single point and only the last two terms remain.
+        value = float(trace_x * (np.log(lam) + 1) - lam * trace_y)
+        if mean:
+            return value
+        return value, value
+
     x_c = cvxpy.Constant(mat_x_eval)
     y_c = cvxpy.Constant(mat_y_eval)
 
