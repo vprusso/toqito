@@ -33,6 +33,9 @@ def random_povm(dim: int, num_inputs: int, num_outputs: int, seed: int | None = 
     Returns:
         A set of `dim`-by-`dim` POVMs of shape `(dim, dim, num_inputs, num_outputs)`.
 
+    Raises:
+        ValueError: If `dim`, `num_inputs` or `num_outputs` is less than 1.
+
     Examples:
         We can generate a set of `dim`-by-`dim` POVMs consisting of a specific dimension along with a given number of
         measurement inputs and measurement outputs. As an example, we can construct a random set of \(2\)-by-\(2\)
@@ -78,6 +81,9 @@ def random_povm(dim: int, num_inputs: int, num_outputs: int, seed: int | None = 
         ```
 
     """
+    for name, value in (("dim", dim), ("num_inputs", num_inputs), ("num_outputs", num_outputs)):
+        if value < 1:
+            raise ValueError(f"`{name}` must be a positive integer; got {value}.")
     povms = []
     gen = np.random.default_rng(seed=seed)
     gram_vectors = gen.normal(size=(num_inputs, num_outputs, dim, dim))
