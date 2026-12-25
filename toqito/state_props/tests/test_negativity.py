@@ -83,3 +83,11 @@ def test_pure_state_allocation(monkeypatch):
     vec = np.eye(48).ravel() / np.sqrt(48)
     np.testing.assert_allclose(negativity(vec), 23.5)
     np.testing.assert_allclose(log_negativity(vec), np.log2(48))
+
+
+@pytest.mark.parametrize("dim", [0, -2, [-2, -2], [-1, -4]])
+def test_negativity_nonpositive_dim(dim):
+    """Dimensions below 1 raise a clear error instead of a ZeroDivisionError or a reshape error."""
+    rho = bell(0) @ bell(0).conj().T
+    with pytest.raises(ValueError, match="must be positive"):
+        negativity(rho, dim)

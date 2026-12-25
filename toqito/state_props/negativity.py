@@ -27,7 +27,7 @@ def negativity(rho: np.ndarray, dim: list[int] | int | None = None) -> float | n
         A value between 0 and 1 that corresponds to the negativity of \(\rho\).
 
     Raises:
-        ValueError: If dimension of matrix is invalid.
+        ValueError: If dimension of matrix is invalid, or `dim` contains a dimension less than 1.
 
     Examples:
         Example of the negativity of density matrix of Bell state.
@@ -61,6 +61,9 @@ def _partial_transpose_trace_norm(rho: np.ndarray, dim: list[int] | int | None) 
         dim = dim.T
     if isinstance(dim, list):
         dim = np.array(dim)
+
+    if np.any(np.asarray(dim) < 1):
+        raise ValueError(f"InvalidDim: the dimensions in `dim` must be positive; got {np.asarray(dim).tolist()}.")
 
     # Allow the user to enter a single number for dim.
     if isinstance(dim, (int, np.integer)):

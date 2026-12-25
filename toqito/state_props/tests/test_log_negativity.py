@@ -47,3 +47,11 @@ def test_log_negativity_numpy_integer_dim():
     """A NumPy integer `dim` gives the same result as a Python integer."""
     vec = bell(0).ravel()
     np.testing.assert_allclose(log_negativity(vec, np.int64(2)), log_negativity(vec, 2))
+
+
+@pytest.mark.parametrize("dim", [0, -2, [-2, -2], [-1, -4]])
+def test_log_negativity_nonpositive_dim(dim):
+    """Dimensions below 1 raise a clear error instead of a ZeroDivisionError or a reshape error."""
+    rho = bell(0) @ bell(0).conj().T
+    with pytest.raises(ValueError, match="must be positive"):
+        log_negativity(rho, dim)

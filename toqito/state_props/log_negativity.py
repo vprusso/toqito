@@ -27,6 +27,7 @@ def log_negativity(rho: np.ndarray, dim: list[int] | int | None = None) -> float
 
     Raises:
         ValueError: If the input matrix is not a density matrix.
+        ValueError: If `dim` contains a dimension less than 1.
 
     Examples:
         Example of the log-negativity of density matrix of Bell state.
