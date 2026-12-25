@@ -48,7 +48,9 @@ def is_trace_preserving(
         phi: The channel provided as either a Choi matrix or a list of Kraus operators.
         rtol: The relative tolerance parameter (default 1e-05).
         atol: The absolute tolerance parameter (default 1e-08).
-        sys: Scalar or vector specifying the size of the subsystems.
+        sys: The subsystem or subsystems of the Choi matrix to trace out, counted from 1 (default 2, the output of the
+            channel). `kraus_to_choi` and `partial_trace` count from 0, so `kraus_to_choi(kraus, sys=1)` goes with
+            `sys=2` here.
         dim: Dimension of the subsystems. If `None`, all dimensions are assumed to be equal.
 
     Returns:
@@ -114,5 +116,5 @@ def is_trace_preserving(
             if d * d != n:
                 raise ValueError("Cannot infer equal subsystem dimensions. Please provide `dim`.")
             dim = [d, d]
-        mat = partial_trace(phi, [sys - 1], dim)
+        mat = partial_trace(phi, [int(s) - 1 for s in np.atleast_1d(sys)], dim)
     return is_identity(np.array(mat), rtol=rtol, atol=atol)
