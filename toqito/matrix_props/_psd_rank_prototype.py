@@ -20,7 +20,6 @@ from __future__ import annotations
 import numpy as np
 from scipy.optimize import least_squares
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -40,15 +39,14 @@ def _psd_rank_lower_bound(mat: np.ndarray) -> int:
     int
         A theoretical lower bound on the PSD rank. The bound never exceeds
         the true PSD rank, but it need not equal it.
+
     """
     rank = int(np.linalg.matrix_rank(mat))
 
     return int(np.ceil((np.sqrt(8 * rank + 1) - 1) / 2))
 
 
-def _reconstruction_error(
-    mat: np.ndarray, A_factors: list[np.ndarray], B_factors: list[np.ndarray]
-) -> float:
+def _reconstruction_error(mat: np.ndarray, A_factors: list[np.ndarray], B_factors: list[np.ndarray]) -> float:
     """Relative Frobenius error ||M - M_hat||_F / ||M||_F."""
     m, n = mat.shape
     M_hat = np.zeros((m, n), dtype=float)
@@ -95,22 +93,14 @@ def _objective_full(x: np.ndarray, mat: np.ndarray, k: int, m: int, n: int) -> n
     return residuals
 
 
-def _build_factors(
-    x: np.ndarray, k: int, m: int, n: int
-) -> tuple[list[np.ndarray], list[np.ndarray]]:
+def _build_factors(x: np.ndarray, k: int, m: int, n: int) -> tuple[list[np.ndarray], list[np.ndarray]]:
     """Unpack a flat optimizer vector into PSD factor lists A_i and B_j."""
     p = k * (k + 1) // 2
     U_flat = x[: m * p].reshape(m, p)
     V_flat = x[m * p :].reshape(n, p)
 
-    A_factors = [
-        _unpack_cholesky(U_flat[i], k) @ _unpack_cholesky(U_flat[i], k).T
-        for i in range(m)
-    ]
-    B_factors = [
-        _unpack_cholesky(V_flat[j], k) @ _unpack_cholesky(V_flat[j], k).T
-        for j in range(n)
-    ]
+    A_factors = [_unpack_cholesky(U_flat[i], k) @ _unpack_cholesky(U_flat[i], k).T for i in range(m)]
+    B_factors = [_unpack_cholesky(V_flat[j], k) @ _unpack_cholesky(V_flat[j], k).T for j in range(n)]
     return A_factors, B_factors
 
 
@@ -157,6 +147,7 @@ def _find_psd_factorization_least_squares(
     A_factors, B_factors, err
         Lists of k x k PSD factors and the relative reconstruction error.
         Returns (None, None, inf) if no factorization was found.
+
     """
     m, n = mat.shape
     p = k * (k + 1) // 2
@@ -245,6 +236,7 @@ def find_psd_factorization(
     A_factors, B_factors, err
         Lists of k x k PSD factors and the relative reconstruction error.
         Returns (None, None, inf) if no factorization was found.
+
     """
     return _find_psd_factorization_least_squares(
         mat,
