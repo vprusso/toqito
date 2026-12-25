@@ -18,6 +18,9 @@ def perm_sign(perm: np.ndarray | list[int]) -> float:
     Returns:
         The value 1 if the permutation is even (an even number of inversions) and -1 if it is odd.
 
+    Raises:
+        ValueError: If `perm` is not a permutation of `1, ..., n`.
+
     Examples:
         For the following vector
 
@@ -50,4 +53,7 @@ def perm_sign(perm: np.ndarray | list[int]) -> float:
         ```
 
     """
-    return linalg.det(np.eye(len(perm))[:, np.array(perm) - 1])
+    perm = np.asarray(perm)
+    if perm.ndim != 1 or sorted(perm.tolist()) != list(range(1, len(perm) + 1)):
+        raise ValueError(f"`perm` must be a permutation of 1, ..., n (1-based labels); got {perm.tolist()}.")
+    return linalg.det(np.eye(len(perm))[:, perm - 1])
