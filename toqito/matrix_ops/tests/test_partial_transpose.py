@@ -824,3 +824,17 @@ def test_partial_transpose_numpy_integer_sys():
     var = cvxpy.Variable((6, 6))
     var.value = mat
     np.testing.assert_array_equal(partial_transpose(var, np.int64(0), [2, 3]).value, expected)
+
+
+@pytest.mark.parametrize("dim", [0, -2, [-2, -2], [-1, -4]])
+def test_partial_transpose_nonpositive_dim(dim):
+    """Dimensions below 1 raise a clear error instead of a reshape error."""
+    with pytest.raises(ValueError, match="must be positive"):
+        partial_transpose(np.identity(4), [0], dim)
+
+
+@pytest.mark.parametrize("dim", [[2, 3], [1, 4, 2]])
+def test_partial_transpose_dim_product_mismatch(dim):
+    """Dimensions whose product does not match the matrix raise a clear error."""
+    with pytest.raises(ValueError, match="product of the dimensions"):
+        partial_transpose(np.identity(4), [0], dim)

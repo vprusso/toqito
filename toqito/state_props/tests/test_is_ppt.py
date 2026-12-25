@@ -31,7 +31,7 @@ def test_is_ppt_dimension_not_a_perfect_square():
     """A matrix whose dimension is not a perfect square cannot be split into two subsystems."""
     mat = np.array([[1, 2], [0, 1]])  # 2 is not a perfect square, so dim becomes [[1, 1], [1, 1]]
 
-    with pytest.raises(ValueError, match="cannot reshape"):
+    with pytest.raises(ValueError, match="product of the dimensions"):
         is_ppt(mat)
 
 

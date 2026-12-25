@@ -58,6 +58,7 @@ def partial_transpose(
 
     Raises:
         ValueError: If matrix dimensions are not square.
+        ValueError: If `dim` contains a dimension less than 1, or its product does not match the shape of `rho`.
 
     Examples:
         Consider the following matrix
@@ -126,6 +127,8 @@ def partial_transpose(
         dim = np.array([[sqrt_rho_dims[0], sqrt_rho_dims[0]], [sqrt_rho_dims[1], sqrt_rho_dims[1]]])
     # Copy `dim`, since its entries are swapped below, and treat a scalar as a one-entry vector.
     dim = np.array(dim, ndmin=1)
+    if np.any(dim < 1):
+        raise ValueError(f"InvalidDim: the dimensions in `dim` must be positive; got {dim.tolist()}.")
     if isinstance(sys, list):
         sys = np.array(sys)
     if isinstance(sys, (int, np.integer)):
@@ -149,6 +152,11 @@ def partial_transpose(
         # Force dim to be a row vector.
         dim = dim.T.flatten()
         dim = np.array([dim, dim])
+
+    if int(np.prod(dim[0, :])) != rho.shape[0] or int(np.prod(dim[1, :])) != rho.shape[1]:
+        raise ValueError(
+            f"InvalidDim: the product of the dimensions in `dim` must match the shape {tuple(rho.shape)} of `rho`."
+        )
 
     square_subsystems = np.array_equal(dim[0, :], dim[1, :])
 
