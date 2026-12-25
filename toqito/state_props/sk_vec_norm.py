@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from toqito.matrix_ops.validate_bipartite_dim import validate_bipartite_dim
 from toqito.state_ops import schmidt_decomposition
 
 
@@ -24,14 +25,15 @@ def sk_vector_norm(rho: np.ndarray, k: int = 1, dim: int | list[int] | None = No
 
     Args:
         rho: A vector (1-D, row or column).
-        k: An int.
+        k: A positive integer.
         dim: The dimension of the two sub-systems. By default it's assumed to be equal.
 
     Returns:
         The S(k)-norm of `rho`.
 
     Raises:
-        ValueError: If `dim` does not split `rho` into two subsystems of positive dimension.
+        ValueError: If `k` is not a positive integer.
+        ValueError: If `dim` does not split `rho` into two subsystems.
 
     Examples:
         The smallest possible value of the \(S(k)\)-norm of a pure state is
@@ -48,41 +50,24 @@ def sk_vector_norm(rho: np.ndarray, k: int = 1, dim: int | list[int] | None = No
         ```
 
     """
+    if k < 1:
+        raise ValueError(f"`k` must be a positive integer; got {k}.")
+
     # Work with a column vector so that 1-D and row vectors are handled the same way; the length of a
     # row vector is not `rho.shape[0]`.
     rho = np.reshape(rho, (-1, 1))
-    dim_xy = rho.shape[0]
 
-    # Set default dimension if none was provided.
+    # Without `dim`, use the split closest to two equal dimensions.
     if dim is None:
-        dim_val = int(np.round(np.sqrt(dim_xy)))
-    elif isinstance(dim, (int, np.integer)):
-        dim_val = dim
-    elif np.size(dim) == 1:
-        # A one-entry list gives the first dimension, like an integer.
-        dim_val = int(np.ravel(dim)[0])
-    else:
-        dim_val = None
-
-    if dim is None and dim_xy % dim_val != 0:
-        raise ValueError(f"Cannot split a vector of length {dim_xy} into two subsystems; please provide `dim`.")
-    if dim_val is not None and (dim_val < 1 or dim_xy % dim_val != 0):
-        raise ValueError(f"`dim` must be a positive divisor of the vector length {dim_xy}; got {dim_val}.")
-    # Allow the user to enter in a single integer for dimension.
-    if dim_val is not None:
-        dim_arr = np.array([dim_val, dim_xy / dim_val])
-        dim_arr[1] = int(np.round(dim_arr[1]))
-    else:
-        dim_arr = np.array(dim)
-    if dim_arr.size != 2 or np.any(dim_arr < 1) or int(np.prod(dim_arr)) != dim_xy:
-        raise ValueError(f"`dim` must give two positive dimensions whose product is {dim_xy}; got {dim_arr.tolist()}.")
+        dim = int(np.round(np.sqrt(rho.shape[0])))
+    dims = validate_bipartite_dim(rho, dim)
 
     # It's faster to just compute the norm of `rho` directly if that will give
     # the correct answer.
-    if k >= min(dim_arr):
+    if k >= min(dims):
         nrm = np.linalg.norm(rho, 2)
     else:
-        coef, _, _ = schmidt_decomposition(rho, dim_arr, k)
+        coef, _, _ = schmidt_decomposition(rho, dims, k)
         nrm = np.linalg.norm(coef)
 
     return nrm

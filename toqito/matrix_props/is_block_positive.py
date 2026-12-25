@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from toqito.matrix_ops.validate_bipartite_dim import validate_bipartite_dim
 from toqito.matrix_props.is_hermitian import is_hermitian
 from toqito.matrix_props.is_positive_semidefinite import is_positive_semidefinite
 from toqito.matrix_props.sk_norm import sk_operator_norm
@@ -32,7 +33,7 @@ def is_block_positive(
 
     Raises:
         ValueError: If `k` is not a positive integer.
-        ValueError: If `dim` does not split `mat` into two subsystems of positive dimension.
+        ValueError: If `dim` does not split `mat` into two subsystems.
         RuntimeError: Unable to determine k-block positivity. Please consider increasing the relative tolerance or the
             effort level.
 
@@ -64,32 +65,13 @@ def is_block_positive(
     if not is_hermitian(mat):
         return False
 
-    dim_xy = mat.shape[0]
-    # Set default dimension if none was provided.
+    # Without `dim`, use the split closest to two equal dimensions.
     if dim is None:
-        dim_val = int(np.round(np.sqrt(dim_xy)))
-    elif isinstance(dim, (int, np.integer)):
-        dim_val = dim
-    else:
-        dim_val = None
-
-    if dim is None and dim_xy % dim_val != 0:
-        raise ValueError(f"Cannot split a matrix of size {dim_xy} into two subsystems; please provide `dim`.")
-    if dim_val is not None and (dim_val < 1 or dim_xy % dim_val != 0):
-        raise ValueError(f"`dim` must be a positive divisor of the matrix size {dim_xy}; got {dim_val}.")
-    # Allow the user to enter in a single integer for dimension.
-    if dim_val is not None:
-        dim_arr = np.array([dim_val, dim_xy / dim_val])
-        dim_arr[1] = int(np.round(dim_arr[1]))
-    else:
-        dim_arr = np.array(dim)
-
-    dim_arr = np.array(dim_arr, dtype=int)
-    if dim_arr.size != 2 or np.any(dim_arr < 1) or int(np.prod(dim_arr)) != dim_xy:
-        raise ValueError(f"`dim` must give two positive dimensions whose product is {dim_xy}; got {dim_arr.tolist()}.")
+        dim = int(np.round(np.sqrt(mat.shape[0])))
+    dims = validate_bipartite_dim(mat, dim)
 
     # When a local dimension is small, block positivity is trivial.
-    if min(dim_arr) <= k:
+    if min(dims) <= k:
         return is_positive_semidefinite(mat)
 
     op_norm = np.linalg.norm(mat, ord=2)
@@ -97,8 +79,8 @@ def is_block_positive(
     # X k-block positive iff:
     #   c >= S(k)-norm of(c*I - X)
     # See Corollary 4.2.9. of `[@johnston2012norms].
-    c_mat = op_norm * np.eye(dim_xy) - mat
-    lower_bound, upper_bound = sk_operator_norm(c_mat, k, dim_arr, op_norm, effort)
+    c_mat = op_norm * np.eye(mat.shape[0]) - mat
+    lower_bound, upper_bound = sk_operator_norm(c_mat, k, dims, op_norm, effort)
 
     # block positive
     # Note that QETLAB is more conservative here and multiplies

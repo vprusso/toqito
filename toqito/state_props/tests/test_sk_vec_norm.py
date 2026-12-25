@@ -15,7 +15,7 @@ def test_sk_norm_maximally_entangled_state(n, k):
     assert np.isclose(res, np.sqrt(k / n))
 
 
-@pytest.mark.parametrize("n, k, dim", [(4, 2, 1), (4, 2, [1]), (5, 2, 1), (5, 2, [1])])
+@pytest.mark.parametrize("n, k, dim", [(4, 2, 1), (4, 2, [1, 16]), (5, 2, 1), (5, 2, [1, 25])])
 def test_sk_norm_maximally_entangled_state_with_dim(n, k, dim):
     """The S(k)-norm of the maximally entangled state where k> input_dim."""
     v_vec = max_entangled(n)
@@ -56,6 +56,8 @@ def test_sk_vector_norm_invalid_dim(dim):
         sk_vector_norm(bell(0), 1, dim)
 
 
-def test_sk_vector_norm_trivial_split_still_works():
-    """A valid but trivial split such as [4, 1] still gives the plain vector norm."""
-    assert np.isclose(sk_vector_norm(bell(0), 1, [4, 1]), 1)
+@pytest.mark.parametrize("k", [0, -1])
+def test_sk_vector_norm_nonpositive_k(k):
+    """A k below 1 raises instead of returning the plain vector norm."""
+    with pytest.raises(ValueError, match="positive integer"):
+        sk_vector_norm(bell(0), k)

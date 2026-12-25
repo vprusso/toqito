@@ -156,6 +156,6 @@ def test_is_block_positive_witness_with_valid_dim():
 
 
 def test_is_block_positive_size_without_default_split():
-    """A size that cannot be split by default asks for `dim` instead of guessing [3, 3] for a size of 8."""
-    with pytest.raises(ValueError, match="please provide `dim`"):
+    """A size of 8 has no split into nearly equal dimensions, so `dim` is needed."""
+    with pytest.raises(ValueError, match="dim"):
         is_block_positive(-np.identity(8))

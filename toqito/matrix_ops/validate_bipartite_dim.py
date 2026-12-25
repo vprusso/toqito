@@ -15,7 +15,7 @@ def validate_bipartite_dim(rho: np.ndarray, dim: int | list[int] | tuple | np.nd
     the first subsystem dimension and must divide the dimension of ``rho``.
 
     Args:
-        rho: A square operator on the bipartite space.
+        rho: A square operator or a column vector on the bipartite space.
         dim: The subsystem dimensions. Either ``None`` (assume equal
             subsystems), a scalar (the first subsystem dimension), or a pair of
             dimensions whose product matches the dimension of ``rho``.
@@ -60,5 +60,5 @@ def validate_bipartite_dim(rho: np.ndarray, dim: int | list[int] | tuple | np.nd
     if np.any(dims <= 0):
         raise ValueError("Subsystem dimensions in `dim` must be positive.")
     if int(np.prod(dims)) != n:
-        raise ValueError("The product of `dim` must match the dimension of `rho`.")
+        raise ValueError("The product of `dim` must match the matrix dimension.")
     return dims.astype(int)
