@@ -25,7 +25,8 @@ def is_ppt(
 
     Args:
         mat: A square matrix.
-        sys: Scalar or vector indicating which subsystems the transpose should be applied on.
+        sys: Scalar or vector indicating which subsystems the transpose should be applied on, counted from 1
+            (default 2). `partial_transpose` counts from 0.
         dim: The dimension is a vector containing the dimensions of the subsystems on which `mat` acts.
         tol: Tolerance with which to check whether `mat` is PPT.
 
