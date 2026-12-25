@@ -20,6 +20,9 @@ def gen_gell_mann(ind_1: int, ind_2: int, dim: int) -> np.ndarray:
     Returns:
         The generalized Gell-Mann operator as an array.
 
+    Raises:
+        ValueError: If `ind_1` or `ind_2` is not in the range 0 to `dim-1`.
+
     Examples:
         The generalized Gell-Mann matrix for `ind_1 = 0`, `ind_2 = 1`
         and `dim = 2` is given as
@@ -60,6 +63,9 @@ def gen_gell_mann(ind_1: int, ind_2: int, dim: int) -> np.ndarray:
         ```
 
     """
+    if not (0 <= ind_1 < dim and 0 <= ind_2 < dim):
+        raise ValueError(f"The indices must be between 0 and dim - 1 = {dim - 1}; got ({ind_1}, {ind_2}).")
+
     if ind_1 == ind_2:
         if ind_1 == 0:
             gm_op = np.eye(dim)
