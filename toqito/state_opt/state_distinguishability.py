@@ -674,12 +674,28 @@ def _ppt_primal(
         problem = picos.Problem()
         measurements = [picos.HermitianVariable(f"M[{i}]", (d, d)) for i in range(n - 1)]
         measurements.append(picos.I(d) - picos.sum(measurements))
+        psd_operators = measurements
     else:
-        problem = picos.Problem()
-        measurements = [picos.HermitianVariable(f"M[{i}]", (d, d)) for i in range(n + 1)]
-        problem.add_constraint(picos.sum(measurements) == picos.I(d))
+        # The conditions <rho_j, M_i> = 0 for j != i put M_i on the common kernel of the other states. Optimizing over
+        # that kernel satisfies them exactly, where equality constraints would leave no strictly feasible point.
+        weighted_dms = [prob * dm for prob, dm in zip(probs, dms)]
+        bases = [_common_kernel_basis(weighted_dms, i) for i in range(n)]
+        active = [i for i, basis in enumerate(bases) if basis.shape[1] > 0]
+        conclusive: list[Any] = [np.zeros((d, d))] * n
+        if not active:
+            return 0.0, [*conclusive, np.eye(d)]
 
-    problem.add_list_of_constraints([meas >> 0 for meas in measurements])
+        problem = picos.Problem()
+        kernel_variables = [picos.HermitianVariable(f"X[{i}]", (bases[i].shape[1], bases[i].shape[1])) for i in active]
+        measurements = [
+            picos.Constant(bases[i]) * x * picos.Constant(bases[i]).H for i, x in zip(active, kernel_variables)
+        ]
+        for i, meas in zip(active, measurements):
+            conclusive[i] = meas
+        measurements.append(picos.I(d) - picos.sum(measurements))
+        psd_operators = [*kernel_variables, measurements[-1]]
+
+    problem.add_list_of_constraints([operator >> 0 for operator in psd_operators])
 
     # Add PPT constraint.
     problem.add_list_of_constraints(
@@ -695,12 +711,11 @@ def _ppt_primal(
     )
 
     if strategy == "unambiguous":
-        for i in range(n):
-            for j in range(n):
-                if i != j:
-                    problem.add_constraint(probs[j] * dms[j] | measurements[i] == 0)
-
-    problem.set_objective("max", np.real(picos.sum([probs[i] * (dms[i] | measurements[i]) for i in range(n)])))
+        objective = picos.sum([probs[i] * (dms[i] | conclusive[i]) for i in active])
+        measurements = [*conclusive, measurements[-1]]
+    else:
+        objective = picos.sum([probs[i] * (dms[i] | measurements[i]) for i in range(n)])
+    problem.set_objective("max", np.real(objective))
     solution = _solve_problem(problem, solver, **kwargs)
 
     return solution.value, measurements

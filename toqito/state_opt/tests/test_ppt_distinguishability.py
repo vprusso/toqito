@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from toqito.matrix_ops import partial_transpose
 from toqito.state_opt import state_distinguishability
 from toqito.states import basis, bell
 
@@ -38,6 +39,64 @@ def test_ppt_distinguishability_four_bell_states_no_resource():
     )
     assert np.isclose(primal_res, 1 / 2, atol=0.001)
     assert np.isclose(dual_res, 1 / 2, atol=0.001)
+
+
+def _unambiguous_ppt(states, probs=None):
+    """Solve the PPT primal for two qubits, and return the value and the operators as arrays."""
+    value, measurements = state_distinguishability(
+        vectors=states,
+        probs=probs,
+        measurement="ppt",
+        strategy="unambiguous",
+        subsystems=[0],
+        dimensions=[2, 2],
+        primal_dual="primal",
+        max_iterations=100,
+    )
+    return value, [np.array(getattr(meas, "value", meas)) for meas in measurements]
+
+
+@pytest.mark.parametrize("num_states, is_complex", [(2, False), (2, True), (3, False), (3, True)])
+def test_ppt_unambiguous_random_states(num_states, is_complex):
+    """The primal solves generic ensembles, and its operators are a PPT measurement without errors (#2090)."""
+    rng = np.random.default_rng(1)
+    vecs = rng.normal(size=(num_states, 4, 1)) + 1j * is_complex * rng.normal(size=(num_states, 4, 1))
+    states = [vec / np.linalg.norm(vec) for vec in vecs]
+    value, measurements = _unambiguous_ppt(states)
+
+    assert len(measurements) == num_states + 1
+    np.testing.assert_allclose(sum(measurements), np.eye(4), atol=1e-9)
+    for meas in measurements:
+        assert np.linalg.eigvalsh(meas)[0] > -1e-6
+        assert np.linalg.eigvalsh(partial_transpose(meas, [0], [2, 2]))[0] > -1e-6
+    outcomes = np.array([[(state.conj().T @ meas @ state).real.item() for state in states] for meas in measurements])
+    conclusive = outcomes[:num_states]
+    np.testing.assert_allclose(conclusive, np.diag(np.diag(conclusive)), atol=1e-9)
+    assert np.isclose(value, np.trace(conclusive) / num_states, atol=1e-6)
+    assert 0.01 < value < 1
+
+
+def test_ppt_unambiguous_known_values():
+    """Values that follow from two pure states on one side of a product."""
+    e_0, e_1 = basis(2, 0), basis(2, 1)
+    e_p = (e_0 + e_1) / np.sqrt(2)
+    value, _ = _unambiguous_ppt([np.kron(e_0, e_0), np.kron(e_p, e_0)])
+    assert np.isclose(value, 1 - 1 / np.sqrt(2), atol=1e-5)
+    value, _ = _unambiguous_ppt([np.kron(e_0, e_0), np.kron(e_0, e_1)])
+    assert np.isclose(value, 1, atol=1e-5)
+
+
+def test_ppt_unambiguous_full_rank_states():
+    """A state whose alternatives leave no kernel cannot be identified, so its operator is zero."""
+    mixed = np.eye(4) / 4
+    value, measurements = _unambiguous_ppt([mixed, mixed])
+    assert value == 0
+    np.testing.assert_array_equal(measurements, [np.zeros((4, 4)), np.zeros((4, 4)), np.eye(4)])
+
+    # Only the mixed state can be identified: M_0 = I - |bell><bell| gives 1/2 * 3/4, which PPT lowers to 1/4.
+    value, measurements = _unambiguous_ppt([mixed, bell(0)])
+    assert np.isclose(value, 1 / 4, atol=1e-5)
+    np.testing.assert_array_equal(measurements[1], np.zeros((4, 4)))
 
 
 @pytest.mark.slow
