@@ -1,6 +1,8 @@
 """Tests for hilbert_schmidt."""
 
 import numpy as np
+import pytest
+from scipy import sparse
 
 from toqito.matrices.hadamard import hadamard
 from toqito.matrices.pauli import pauli
@@ -60,3 +62,13 @@ def test_hilbert_schmidt_inner_product_sparse_pauli():
     """A sparse Pauli operator against a dense state gives its expectation value."""
     rho = np.diag([0.75, 0.25])
     assert np.isclose(hilbert_schmidt_inner_product(pauli("Z", is_sparse=True), rho), 0.5)
+
+
+@pytest.mark.parametrize("to_sparse", [sparse.csr_array, sparse.csr_matrix])
+def test_hilbert_schmidt_inner_product_sparse(to_sparse):
+    """Sparse inputs give the same value as dense ones."""
+    a_mat = np.array([[1, 2j], [0, 3]])
+    b_mat = np.array([[2, 1], [1j, -1]])
+    expected = np.trace(a_mat.conj().T @ b_mat)
+    np.testing.assert_allclose(hilbert_schmidt_inner_product(to_sparse(a_mat), to_sparse(b_mat)), expected)
+    np.testing.assert_allclose(hilbert_schmidt_inner_product(to_sparse(a_mat), b_mat), expected)
