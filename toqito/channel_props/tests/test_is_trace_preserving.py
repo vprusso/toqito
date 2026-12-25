@@ -42,3 +42,9 @@ def test_is_trace_preserving_wrapped_kraus_format(wrap):
     kraus = [np.eye(2) / np.sqrt(2), np.array([[0, 1], [1, 0]]) / 2, np.array([[1, 0], [0, -1]]) / 2]
     assert is_trace_preserving(wrap(kraus)) is True
     assert is_trace_preserving(wrap([k / 2 for k in kraus])) is False
+
+
+def test_is_trace_preserving_empty_kraus_list():
+    """An empty list of Kraus operators raises ValueError instead of IndexError."""
+    with pytest.raises(ValueError, match="cannot be empty"):
+        is_trace_preserving([])

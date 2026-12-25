@@ -28,6 +28,9 @@ def normalize_kraus(phi: list) -> tuple[list[np.ndarray], list[np.ndarray], bool
         the paired form.
 
     """
+    if len(phi) == 0:
+        raise ValueError("The list of Kraus operators cannot be empty.")
+
     if isinstance(phi[0], np.ndarray):
         left = list(phi)
         return left, left, True

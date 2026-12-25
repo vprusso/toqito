@@ -92,3 +92,9 @@ def test_dual_channel_error(test_input):
     """Test function raises error as expected for invalid inputs."""
     with pytest.raises(ValueError):
         dual_channel(test_input)
+
+
+def test_dual_channel_empty_kraus_list():
+    """An empty list of Kraus operators raises ValueError instead of IndexError."""
+    with pytest.raises(ValueError, match="cannot be empty"):
+        dual_channel([])

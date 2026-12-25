@@ -80,6 +80,8 @@ def dual_channel(
     # If phi_op is a list, assume it contains couples of Kraus operators
     # and take the Hermitian conjugate.
     if isinstance(phi_op, list):
+        if len(phi_op) == 0:
+            raise ValueError("The list of Kraus operators cannot be empty.")
         if isinstance(phi_op[0], list):
             return [[a.conj().T for a in x] for x in phi_op]
         if isinstance(phi_op[0], np.ndarray):
