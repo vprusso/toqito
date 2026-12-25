@@ -47,3 +47,15 @@ def test_sk_vec_norm_numpy_integer_dim():
     """A NumPy integer `dim` gives the same result as a Python integer."""
     vec = bell(0).ravel()
     np.testing.assert_allclose(sk_vector_norm(vec, 1, np.int64(2)), sk_vector_norm(vec, 1, 2))
+
+
+@pytest.mark.parametrize("dim", [3, -2, 0, [-2, -2], [2, 3], [3]])
+def test_sk_vector_norm_invalid_dim(dim):
+    """A dim that does not split the vector raises instead of silently returning 1.0."""
+    with pytest.raises(ValueError, match="dim"):
+        sk_vector_norm(bell(0), 1, dim)
+
+
+def test_sk_vector_norm_trivial_split_still_works():
+    """A valid but trivial split such as [4, 1] still gives the plain vector norm."""
+    assert np.isclose(sk_vector_norm(bell(0), 1, [4, 1]), 1)
