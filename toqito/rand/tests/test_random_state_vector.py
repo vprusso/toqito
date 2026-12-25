@@ -153,3 +153,10 @@ def test_random_state_vector_rectangular_schmidt_rank_two(is_real):
     actual = random_state_vector([3, 5], is_real=is_real, k_param=2, seed=42)
     np.testing.assert_allclose(actual, expected, atol=1e-12)
     assert np.linalg.matrix_rank(actual.reshape(3, 5)) == 2
+
+
+@pytest.mark.parametrize("dim", [-1, 0])
+def test_random_state_vector_nonpositive_dim(dim):
+    """A dimension below 1 raises ValueError instead of returning an empty or NaN result."""
+    with pytest.raises(ValueError, match="positive integer"):
+        random_state_vector(dim)

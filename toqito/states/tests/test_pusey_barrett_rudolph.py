@@ -37,3 +37,10 @@ def test_pusey_barrett_rudolph(n, theta, expected_value):
     """Test function works as expected for valid inputs."""
     states = pusey_barrett_rudolph(n, theta)
     np.testing.assert_equal(states, expected_value)
+
+
+@pytest.mark.parametrize("n", [0, -1])
+def test_pusey_barrett_rudolph_nonpositive_n(n):
+    """An n below 1 raises a clear error instead of failing inside tensor or itertools."""
+    with pytest.raises(ValueError, match="positive integer"):
+        pusey_barrett_rudolph(n, 0.3)

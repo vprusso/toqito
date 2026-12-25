@@ -554,6 +554,13 @@ class TestExtendedNonlocalGame(unittest.TestCase):
         self.assertAlmostEqual(game.nonsignaling_value(solver=cvxpy.CLARABEL), expected, places=7)
 
 
+@pytest.mark.parametrize("reps", [-1, 0, 1.5, np.int64(0)])
+def test_extended_nonlocal_game_rejects_invalid_repetitions(reps):
+    """A non-positive or non-integer number of repetitions raises instead of being treated as one."""
+    with pytest.raises(ValueError, match="`reps` must be a positive integer"):
+        ExtendedNonlocalGame(*bb84_extended_nonlocal_game(), reps=reps)
+
+
 class TestAnswerEventLinearConstraint(unittest.TestCase):
     """Unit tests for the answer-event constraint builder.
 
@@ -671,8 +678,9 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
         self.assertAlmostEqual(np.trace(assemblage.sum(axis=(2, 3))[:, :, 0, 0]).real, 1.0, delta=1e-5)
 
 
-@pytest.mark.parametrize("reps", [-1, 0, 1.5, np.int64(0)])
-def test_extended_nonlocal_game_rejects_invalid_repetitions(reps):
-    """A non-positive or non-integer number of repetitions raises instead of being treated as one."""
-    with pytest.raises(ValueError, match="`reps` must be a positive integer"):
-        ExtendedNonlocalGame(*bb84_extended_nonlocal_game(), reps=reps)
+@pytest.mark.parametrize("alice_outputs", [[0], [0, 0, 0], [-1, 0], [0, 2]])
+def test_unentangled_strategy_value_bad_answers(alice_outputs):
+    """Answers that are not one in-range integer per question raise instead of broadcasting or wrapping around."""
+    game = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
+    with pytest.raises(ValueError, match="Alice"):
+        game.unentangled_strategy_value(alice_outputs, [0, 0], basis(2, 0) @ basis(2, 0).T)

@@ -37,3 +37,12 @@ def test_no_default_kp_values():
     """Test kp_norm does not have any default values for k or p."""
     with pytest.raises(TypeError, match=re.escape("kp_norm() missing 2 required positional arguments: 'k' and 'p'")):
         kp_norm(bell(0))
+
+
+@pytest.mark.parametrize(
+    ("k", "p", "match"), [(0, 2, "`k`"), (-1, 2, "`k`"), (2, 0, "`p`"), (2, -1, "`p`"), (2, 0.5, "`p`")]
+)
+def test_kp_norm_invalid_k_or_p(k, p, match):
+    """A k below 1 or a p below 1 raises instead of returning 0 or a value that is not a norm."""
+    with pytest.raises(ValueError, match=match):
+        kp_norm(np.diag([3.0, 2.0, 1.0, 0.5]), k, p)

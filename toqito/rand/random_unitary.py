@@ -18,7 +18,7 @@ def random_unitary(dim: list[int] | int, is_real: bool = False, seed: int | None
         A `dim`-by-`dim` random unitary matrix.
 
     Raises:
-        ValueError: If `dim` specifies a non-square matrix.
+        ValueError: If `dim` specifies a non-square matrix or a dimension less than 1.
 
     Examples:
         We may generate a random unitary matrix. Here is an example of how we may be able to generate a
@@ -107,6 +107,8 @@ def random_unitary(dim: list[int] | int, is_real: bool = False, seed: int | None
 
     if dim[0] != dim[1]:
         raise ValueError("Unitary matrix must be square.")
+    if dim[0] < 1:
+        raise ValueError(f"The dimension must be a positive integer; got {dim[0]}.")
 
     # Construct the Ginibre ensemble.
     gin = gen.standard_normal((dim[0], dim[1]))

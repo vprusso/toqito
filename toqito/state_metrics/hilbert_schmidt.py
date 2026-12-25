@@ -24,6 +24,7 @@ def hilbert_schmidt(rho: np.ndarray, sigma: np.ndarray) -> float | np.floating:
 
     Raises:
         ValueError: If matrices are not density operators.
+        ValueError: If `rho` and `sigma` do not have the same shape.
 
     Examples:
         One may consider taking the Hilbert-Schmidt distance between two Bell states. In `|toqito⟩`,
@@ -43,4 +44,8 @@ def hilbert_schmidt(rho: np.ndarray, sigma: np.ndarray) -> float | np.floating:
     """
     if not is_density(rho) or not is_density(sigma):
         raise ValueError("Hilbert-Schmidt is only defined for density operators.")
+    if rho.shape != sigma.shape:
+        raise ValueError(
+            f"InvalidDim: `rho` and `sigma` must be matrices of the same size; got {rho.shape} and {sigma.shape}."
+        )
     return np.linalg.norm(rho - sigma, ord="fro") ** 2

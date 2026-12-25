@@ -236,3 +236,10 @@ def test_sk_norm_numpy_integer_dim():
     """A NumPy integer `dim` gives the same result as a Python integer."""
     mat = np.diag([1.0, 0, 0, 0, 0, 0])
     np.testing.assert_allclose(sk_operator_norm(mat, 1, np.int64(2)), sk_operator_norm(mat, 1, 2))
+
+
+@pytest.mark.parametrize("k", [0, -1])
+def test_sk_operator_norm_nonpositive_k(k):
+    """A k below 1 raises a clear error instead of ZeroDivisionError or IndexError."""
+    with pytest.raises(ValueError, match="positive integer"):
+        sk_operator_norm(np.identity(4) / 4, k)

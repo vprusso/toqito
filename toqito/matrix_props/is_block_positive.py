@@ -31,6 +31,7 @@ def is_block_positive(
         to determine whether or not the operator is block positive.
 
     Raises:
+        ValueError: If `k` is not a positive integer.
         RuntimeError: Unable to determine k-block positivity. Please consider increasing the relative tolerance or the
             effort level.
 
@@ -57,6 +58,8 @@ def is_block_positive(
         ```
 
     """
+    if k < 1:
+        raise ValueError(f"`k` must be a positive integer; got {k}.")
     if not is_hermitian(mat):
         return False
 

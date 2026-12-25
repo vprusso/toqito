@@ -35,3 +35,10 @@ def test_seed(dim, is_real, expected):
     """Test that the function returns the expected output when seeded."""
     basis = random_orthonormal_basis(dim, is_real, seed=124)
     assert_allclose(basis, expected, rtol=1e-05)
+
+
+@pytest.mark.parametrize("dim", [-1, 0])
+def test_random_orthonormal_basis_nonpositive_dim(dim):
+    """A dimension below 1 raises ValueError instead of returning an empty or NaN result."""
+    with pytest.raises(ValueError, match="positive integer"):
+        random_orthonormal_basis(dim)

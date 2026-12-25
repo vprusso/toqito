@@ -1,5 +1,8 @@
 """Tests for optimal_clone."""
 
+from unittest.mock import patch
+
+import cvxpy
 import numpy as np
 import pytest
 
@@ -101,3 +104,11 @@ def test_optimal_clone_dual_matches_primal_qutrits():
     primal = optimal_clone(qutrit_states, [1 / 4] * 4, 1, True)
     dual = optimal_clone(qutrit_states, [1 / 4] * 4, 1, False)
     assert dual == pytest.approx(primal, abs=1e-4)
+
+
+@pytest.mark.parametrize("strategy", [False, True])
+def test_optimal_clone_failed_solve(strategy):
+    """A solve that does not end at an optimum is reported as an error (mocked solver status)."""
+    with patch.object(cvxpy.Problem, "status", cvxpy.INFEASIBLE):
+        with pytest.raises(ValueError, match=r"did not solve to optimality \(status: infeasible\)"):
+            optimal_clone(states, probs, strategy=strategy)

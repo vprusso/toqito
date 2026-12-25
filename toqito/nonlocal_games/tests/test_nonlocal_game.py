@@ -419,6 +419,13 @@ class TestNonlocalGame(unittest.TestCase):
         self.assertAlmostEqual(val, 5 / 6, places=6)
 
 
+@pytest.mark.parametrize("reps", [-1, 0, 1.5, np.int64(0)])
+def test_nonlocal_game_rejects_invalid_repetitions(reps):
+    """A non-positive or non-integer number of repetitions raises instead of being treated as one."""
+    with pytest.raises(ValueError, match="`reps` must be a positive integer"):
+        NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game(), reps=reps)
+
+
 class TestNonlocalGameStrategies(unittest.TestCase):
     """The strategies returned alongside each value reproduce that value."""
 
@@ -549,8 +556,12 @@ class TestNonlocalGameStrategies(unittest.TestCase):
         np.testing.assert_allclose(distribution.sum(axis=(0, 1)), 1.0, atol=1e-5)
 
 
-@pytest.mark.parametrize("reps", [-1, 0, 1.5, np.int64(0)])
-def test_nonlocal_game_rejects_invalid_repetitions(reps):
-    """A non-positive or non-integer number of repetitions raises instead of being treated as one."""
-    with pytest.raises(ValueError, match="`reps` must be a positive integer"):
-        NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game(), reps=reps)
+@pytest.mark.parametrize(
+    "alice_outputs, bob_outputs",
+    [([0], [0, 0]), ([0, 0, 0], [0, 0]), ([-1, 0], [0, 0]), ([2, 0], [0, 0]), ([0.0, 1.0], [0, 0])],
+)
+def test_classical_strategy_value_bad_answers(alice_outputs, bob_outputs):
+    """Answers that are not one in-range integer per question raise instead of broadcasting or wrapping around."""
+    chsh = NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game())
+    with pytest.raises(ValueError, match="Alice"):
+        chsh.classical_strategy_value(alice_outputs, bob_outputs)

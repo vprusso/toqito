@@ -179,6 +179,8 @@ def permute_systems(
 
     if sorted(perm) != list(range(num_sys)):
         raise ValueError("InvalidPerm: `perm` must be a permutation vector.")
+    if dim_arr.shape[-1] != num_sys:
+        raise ValueError(f"InvalidDim: `dim` lists {dim_arr.shape[-1]} subsystems but `perm` has {num_sys}.")
     if input_mat_dims[0] != prod_dim_r or (not row_only and input_mat_dims[1] != prod_dim_c):
         raise ValueError("InvalidDim: The dimensions specified in dim do not agree with the size of input_mat.")
     if is_vec:

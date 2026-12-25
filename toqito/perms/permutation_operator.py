@@ -26,6 +26,7 @@ def permutation_operator(
 
     Raises:
         ValueError: If `perm` is not a permutation of the subsystem indices.
+        ValueError: If a subsystem dimension is less than 1.
 
     Returns:
         Permutation operator of dimension `dim`, as a `scipy.sparse.csr_array` if `is_sparse` is `True`.
@@ -58,6 +59,8 @@ def permutation_operator(
     dims = np.full(max(perm) + 1, int(dim)) if np.ndim(dim) == 0 else np.asarray(dim, dtype=int).ravel()
     if sorted(perm) != list(range(len(dims))):
         raise ValueError("InvalidPerm: `perm` must be a permutation vector.")
+    if np.any(dims < 1):
+        raise ValueError(f"InvalidDim: each subsystem dimension must be at least 1; got {dims.tolist()}.")
 
     # Row i of the operator is row cols[i] of the identity. Permuting the subsystems of the list of row indices gives
     # cols, in the same way that `permute_systems` permutes the rows of a matrix.

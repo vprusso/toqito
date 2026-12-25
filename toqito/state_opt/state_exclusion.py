@@ -530,7 +530,7 @@ def _solve_unambiguous_primal(
 def _unambiguous_primal(
     vectors: list[np.ndarray],
     dim: int,
-    probs: list[float] | None = None,
+    probs: list[float],
     solver: str = "cvxopt",
     **kwargs,
 ) -> tuple[float, list[Any]]:
@@ -539,8 +539,6 @@ def _unambiguous_primal(
     Implemented according to Equation (33) of [@bandyopadhyay2014conclusive].
 
     """
-    if probs is None:
-        probs = [1 / len(vectors)] * len(vectors)
     return _solve_unambiguous_primal(vectors=vectors, dim=dim, probs=probs, solver=solver, **kwargs)
 
 
@@ -549,13 +547,11 @@ def _ppt_unambiguous_primal(
     dim: int,
     subsystems: list[int],
     dimensions: list[int],
-    probs: list[float] | None = None,
+    probs: list[float],
     solver: str = "cvxopt",
     **kwargs,
 ) -> tuple[float, list[Any]]:
     """Solve the primal problem for unambiguous quantum state exclusion SDP with PPT constraints."""
-    if probs is None:
-        probs = [1 / len(vectors)] * len(vectors)
     return _solve_unambiguous_primal(
         vectors=vectors,
         dim=dim,

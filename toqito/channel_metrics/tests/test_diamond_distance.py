@@ -59,7 +59,7 @@ def test_diamond_norm_rectangular_channels(test_input_2, expected):
     "test_input1, test_input_2, expected_msg",
     [
         # Inconsistent dimensions between Choi matrices
-        (depolarizing(4), dephasing(2), r"operands could not be broadcast together with shapes \(16,16\) \(4,4\)"),
+        (depolarizing(4), dephasing(2), r"must have the same shape; got \(16, 16\) and \(4, 4\)"),
         # Non-square inputs for diamond norm
         (
             np.array([[1, 2, 3], [4, 5, 6]]),
@@ -72,3 +72,10 @@ def test_diamond_norm_invalid_inputs(test_input1, test_input_2, expected_msg):
     """Test function raises error as expected for invalid inputs."""
     with pytest.raises(ValueError, match=expected_msg):
         diamond_distance(test_input1, test_input_2)
+
+
+@pytest.mark.parametrize("choi_1", [np.array([[0.5]]), depolarizing(3)])
+def test_diamond_distance_shape_mismatch(choi_1):
+    """Choi matrices of different sizes raise instead of broadcasting (a 1-by-1 input gave a distance near 2)."""
+    with pytest.raises(ValueError, match="same shape"):
+        diamond_distance(choi_1, depolarizing(2))

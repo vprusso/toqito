@@ -751,3 +751,10 @@ def test_partial_trace_object_dtype(size, sys, dim):
     mat = np.arange(float(size**2)).reshape(size, size)
     res = partial_trace(mat.astype(object), sys, dim)
     np.testing.assert_array_equal(res.astype(float), partial_trace(mat, sys, dim))
+
+
+@pytest.mark.parametrize("sys", [[1, 1], [0, 1, 1], (2, 2)])
+def test_partial_trace_repeated_sys(sys):
+    """A subsystem listed twice raises a clear error instead of failing inside a reshape."""
+    with pytest.raises(ValueError, match="must appear only once"):
+        partial_trace(np.identity(8), sys, [2, 2, 2])

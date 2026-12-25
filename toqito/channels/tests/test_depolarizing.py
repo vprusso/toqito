@@ -64,3 +64,11 @@ def test_depolarizing_kraus_ops_endpoints():
 
     kraus_complete = depolarizing(dim, 0.0, return_kraus_ops=True)
     assert len(kraus_complete) == dim**2
+
+
+@pytest.mark.parametrize("dim", [0, -1])
+@pytest.mark.parametrize("return_kraus_ops", [False, True])
+def test_depolarizing_nonpositive_dim(dim, return_kraus_ops):
+    """A dimension below 1 raises instead of dividing by zero or returning a 1-by-1 matrix."""
+    with pytest.raises(ValueError, match="positive integer"):
+        depolarizing(dim, return_kraus_ops=return_kraus_ops)
