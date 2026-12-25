@@ -26,6 +26,12 @@ def test_is_trace_preserving_invalid_dim_raises():
         is_trace_preserving(np.eye(3))
 
 
+def test_is_trace_preserving_empty_kraus_list():
+    """An empty list of Kraus operators raises ValueError instead of IndexError."""
+    with pytest.raises(ValueError, match="cannot be empty"):
+        is_trace_preserving([])
+
+
 def test_is_trace_preserving_flat_kraus_format():
     """The flat Kraus format [K1, K2, ...] is accepted (sum K_i^dagger K_i = I)."""
     kraus = [np.eye(2) / np.sqrt(2), np.array([[0, 1], [1, 0]]) / np.sqrt(2)]

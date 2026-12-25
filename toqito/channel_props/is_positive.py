@@ -75,6 +75,8 @@ def is_positive(
     # of Kraus operators.
     if isinstance(phi, list):
         # Kraus operators map C^{d_in} to C^{d_out}, so take the dimensions from their shape.
+        if len(phi) == 0:
+            raise ValueError("The list of Kraus operators cannot be empty.")
         first_op = phi[0][0] if isinstance(phi[0], list) else phi[0]
         dim = [first_op.shape[1], first_op.shape[0]]
         phi = kraus_to_choi(phi)
