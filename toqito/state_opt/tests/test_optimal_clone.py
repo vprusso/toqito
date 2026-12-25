@@ -70,3 +70,20 @@ def test_optimal_clone_dual_matches_primal_complex_states(seed):
     primal = optimal_clone(random_states, random_probs, 1, True)
     dual = optimal_clone(random_states, random_probs, 1, False)
     assert dual == pytest.approx(primal, abs=1e-4)
+
+
+@pytest.mark.parametrize("strategy", [False, True])
+def test_optimal_clone_qutrit_basis(strategy):
+    """Orthogonal qutrit states can be cloned perfectly."""
+    qutrit_basis = [basis(3, i) for i in range(3)]
+    assert optimal_clone(qutrit_basis, [1 / 3] * 3, 1, strategy) == pytest.approx(1, abs=1e-4)
+
+
+def test_optimal_clone_dual_matches_primal_qutrits():
+    """Strong duality holds for a qutrit ensemble that is not orthogonal."""
+    e_0, e_1, e_2 = (basis(3, i) for i in range(3))
+    omega = np.exp(2j * np.pi / 3)
+    qutrit_states = [e_0, e_1, (e_0 + e_1 + e_2) / np.sqrt(3), (e_0 + omega * e_1 + omega**2 * e_2) / np.sqrt(3)]
+    primal = optimal_clone(qutrit_states, [1 / 4] * 4, 1, True)
+    dual = optimal_clone(qutrit_states, [1 / 4] * 4, 1, False)
+    assert dual == pytest.approx(primal, abs=1e-4)

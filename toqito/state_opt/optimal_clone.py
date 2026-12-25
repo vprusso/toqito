@@ -128,7 +128,7 @@ def optimal_clone(
             var = i
             for j in range(1, num_reps):
                 perm.append(var + num_spaces * j)
-        pperm = permutation_operator(2, perm)
+        pperm = permutation_operator(len(states[0]), perm)
 
     if strategy:
         return primal_problem(q_a, pperm, num_reps)
@@ -171,21 +171,21 @@ def primal_problem(q_a: np.ndarray, pperm: np.ndarray, num_reps: int) -> float:
 
     """
     num_spaces = 3
+    local_dim = _local_dim(q_a, num_reps)
 
     sys = list(range(1, num_spaces * num_reps))
     sys = [elem for elem in sys if elem % num_spaces != 0]
     sys = [elem - 1 for elem in sys]
 
-    # The dimension of each subsystem is assumed to be of dimension 2.
-    dim = [2] * (num_spaces * num_reps)
+    dim = [local_dim] * (num_spaces * num_reps)
 
-    x_var = cvxpy.Variable((8**num_reps, 8**num_reps), hermitian=True)
+    x_var = cvxpy.Variable(q_a.shape, hermitian=True)
     if num_reps == 1:
         objective = cvxpy.Maximize(cvxpy.trace(cvxpy.real(q_a.conj().T @ x_var)))
     else:
         objective = cvxpy.Maximize(cvxpy.trace(cvxpy.real(pperm @ q_a.conj().T @ pperm.conj().T @ x_var)))
     constraints = [
-        partial_trace(x_var, sys, dim) == np.identity(2**num_reps),
+        partial_trace(x_var, sys, dim) == np.identity(local_dim**num_reps),
         x_var >> 0,
     ]
     problem = cvxpy.Problem(objective, constraints)
@@ -204,8 +204,8 @@ def dual_problem(q_a: np.ndarray, pperm: np.ndarray, num_reps: int) -> float:
 
     Examples:
         The dual is what `optimal_clone` solves by default, since its variable is
-        \(2^n \times 2^n\) rather than \(8^n \times 8^n\). It agrees with the primal at
-        \(3/4\) for the four BB84 states, as strong duality requires.
+        \(d^n \times d^n\) rather than \(d^{3n} \times d^{3n}\) for states of dimension \(d\).
+        It agrees with the primal at \(3/4\) for the four BB84 states, as strong duality requires.
 
         ```python exec="1" source="above" result="text"
         import numpy as np
@@ -226,10 +226,11 @@ def dual_problem(q_a: np.ndarray, pperm: np.ndarray, num_reps: int) -> float:
         ```
 
     """
-    y_var = cvxpy.Variable((2**num_reps, 2**num_reps), hermitian=True)
+    rep_dim = _local_dim(q_a, num_reps) ** num_reps
+    y_var = cvxpy.Variable((rep_dim, rep_dim), hermitian=True)
     objective = cvxpy.Minimize(cvxpy.trace(cvxpy.real(y_var)))
 
-    kron_var = cvxpy.kron(cvxpy.kron(np.eye(2**num_reps), np.eye(2**num_reps)), y_var)
+    kron_var = cvxpy.kron(cvxpy.kron(np.eye(rep_dim), np.eye(rep_dim)), y_var)
 
     if num_reps == 1:
         constraints = [kron_var >> q_a]
@@ -241,3 +242,8 @@ def dual_problem(q_a: np.ndarray, pperm: np.ndarray, num_reps: int) -> float:
     if problem.status not in (cvxpy.OPTIMAL, cvxpy.OPTIMAL_INACCURATE):
         raise ValueError(f"optimal_clone SDP did not solve to optimality (status: {problem.status}).")
     return optimal_value
+
+
+def _local_dim(q_a: np.ndarray, num_reps: int) -> int:
+    """Return the dimension of one copy of the state, given that `q_a` acts on `3 * num_reps` copies."""
+    return round(q_a.shape[0] ** (1 / (3 * num_reps)))
