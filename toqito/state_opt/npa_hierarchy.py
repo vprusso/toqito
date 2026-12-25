@@ -278,15 +278,6 @@ def bell_npa_constraints(
     return [*moment_constraints, cvxpy.hstack(moment_entries) == p_flat[cg_indices]]
 
 
-def _conjugate(word: tuple[Symbol, ...]) -> tuple[Symbol, ...]:
-    """Return the reduced adjoint of a word.
-
-    Projectors are self-adjoint, so the adjoint reverses the order of the factors; reducing restores the canonical
-    Alice-before-Bob order, which reverses each player's block separately.
-    """
-    return _reduce(word[::-1])
-
-
 def _word_key(word: tuple[Symbol, ...]) -> tuple:
     """Return a sortable key for a word, used to order words and to pick class representatives."""
     return (len(word), tuple(repr(symbol) for symbol in word))
