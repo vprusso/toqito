@@ -57,6 +57,9 @@ def optimal_clone(
     Returns:
         The optimal probability of counterfeiting quantum money.
 
+    Raises:
+        ValueError: If `probs` does not have one nonnegative entry per state summing to 1, or `num_reps` is less than 1.
+
     Examples:
         Wiesner's original quantum money scheme [@wiesner1983conjugate] was shown in
         [@molina2012optimal] to have an optimal probability of 3/4 for succeeding a counterfeiting attack.
@@ -100,6 +103,12 @@ def optimal_clone(
         ```
 
     """
+    if len(probs) != len(states):
+        raise ValueError(f"The number of probabilities ({len(probs)}) must equal the number of states ({len(states)}).")
+    if any(p < 0 for p in probs) or not np.isclose(sum(probs), 1):
+        raise ValueError("`probs` must be nonnegative and sum to 1.")
+    if num_reps < 1:
+        raise ValueError(f"`num_reps` must be a positive integer; got {num_reps}.")
     states = [to_density_matrix(state) for state in states]
     dim = len(states[0]) ** 3
 
