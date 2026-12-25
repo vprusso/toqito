@@ -2,6 +2,7 @@
 
 import numpy as np
 from scipy.optimize import minimize
+from scipy.special import logsumexp
 
 from toqito.matrix_ops.partial_trace import partial_trace
 from toqito.matrix_ops.psd_matrix_power import psd_matrix_power
@@ -9,6 +10,7 @@ from toqito.matrix_ops.validate_bipartite_dim import validate_bipartite_dim
 from toqito.matrix_props import is_density
 from toqito.matrix_props.is_support_subset import is_support_subset
 from toqito.matrix_props.support_overlap import support_overlap
+from toqito.state_props._renyi_helpers import eigenvector_amplitudes, graded_singular_values
 from toqito.state_props.von_neumann_entropy import von_neumann_entropy
 
 
@@ -168,35 +170,14 @@ def _sandwiched_renyi_conditional_entropy_downarrow(
     if alpha > 1 and not is_support_subset(rho, sigma):
         return float("-inf")
 
-    sandwiched_power = (1 - alpha) / (2 * alpha)
-    # Determine supports once on rho and rho_b, then compute the non-zero
-    # eigenvalues of sigma^p @ rho @ sigma^p as squared singular values so
-    # extreme alpha values neither drop small eigenvalues nor square roundoff.
-    eig_r, vec_r = np.linalg.eigh((rho + rho.conj().T) / 2)
-    pos_r = eig_r > 1e-12 * max(eig_r[-1], 0.0)
-    r_vals = eig_r[pos_r]
-    r_vecs = vec_r[:, pos_r]
-    r_max = float(r_vals[-1])
-
-    eig_b, vec_b = np.linalg.eigh((rho_b + rho_b.conj().T) / 2)
-    pos_b = eig_b > 1e-12 * max(eig_b[-1], 0.0)
-    b_vals = eig_b[pos_b]
-    b_vecs = vec_b[:, pos_b]
-    b_max = float(b_vals[-1])
-
-    b_pow_scaled = (b_vals / b_max) ** sandwiched_power
-    left_factor = np.kron(np.eye(dim_a), (b_vecs * b_pow_scaled) @ b_vecs.conj().T)
-    k_mat = left_factor @ (r_vecs * np.sqrt(r_vals / r_max))
-    sv = np.linalg.svd(k_mat, compute_uv=False)
-    pos_sv = sv[sv > 0]
-    if pos_sv.size == 0:
-        return float("-inf")
-    log_sv = 2 * alpha * np.log(pos_sv)
-    log_sv_max = float(np.max(log_sv))
-    log_trace = (
-        alpha * np.log(r_max) + (1 - alpha) * np.log(b_max) + log_sv_max + np.log(np.sum(np.exp(log_sv - log_sv_max)))
-    )
-    return float(-log_trace / (np.log(2.0) * (alpha - 1)))
+    # The eigenvalues of sigma^p rho sigma^p are the squared singular values of sigma^p rho^(1/2). Dividing sigma by its
+    # largest eigenvalue keeps sigma^p from overflowing.
+    r_vals, b_vals, amplitudes = eigenvector_amplitudes(rho, rho_b)
+    sigma_powers = (b_vals / b_vals[-1]) ** ((1 - alpha) / (2 * alpha))
+    factor = (sigma_powers[:, None, None] * amplitudes * np.sqrt(r_vals)).reshape(-1, len(r_vals))
+    log_sing_vals = np.log(graded_singular_values(factor.conj().T))
+    log_trace = (1 - alpha) * np.log(b_vals[-1]) + logsumexp(2 * alpha * log_sing_vals)
+    return float(log_trace / (np.log(2) * (1 - alpha)))
 
 
 def _sandwiched_renyi_conditional_entropy_uparrow(

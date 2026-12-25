@@ -157,6 +157,15 @@ def test_sandwiched_renyi_conditional_entropy_extreme_alpha_product_state(alpha:
     np.testing.assert_allclose(result, 1.0, atol=1e-8)
 
 
+@pytest.mark.parametrize("alpha", [0.05, 10.0, 50.0, 300.0])
+def test_sandwiched_renyi_conditional_entropy_extreme_alpha_rotated_product_state(alpha: float):
+    """The entropy of a product state does not depend on the eigenbasis of the second factor."""
+    rot = np.array([[np.cos(0.7), -np.sin(0.7)], [np.sin(0.7), np.cos(0.7)]])
+    rho = np.kron(np.eye(2) / 2, rot @ np.diag([0.95, 0.05]) @ rot.T)
+    result = sandwiched_renyi_conditional_entropy(rho, alpha, dim=2, variant="downarrow")
+    np.testing.assert_allclose(result, 1.0, atol=1e-8)
+
+
 @pytest.mark.parametrize("alpha", [np.inf, np.nan])
 def test_sandwiched_renyi_conditional_entropy_rejects_non_finite_alpha(alpha: float):
     """Non-finite orders raise ValueError (#2144)."""
