@@ -62,6 +62,7 @@ def sk_operator_norm(
     Raises:
         ValueError: If dimension of the input matrix is not specified.
         ValueError: If `k` is not a positive integer.
+        ValueError: If `dim` contains a dimension less than 1.
 
     Examples:
         The \(S(1)\)-norm of a Werner state \(\rho_a \in M_n \otimes M_n\) is
@@ -95,12 +96,16 @@ def sk_operator_norm(
 
     # Allow the user to enter in a single integer for dimension.
     if isinstance(dim, (int, np.integer)):
+        if dim < 1:
+            raise ValueError(f"`dim` must be a positive integer; got {dim}.")
         dim = np.array([dim, dim_xy / dim])
         if np.abs(dim[1] - np.round(dim[1])) >= 2 * dim_xy * np.finfo(float).eps:
             raise ValueError("If `dim` is a scalar, it must evenly divide the length of the matrix.")
         dim[1] = int(np.round(dim[1]))
 
     dim = np.array(dim, dtype=int)
+    if np.any(dim < 1):
+        raise ValueError(f"The dimensions in `dim` must be positive; got {dim.tolist()}.")
 
     # Some useful, repeatedly-used, values.
     prod_dim = np.prod(dim)
