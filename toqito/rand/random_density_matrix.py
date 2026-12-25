@@ -8,7 +8,7 @@ from toqito.rand import random_unitary
 def random_density_matrix(
     dim: int,
     is_real: bool = False,
-    k_param: list[int] | int | None = None,
+    k_param: int | None = None,
     distance_metric: str = "haar",
     seed: int | None = None,
 ) -> np.ndarray:
@@ -28,7 +28,8 @@ def random_density_matrix(
     Args:
         dim: The number of rows (and columns) of the density matrix.
         is_real: Boolean denoting whether the returned matrix will have all real entries or not.
-        k_param: Default value is equal to `dim`.
+        k_param: The number of columns of the underlying Ginibre matrix, which bounds the rank of the result.
+            Must be a positive integer. Default value is equal to `dim`.
         distance_metric: The distance metric used to randomly generate the density matrix. This metric is either the
             Haar measure or the Bures measure. Default value is to use the Haar measure.
         seed: A seed used to instantiate numpy's random number generator.
@@ -37,7 +38,7 @@ def random_density_matrix(
         A `dim`-by-`dim` random density matrix.
 
     Raises:
-        ValueError: If `distance_metric` is not `"haar"` or `"bures"`.
+        ValueError: If `distance_metric` is not `"haar"` or `"bures"`, or if `k_param` is less than 1.
 
     Examples:
         Using `|toqito⟩`, we may generate a random complex-valued \(n\)- dimensional density matrix. For
@@ -131,6 +132,8 @@ def random_density_matrix(
     gen = np.random.default_rng(seed=seed)
     if k_param is None:
         k_param = dim
+    if k_param < 1:
+        raise ValueError(f"`k_param` must be a positive integer; got {k_param}.")
 
     # Haar / Hilbert-Schmidt measure: draw a (complex) Ginibre matrix. The entries must be Gaussian, not uniform, for
     # rho = gin @ gin^dagger / Tr(.) to follow the Hilbert-Schmidt measure.

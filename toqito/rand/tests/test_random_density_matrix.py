@@ -100,3 +100,10 @@ def test_random_density_matrix_rejects_unknown_metric(metric):
     """An unsupported metric must not silently select the Haar measure."""
     with pytest.raises(ValueError, match="distance_metric"):
         random_density_matrix(3, distance_metric=metric, seed=7)
+
+
+@pytest.mark.parametrize("k_param", [0, -1])
+def test_random_density_matrix_nonpositive_k_param(k_param):
+    """A non-positive k_param raises ValueError instead of returning NaN or a confusing NumPy error."""
+    with pytest.raises(ValueError, match="positive integer"):
+        random_density_matrix(2, k_param=k_param, seed=1)
