@@ -60,6 +60,20 @@ def test_optimal_clone_six_state_ensemble(num_reps, strategy, expected):
     assert optimal_clone(six_states, [1 / 6] * 6, num_reps, strategy) == pytest.approx(expected, abs=1e-4)
 
 
+@pytest.mark.parametrize("shape", [(-1, 1), (1, -1), (-1,)])
+def test_optimal_clone_accepts_any_vector_shape(shape):
+    """Row vectors and 1-D arrays give the same value as column vectors."""
+    value = optimal_clone([state.reshape(shape) for state in states], probs)
+    assert np.isclose(value, 3 / 4, atol=1e-3)
+
+
+@pytest.mark.parametrize("strategy", [False, True])
+def test_optimal_clone_accepts_density_matrices(strategy):
+    """Density matrices give the same value as the vectors they come from."""
+    value = optimal_clone([state @ state.conj().T for state in states], probs, strategy=strategy)
+    assert np.isclose(value, 3 / 4, atol=1e-3)
+
+
 @pytest.mark.parametrize("seed", [0, 1, 2])
 def test_optimal_clone_dual_matches_primal_complex_states(seed):
     """Strong duality holds for random complex qubit ensembles."""
