@@ -1,0 +1,42 @@
+name: check-newest-dependencies
+# The pull request checks install the versions in uv.lock. This job installs the newest versions that
+# pyproject.toml allows, so a failure here means an upstream release broke something.
+permissions:
+  contents: read
+
+on:
+  schedule:
+    # Mondays at 06:00 UTC.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  toqito-pytest-newest:
+    # Forks inherit the schedule but do not need the run.
+    if: github.event_name != 'schedule' || github.repository == 'vprusso/toqito'
+    runs-on: ubuntu-latest
+    env:
+      # One BLAS thread per worker, as in build-test-actions.yml.
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install blas, lapack
+        run: |
+          sudo apt-get install -y libblas-dev liblapack-dev
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - name: Install toqito + newest allowed dependencies
+        run: |
+          uv sync --upgrade --group dev --no-group docs --no-group lint
+      - name: Show the installed versions
+        run: uv pip list
+      - name: Run tests (including slow tests)
+        run: uv run --no-sync pytest -v --runslow -n auto --dist worksteal

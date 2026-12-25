@@ -17,6 +17,9 @@ from toqito.state_opt.state_distinguishability import (
     _validate_ppt_params,
 )
 
+# Shift that turns a solution of an unambiguous dual on the kernels into one with finite multipliers a_i.
+_DUAL_SHIFT = 1e-7
+
 
 def state_exclusion(
     vectors: list[np.ndarray],
@@ -455,6 +458,29 @@ def _kernel_basis(matrix: np.ndarray, tol: float = 1e-10) -> np.ndarray:
     return np.asarray(eigvecs[:, eigvals <= tol * max_eig], dtype=np.complex128)
 
 
+def _hermitian_value(expr: picos.expressions.ComplexAffineExpression) -> np.ndarray:
+    """Return the value of a square picos expression as a Hermitian array."""
+    value = np.reshape(expr.np, expr.shape)
+    return 0.5 * (value + value.conj().T)
+
+
+def _kernel_multiplier(operator: np.ndarray, state: np.ndarray) -> float:
+    r"""Return the smallest \(a\) such that `operator + a * state` is positive semidefinite.
+
+    `operator` must be positive definite on the kernel of `state`. The Schur complement with respect to that kernel then
+    reduces the condition to an eigenvalue problem on the support of `state`.
+    """
+    eigvals, eigvecs = np.linalg.eigh(state)
+    in_support = eigvals > 1e-10 * max(eigvals[-1], 0.0)
+    if not in_support.any():
+        return 0.0
+    support = eigvecs[:, in_support] / np.sqrt(eigvals[in_support])
+    kernel = eigvecs[:, ~in_support]
+    cross = kernel.conj().T @ operator @ support
+    schur = cross.conj().T @ np.linalg.solve(kernel.conj().T @ operator @ kernel, cross)
+    return float(np.linalg.eigvalsh(schur - support.conj().T @ operator @ support)[-1])
+
+
 def _solve_unambiguous_primal(
     vectors: list[np.ndarray],
     dim: int,
@@ -553,26 +579,33 @@ def _unambiguous_dual(
     Implemented according to Equation (35) of [@bandyopadhyay2014conclusive].
 
     """
-    n = len(vectors)
     problem = picos.Problem()
     lagrangian_variable_big_n = picos.HermitianVariable("N", (dim, dim))
-    lagrangian_variables_a = picos.RealVariable("a", n)
+    lagrangian_variables_a = picos.RealVariable("a", len(vectors))
 
     problem.add_constraint(lagrangian_variable_big_n >> 0)
 
-    dms = [to_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
-    unnormalized_dms = [proba * rho for (proba, rho) in zip(probs, dms)]
-    sum_of_unnormalized_dms = picos.sum(unnormalized_dms)
+    unnormalized_dms = [p * to_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
+    sum_of_unnormalized_dms = sum(unnormalized_dms)
 
-    problem.add_list_of_constraints(
-        (lagrangian_variable_big_n + lagrangian_variables_a[i] * unnormalized_dms[i] >> sum_of_unnormalized_dms)
-        for i in range(n)
-    )
+    # The supremum over a_i is often reached only as a_i grows without bound, which breaks the solver down. In that
+    # limit the constraint on N is its restriction to the kernel of the state, so a_i can be left out here.
+    for dm in unnormalized_dms:
+        basis = _kernel_basis(dm)
+        if basis.shape[1] > 0:
+            basis = picos.Constant(basis)
+            restricted = basis.H * (lagrangian_variable_big_n - sum_of_unnormalized_dms) * basis
+            problem.add_constraint(restricted.hermitianized >> 0)
 
     # The weights need not sum to one, so the constant term is the total weight of the states.
-    total_weight = float(np.real(np.trace(sum(unnormalized_dms))))
+    total_weight = float(np.real(np.trace(sum_of_unnormalized_dms)))
     problem.set_objective("max", total_weight - picos.trace(lagrangian_variable_big_n))
     solution = _solve_problem(problem, solver, primals=None, **kwargs)
+
+    # A small shift of N makes every a_i finite.
+    lagrangian_variable_big_n.value = _hermitian_value(lagrangian_variable_big_n) + _DUAL_SHIFT * np.eye(dim)
+    slack = _hermitian_value(lagrangian_variable_big_n) - sum_of_unnormalized_dms
+    lagrangian_variables_a.value = [_kernel_multiplier(slack, dm) for dm in unnormalized_dms]
 
     return solution.value, (lagrangian_variable_big_n, lagrangian_variables_a)
 
@@ -587,10 +620,9 @@ def _ppt_unambiguous_dual(
     **kwargs,
 ) -> tuple[float, tuple[picos.HermitianVariable, picos.RealVariable]]:
     """Solve the dual problem for unambiguous quantum state exclusion SDP with PPT constraints."""
-    n = len(vectors)
     problem = picos.Problem()
     y_var = picos.HermitianVariable("Y", (dim, dim))
-    lagrangian_variables_a = picos.RealVariable("a", n)
+    lagrangian_variables_a = picos.RealVariable("a", len(vectors))
 
     unnormalized_dms = [p * to_density_matrix(vector) for (p, vector) in zip(probs, vectors)]
     sum_of_unnormalized_dms = picos.sum(unnormalized_dms)
@@ -602,17 +634,26 @@ def _ppt_unambiguous_dual(
         subsystems=subsystems,
         dimensions=dimensions,
     )
-    for i in range(n):
-        _ppt_dual_cone_constraint(
-            problem=problem,
-            expr=lagrangian_variables_a[i] * unnormalized_dms[i] - y_var,
-            name=f"Q[{i}]",
-            subsystems=subsystems,
-            dimensions=dimensions,
-        )
+    # As in `_unambiguous_dual`, the constraints a_i p_i rho_i - Y - PT(Q_i) >= 0 are imposed on the kernel of rho_i.
+    transposed_q_vars = []
+    for i, dm in enumerate(unnormalized_dms):
+        q_var = picos.HermitianVariable(f"Q[{i}]", (dim, dim))
+        problem.add_constraint(q_var >> 0)
+        transposed_q_vars.append(picos.partial_transpose(q_var, subsystems=subsystems, dimensions=dimensions))
+        basis = _kernel_basis(dm)
+        if basis.shape[1] > 0:
+            basis = picos.Constant(basis)
+            restricted = basis.H * (-y_var - transposed_q_vars[i]) * basis
+            problem.add_constraint(restricted.hermitianized >> 0)
 
     problem.set_objective("max", picos.trace(y_var))
     solution = _solve_problem(problem, solver, primals=None, **kwargs)
+
+    y_var.value = _hermitian_value(y_var) - _DUAL_SHIFT * np.eye(dim)
+    lagrangian_variables_a.value = [
+        _kernel_multiplier(-_hermitian_value(y_var) - _hermitian_value(transposed_q), dm)
+        for transposed_q, dm in zip(transposed_q_vars, unnormalized_dms)
+    ]
 
     return solution.value, (y_var, lagrangian_variables_a)
 

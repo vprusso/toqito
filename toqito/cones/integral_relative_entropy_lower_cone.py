@@ -51,6 +51,8 @@ def integral_relative_entropy_lower_cone(
         ValueError: If ``mat_x`` or ``mat_y`` is not square 2D.
         ValueError: If shapes differ, sandwich is degenerate, or numeric values
             are missing when ``mu`` / ``lam`` are omitted.
+        ValueError: If ``mu`` / ``lam`` are omitted and the support of \(X\) is not
+            contained in the support of \(Y\).
 
     Returns:
         A list of CVXPY constraints.

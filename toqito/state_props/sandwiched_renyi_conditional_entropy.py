@@ -2,6 +2,7 @@
 
 import numpy as np
 from scipy.optimize import minimize
+from scipy.special import logsumexp
 
 from toqito.matrix_ops.partial_trace import partial_trace
 from toqito.matrix_ops.psd_matrix_power import psd_matrix_power
@@ -9,6 +10,7 @@ from toqito.matrix_ops.validate_bipartite_dim import validate_bipartite_dim
 from toqito.matrix_props import is_density
 from toqito.matrix_props.is_support_subset import is_support_subset
 from toqito.matrix_props.support_overlap import support_overlap
+from toqito.state_props._renyi_helpers import eigenvector_amplitudes, graded_singular_values
 from toqito.state_props.von_neumann_entropy import von_neumann_entropy
 
 
@@ -134,8 +136,8 @@ def sandwiched_renyi_conditional_entropy(
     """
     if not is_density(rho):
         raise ValueError("Sandwiched conditional Rényi entropy is only defined for density operators.")
-    if alpha <= 0:
-        raise ValueError("Sandwiched conditional Rényi entropy is only defined for positive orders.")
+    if not np.isfinite(alpha) or alpha <= 0:
+        raise ValueError("Sandwiched conditional Rényi entropy is only defined for finite positive orders.")
     if variant not in {"downarrow", "uparrow"}:
         raise ValueError("`variant` must be either 'downarrow' or 'uparrow'.")
 
@@ -168,12 +170,14 @@ def _sandwiched_renyi_conditional_entropy_downarrow(
     if alpha > 1 and not is_support_subset(rho, sigma):
         return float("-inf")
 
-    sandwiched_power = (1 - alpha) / (2 * alpha)
-    sigma_power = psd_matrix_power(sigma, sandwiched_power)
-    sandwiched = sigma_power @ rho @ sigma_power
-    trace_term = np.trace(psd_matrix_power(sandwiched, alpha))
-    trace_term = float(np.real_if_close(trace_term))
-    return -np.log2(trace_term) / (alpha - 1)
+    # The eigenvalues of sigma^p rho sigma^p are the squared singular values of sigma^p rho^(1/2). Dividing sigma by its
+    # largest eigenvalue keeps sigma^p from overflowing.
+    r_vals, b_vals, amplitudes = eigenvector_amplitudes(rho, rho_b)
+    sigma_powers = (b_vals / b_vals[-1]) ** ((1 - alpha) / (2 * alpha))
+    factor = (sigma_powers[:, None, None] * amplitudes * np.sqrt(r_vals)).reshape(-1, len(r_vals))
+    log_sing_vals = np.log(graded_singular_values(factor.conj().T))
+    log_trace = (1 - alpha) * np.log(b_vals[-1]) + logsumexp(2 * alpha * log_sing_vals)
+    return float(log_trace / (np.log(2) * (1 - alpha)))
 
 
 def _sandwiched_renyi_conditional_entropy_uparrow(

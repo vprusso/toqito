@@ -107,3 +107,9 @@ def test_repeated_factors_cover_entire_hyperplane():
     assert not result
     np.testing.assert_allclose(abs(np.vdot(missing, witness)), 1.0)
     np.testing.assert_allclose([np.vdot(vec, witness) for vec in states], 0, atol=1e-12)
+
+
+def test_is_unextendible_product_basis_empty_list():
+    """An empty list raises ValueError instead of IndexError."""
+    with pytest.raises(ValueError, match="At least one vector"):
+        is_unextendible_product_basis([], [2, 2])

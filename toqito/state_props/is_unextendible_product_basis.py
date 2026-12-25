@@ -29,6 +29,7 @@ def is_unextendible_product_basis(vecs: list[np.ndarray], dims: list[int]) -> tu
         witness (a product state orthogonal to all the input vectors) if the input is a PB and `None` otherwise.
 
     Raises:
+        ValueError: If no vectors are given.
         ValueError: If product of dimensions does not match the size of a vector.
         ValueError: If at least one vector is not a product state.
 
@@ -62,6 +63,9 @@ def is_unextendible_product_basis(vecs: list[np.ndarray], dims: list[int]) -> tu
         \]
 
     """
+    if len(vecs) == 0:
+        raise ValueError("At least one vector must be provided.")
+
     vecs = np.array(vecs)
     dims = np.array(dims)
 

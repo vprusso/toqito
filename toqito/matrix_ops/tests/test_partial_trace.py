@@ -735,11 +735,19 @@ def test_partial_trace_numpy_integer_sys_out_of_bounds(sys_value):
         partial_trace(np.eye(4), sys_value)
 
 
-def test_partial_trace_object_dtype():
-    """Object-dtype inputs use the fallback implementation correctly."""
-    input_mat = np.arange(1, 17).reshape(4, 4).astype(object)
-    expected = np.array([[7, 11], [23, 27]])
-
-    result = partial_trace(input_mat)
-
-    np.testing.assert_array_equal(result, expected)
+@pytest.mark.parametrize(
+    "size, sys, dim",
+    [
+        (6, 0, [2, 3]),
+        (6, 1, [2, 3]),
+        (6, 0, [3, 2]),
+        (6, [0, 1], [2, 3]),
+        (12, 1, [2, 3, 2]),
+        (12, [0, 2], [2, 3, 2]),
+    ],
+)
+def test_partial_trace_object_dtype(size, sys, dim):
+    """An object array, which cannot use the `einsum` path, gives the same result as a numeric one."""
+    mat = np.arange(float(size**2)).reshape(size, size)
+    res = partial_trace(mat.astype(object), sys, dim)
+    np.testing.assert_array_equal(res.astype(float), partial_trace(mat, sys, dim))

@@ -13,6 +13,19 @@ def _generalized_eigenvalues(a: np.ndarray, b: np.ndarray) -> np.ndarray:
         return np.real(eig(a, b, left=False, right=False)[0])
 
 
+def _compress_to_second_support(rho: np.ndarray, sigma: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Compress both PSD matrices to the support of ``sigma``, which must contain the support of ``rho``."""
+    eigvals, eigvecs = np.linalg.eigh((sigma + sigma.conj().T) / 2)
+    support = eigvals > 1e-12 * eigvals[-1]
+    if np.all(support):
+        return rho, sigma
+    kernel = eigvecs[:, ~support]
+    if np.trace(kernel.conj().T @ rho @ kernel).real > 1e-9 * np.trace(rho).real:
+        raise ValueError("The relative entropy is infinite because the support of X is not contained in that of Y.")
+    basis = eigvecs[:, support]
+    return basis.conj().T @ rho @ basis, basis.conj().T @ sigma @ basis
+
+
 def _sandwich_parameters(
     rho: np.ndarray,
     sigma: np.ndarray,
@@ -24,7 +37,11 @@ def _sandwich_parameters(
     [@kossmann2024optimisingrelativeentropy] excludes. The remark following that
     corollary instead applies the method on \([\varepsilon, \lambda]\), leaving an
     error of at most \(\varepsilon \mathrm{tr}(Y)\) on the omitted \([0, \varepsilon]\).
+
+    Generalized eigenvalues are undefined on a common kernel, so a singular \(Y\) is handled by
+    compressing both matrices to its support. This does not change \(D(X\|Y)\).
     """
+    rho, sigma = _compress_to_second_support(rho, sigma)
     try:
         w_xy = _generalized_eigenvalues(rho, sigma)
     except LinAlgError as exc:

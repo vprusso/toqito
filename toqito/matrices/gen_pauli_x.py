@@ -29,6 +29,9 @@ def gen_pauli_x(dim: int) -> np.ndarray:
     Returns:
         `dim`-by-`dim` gen_pauli_x matrix.
 
+    Raises:
+        ValueError: If `dim` is not a positive integer.
+
     Examples:
         The gen_pauli_x matrix generated from \(d = 3\) yields the following matrix:
 
@@ -48,5 +51,7 @@ def gen_pauli_x(dim: int) -> np.ndarray:
         ```
 
     """
+    if dim < 1:
+        raise ValueError(f"The dimension must be a positive integer; got {dim}.")
     # First column of the identity matrix becomes the last column due to `shift = -1` and `axis=1`
     return np.roll(np.identity(dim), -1, axis=1)

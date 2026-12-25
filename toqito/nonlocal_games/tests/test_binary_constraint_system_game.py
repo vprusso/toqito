@@ -120,6 +120,13 @@ def test_contradictory_single_variable():
     assert not check_perfect_commuting_strategy(np.array([[1, 0], [1, 0], [0, 1]]), np.array([0, 1, 0]))
 
 
+def test_constraints_without_variables():
+    """A constraint that reads 0 = 1 leaves no perfect strategy, and one that reads 0 = 0 is ignored."""
+    assert not check_perfect_commuting_strategy(np.array([[1, 0], [0, 0]]), np.array([0, 1]))
+    assert not check_perfect_commuting_strategy(np.array([[1], [1], [0]]), np.array([0, 1, 0]))
+    assert check_perfect_commuting_strategy(np.vstack([MAGIC_SQUARE_M, np.zeros(9)]), np.append(MAGIC_SQUARE_B, 0))
+
+
 def test_free_variables_are_eliminated_before_planarity():
     """Variables in a single constraint are solved out; the magic square padded with them is still decided."""
     M = np.hstack([MAGIC_SQUARE_M, np.eye(6, dtype=int)])

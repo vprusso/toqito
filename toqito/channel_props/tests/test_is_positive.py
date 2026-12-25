@@ -65,3 +65,9 @@ def test_is_positive_rectangular(d_in, d_out):
     not_pos_map = _transpose_then(mat, scale=2.0)
     assert not is_positive(not_pos_map)
     assert not is_positive(kraus_to_choi(not_pos_map), dim=[d_in, d_out])
+
+
+def test_is_positive_empty_kraus_list():
+    """An empty list of Kraus operators raises ValueError instead of IndexError."""
+    with pytest.raises(ValueError, match="cannot be empty"):
+        is_positive([])

@@ -81,3 +81,9 @@ def test_vectors_to_gram_matrix_invalid_input(vectors, expected_msg):
     """Test function works as expected for an invalid input."""
     with pytest.raises(ValueError, match=re.escape(expected_msg)):
         vectors_to_gram_matrix(vectors)
+
+
+def test_vectors_to_gram_matrix_empty_list():
+    """An empty list raises ValueError instead of IndexError."""
+    with pytest.raises(ValueError, match="At least one vector"):
+        vectors_to_gram_matrix([])

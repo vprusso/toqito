@@ -1,6 +1,7 @@
 """Tests for is_unital."""
 
 import numpy as np
+import pytest
 
 from toqito.channel_ops import kraus_to_choi
 from toqito.channel_props import is_unital
@@ -64,3 +65,9 @@ def test_is_unital_non_unital_false():
     k0 = np.array([[1.0, 0.0], [0.0, 0.0]])
     k1 = np.array([[0.0, 1.0], [0.0, 0.0]])
     np.testing.assert_equal(is_unital([k0, k1]), False)
+
+
+def test_is_unital_empty_kraus_list():
+    """An empty list of Kraus operators raises ValueError instead of IndexError."""
+    with pytest.raises(ValueError, match="cannot be empty"):
+        is_unital([])

@@ -135,6 +135,57 @@ def test_state_exclusion_unambiguous_scales_with_the_weights(primal_dual):
     assert abs(val - np.sqrt(2)) <= 1e-3
 
 
+def _assert_unambiguous_dual_certificate(states, value, dual_variables):
+    """Check that (N, a) is feasible for the dual in the docstring and attains `value`."""
+    big_n, multipliers = dual_variables[0].np, np.ravel(dual_variables[1].np)
+    weighted = [to_density_matrix(state) / len(states) for state in states]
+    total = sum(weighted)
+    assert np.linalg.eigvalsh(big_n)[0] >= -1e-8
+    for multiplier, dm in zip(multipliers, weighted):
+        assert np.linalg.eigvalsh(big_n + multiplier * dm - total)[0] >= -1e-7
+    assert np.trace(total - big_n).real == pytest.approx(value, abs=1e-5)
+
+
+def test_state_exclusion_unambiguous_default_call():
+    """The default call uses the dual, and solves |0>, |+> without solver options (#2090)."""
+    states = [np.array([1.0, 0.0]), np.array([1.0, 1.0]) / np.sqrt(2)]
+    value, dual_variables = state_exclusion(states, strategy="unambiguous")
+    assert value == pytest.approx(1 / np.sqrt(2), abs=1e-6)
+    _assert_unambiguous_dual_certificate(states, value, dual_variables)
+
+
+@pytest.mark.parametrize("num_states, dim", [(2, 2), (3, 2), (2, 3), (3, 3), (4, 4)])
+def test_state_exclusion_unambiguous_dual_matches_primal(num_states, dim):
+    """The dual attains the primal value for complex states, and its variables certify it."""
+    states = _random_complex_states(1, num_states, dim)
+    primal, _ = state_exclusion(states, strategy="unambiguous", primal_dual="primal")
+    dual, dual_variables = state_exclusion(states, strategy="unambiguous", primal_dual="dual")
+    assert dual == pytest.approx(primal, abs=1e-6)
+    _assert_unambiguous_dual_certificate(states, dual, dual_variables)
+
+
+@pytest.mark.parametrize("probs", [None, [1, 0]])
+def test_state_exclusion_unambiguous_dual_mixed_states(probs):
+    """A full-rank state, which has no kernel, and a state of weight zero are accepted."""
+    states = [np.eye(2) / 2, np.array([1.0, 0.0])]
+    primal, _ = state_exclusion(states, probs=probs, strategy="unambiguous", primal_dual="primal")
+    dual, dual_variables = state_exclusion(states, probs=probs, strategy="unambiguous", primal_dual="dual")
+    assert dual == pytest.approx(primal, abs=1e-6)
+    assert np.isfinite(dual_variables[1].np).all()
+
+
+def test_state_exclusion_ppt_unambiguous_dual_default_tolerance():
+    """The PPT dual solves |00>, |++> with the default options, and its multipliers are finite."""
+    plus = np.array([1.0, 1.0]) / np.sqrt(2)
+    states = [np.array([1.0, 0.0, 0.0, 0.0]), np.kron(plus, plus)]
+    kwargs = {"strategy": "unambiguous", "measurement": "ppt", "subsystems": [0], "dimensions": [2, 2]}
+    primal, _ = state_exclusion(states, primal_dual="primal", **kwargs)
+    dual, dual_variables = state_exclusion(states, primal_dual="dual", **kwargs)
+    assert primal == pytest.approx(1 / 2, abs=1e-6)
+    assert dual == pytest.approx(1 / 2, abs=1e-6)
+    assert np.isfinite(dual_variables[1].np).all()
+
+
 def test_state_exclusion_ppt_unambiguous_complex_states():
     """The PPT unambiguous primal accepts complex states and agrees with the dual."""
     vectors = _random_complex_states(5, 4, 4)

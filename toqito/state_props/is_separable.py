@@ -464,20 +464,12 @@ def is_separable(
         raise ValueError("`dim` must be None, an int, or a list of two non-negative integers.")
 
     dA, dB = dims_list[0], dims_list[1]
-    if (dA == 0 or dB == 0) and state_len != 0:
-        raise ValueError("Non-zero state with zero-dim subsystem is inconsistent.")
-
     if state_len == 0:
         return True, "trivial: empty state"
 
     state_rank = np.linalg.matrix_rank(current_state, tol=tol)
     min_dim_val, max_dim_val = min(dA, dB), max(dA, dB)
     prod_dim_val = dA * dB
-
-    if prod_dim_val == 0 and state_len > 0:
-        raise ValueError("Zero product dimension for non-empty state is inconsistent.")
-    if prod_dim_val > 0 and prod_dim_val != state_len:
-        raise ValueError(f"Internal dimension calculation error: prod_dim {prod_dim_val} != state_len {state_len}")
 
     # --- 2. Trivial Cases for Separability ---
     if min_dim_val == 1:

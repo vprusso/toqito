@@ -297,3 +297,14 @@ def test_symmetric_extension_hierarchy_numpy_integer_dim():
     python_dim = symmetric_extension_hierarchy(states=states, probs=None, level=1, dim=2)
 
     assert np.isclose(numpy_dim, python_dim)
+
+
+@pytest.mark.parametrize("shape", [(-1, 1), (1, -1), (-1,)])
+def test_symmetric_extension_hierarchy_accepts_any_vector_shape(shape):
+    """Every vector shape gives the same value, and the list of the caller stays as it is."""
+    states = [bell(i).reshape(shape) for i in range(4)]
+    before = [state.copy() for state in states]
+    assert np.isclose(symmetric_extension_hierarchy(states, level=1), 1 / 2, atol=1e-3)
+    for state, copy in zip(states, before):
+        assert state.shape == copy.shape
+        np.testing.assert_array_equal(state, copy)

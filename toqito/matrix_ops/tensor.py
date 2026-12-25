@@ -90,6 +90,7 @@ def tensor(*args: np.ndarray | int | list[np.ndarray]) -> np.ndarray:
 
     Raises:
         ValueError: Input must be a vector or matrix.
+        ValueError: If the number of tensor factors is negative.
 
     Examples:
         Tensor product two matrices or vectors
@@ -180,6 +181,8 @@ def tensor(*args: np.ndarray | int | list[np.ndarray]) -> np.ndarray:
     # Tensor product one matrix `n` times with itself.
     if len(args) == 2 and isinstance(args[1], (int, np.integer)):
         num_tensor = int(args[1])
+        if num_tensor < 0:
+            raise ValueError(f"The number of tensor factors must be nonnegative, got {num_tensor}.")
         if num_tensor == 0:
             return np.eye(1, dtype=args[0].dtype)
         if num_tensor == 1:
