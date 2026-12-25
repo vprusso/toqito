@@ -17,6 +17,9 @@ def kp_norm(mat: np.ndarray, k: int, p: int) -> float | np.floating:
     Returns:
         The kp-norm of a matrix.
 
+    Raises:
+        ValueError: If `k` is not a positive integer or `p` is less than 1.
+
     Examples:
         To compute the p-norm of a vector
 
@@ -39,6 +42,11 @@ def kp_norm(mat: np.ndarray, k: int, p: int) -> float | np.floating:
         ```
 
     """
+    # A negative `k` would slice from the end and `p < 1` is not a norm, so both would give a wrong value.
+    if k < 1:
+        raise ValueError(f"`k` must be a positive integer; got {k}.")
+    if p < 1:
+        raise ValueError(f"`p` must be at least 1 (or np.inf); got {p}.")
     dim = min(mat.shape)
 
     # If the requested norm is the Frobenius norm, compute it using numpy's

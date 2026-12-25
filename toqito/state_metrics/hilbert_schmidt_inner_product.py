@@ -23,6 +23,9 @@ def hilbert_schmidt_inner_product(a_mat: np.ndarray, b_mat: np.ndarray) -> compl
     Returns:
         The Hilbert-Schmidt inner product between `a_mat` and `b_mat`.
 
+    Raises:
+        ValueError: If `a_mat` and `b_mat` do not have the same shape.
+
     Examples:
         One may consider taking the Hilbert-Schmidt distance between two Hadamard matrices.
 
@@ -37,11 +40,12 @@ def hilbert_schmidt_inner_product(a_mat: np.ndarray, b_mat: np.ndarray) -> compl
         ```
 
     """
+    if a_mat.shape != b_mat.shape:
+        raise ValueError(f"`a_mat` and `b_mat` must have the same shape; got {a_mat.shape} and {b_mat.shape}.")
     if (
         type(a_mat) is np.ndarray
         and type(b_mat) is np.ndarray
         and a_mat.ndim == 2
-        and a_mat.shape == b_mat.shape
         and np.issubdtype(np.result_type(a_mat, b_mat), np.inexact)
     ):
         return np.vdot(a_mat, b_mat)

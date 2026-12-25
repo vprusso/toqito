@@ -24,6 +24,7 @@ def vectors_from_gram_matrix(gram: np.ndarray) -> list[np.ndarray]:
 
     Raises:
         LinAlgError: If the Gram matrix is not square.
+        ValueError: If the Gram matrix is not Hermitian.
 
     Examples:
         Example of a positive definite matrix:
@@ -52,6 +53,9 @@ def vectors_from_gram_matrix(gram: np.ndarray) -> list[np.ndarray]:
     dim = gram.shape[0]
     if gram.shape[0] != gram.shape[1]:
         raise np.linalg.LinAlgError("The Gram matrix must be square.")
+    # Cholesky reads only the lower triangle, so a non-Hermitian input would silently be treated as a different matrix.
+    if not np.allclose(gram, gram.conj().T):
+        raise ValueError("The Gram matrix must be Hermitian.")
 
     # Conjugate the rows so <v_i|v_j> equals gram[i, j].
     try:

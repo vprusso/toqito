@@ -547,3 +547,14 @@ class TestNonlocalGameStrategies(unittest.TestCase):
         self.assertAlmostEqual(value, np.cos(np.pi / 8) ** 2, delta=1e-4)
         self.assertAlmostEqual(chsh.distribution_value(distribution), value, delta=1e-6)
         np.testing.assert_allclose(distribution.sum(axis=(0, 1)), 1.0, atol=1e-5)
+
+
+@pytest.mark.parametrize(
+    "alice_outputs, bob_outputs",
+    [([0], [0, 0]), ([0, 0, 0], [0, 0]), ([-1, 0], [0, 0]), ([2, 0], [0, 0]), ([0.0, 1.0], [0, 0])],
+)
+def test_classical_strategy_value_bad_answers(alice_outputs, bob_outputs):
+    """Answers that are not one in-range integer per question raise instead of broadcasting or wrapping around."""
+    chsh = NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game())
+    with pytest.raises(ValueError, match="Alice"):
+        chsh.classical_strategy_value(alice_outputs, bob_outputs)

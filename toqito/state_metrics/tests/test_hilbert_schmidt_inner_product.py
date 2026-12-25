@@ -64,6 +64,13 @@ def test_hilbert_schmidt_inner_product_sparse_pauli():
     assert np.isclose(hilbert_schmidt_inner_product(pauli("Z", is_sparse=True), rho), 0.5)
 
 
+@pytest.mark.parametrize(("a_mat", "b_mat"), [(np.ones((2, 3)), np.identity(2)), (np.ones((3, 2)), np.ones((3, 1)))])
+def test_hilbert_schmidt_inner_product_shape_mismatch(a_mat, b_mat):
+    """Matrices of different shapes raise instead of tracing a non-square product."""
+    with pytest.raises(ValueError, match="same shape"):
+        hilbert_schmidt_inner_product(a_mat, b_mat)
+
+
 @pytest.mark.parametrize("to_sparse", [sparse.csr_array, sparse.csr_matrix])
 def test_hilbert_schmidt_inner_product_sparse(to_sparse):
     """Sparse inputs give the same value as dense ones."""

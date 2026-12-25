@@ -87,3 +87,10 @@ def test_random_linearly_independent_vectors_redraws_on_rank_deficiency(monkeypa
     res = random_linearly_independent_vectors(2, 3, seed=0)
     assert res.shape == (3, 2)
     assert calls["n"] >= 2
+
+
+@pytest.mark.parametrize("sizes", [(0, 3), (1, 0)])
+def test_random_linearly_independent_vectors_nonpositive_size(sizes):
+    """Sizes below 1 raise instead of returning an empty array or failing inside numpy."""
+    with pytest.raises(ValueError, match="positive integers"):
+        random_linearly_independent_vectors(*sizes)

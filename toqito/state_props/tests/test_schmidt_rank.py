@@ -133,3 +133,17 @@ def test_schmidt_rank_rejects_multipartite_dimensions(dim):
     ghz = np.array([1, 0, 0, 0, 0, 0, 0, 1]) / np.sqrt(2)
     with pytest.raises(ValueError, match="two subsystem dimensions"):
         schmidt_rank(ghz, dim)
+
+
+@pytest.mark.parametrize("dim", [4, [2, 2], [3, 3]])
+def test_schmidt_rank_vector_dim_mismatch(dim):
+    """Dimensions whose product is not the vector length raise a clear error instead of a failed reshape."""
+    with pytest.raises(ValueError, match="product of `dim`"):
+        schmidt_rank(np.ones(6) / np.sqrt(6), dim)
+
+
+@pytest.mark.parametrize("dim", [3, [2, 3], [3, 3]])
+def test_schmidt_rank_operator_dim_mismatch(dim):
+    """Dimensions whose product is not the operator size raise a clear error instead of a failed reshape."""
+    with pytest.raises(ValueError, match="product of `dim`"):
+        schmidt_rank(np.identity(4), dim)
