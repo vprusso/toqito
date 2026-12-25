@@ -1,6 +1,7 @@
 """Test gen_gell_mann."""
 
 import numpy as np
+import pytest
 
 from toqito.matrices import gen_gell_mann
 
@@ -89,3 +90,10 @@ def test_gell_mann_2():
 
     assert res[34, 205] == -1j
     assert res[205, 34] == 1j
+
+
+@pytest.mark.parametrize("ind_1, ind_2", [(-1, 0), (0, -1), (-1, -1), (3, 0), (0, 3), (3, 3)])
+def test_gen_gell_mann_index_out_of_range(ind_1, ind_2):
+    """Indices outside 0 to dim - 1 raise ValueError instead of wrapping around or failing deep inside."""
+    with pytest.raises(ValueError, match="between 0 and dim - 1"):
+        gen_gell_mann(ind_1, ind_2, 3)
