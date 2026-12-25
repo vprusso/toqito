@@ -32,6 +32,9 @@ def gen_pauli_z(dim: int) -> np.ndarray:
     Returns:
         `dim`-by-`dim` gen_pauli_z matrix.
 
+    Raises:
+        ValueError: If `dim` is not a positive integer.
+
     Examples:
         The gen_pauli_z matrix generated from \(d = 3\) yields the following matrix:
 
@@ -50,6 +53,8 @@ def gen_pauli_z(dim: int) -> np.ndarray:
         ```
 
     """
+    if dim < 1:
+        raise ValueError(f"The dimension must be a positive integer; got {dim}.")
     c_var = 2j * pi / dim
     omega = np.exp(np.arange(dim) * c_var)
     return np.diag(omega)

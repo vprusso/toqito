@@ -47,3 +47,10 @@ def test_shape(dim):
 def test_values(dim, want):
     """Ensure the values of a generalized Pauli Z are what we expect."""
     assert np.isclose(gen_pauli_z(dim), want).all()
+
+
+@pytest.mark.parametrize("dim", [-1, 0])
+def test_gen_pauli_z_nonpositive_dim(dim):
+    """A dimension below 1 raises ValueError instead of an empty matrix or a division by zero."""
+    with pytest.raises(ValueError, match="positive integer"):
+        gen_pauli_z(dim)
