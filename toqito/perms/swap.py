@@ -34,7 +34,7 @@ def swap(
         The swapped matrix.
 
     Raises:
-        ValueError: If dimension does not match the number of subsystems.
+        ValueError: If dimension does not match the number of subsystems, or an integer `dim` is less than 1.
 
     Examples:
         Consider the following matrix
@@ -114,8 +114,8 @@ def swap(
 
 
     """
-    if dim is not None and not isinstance(dim, (int, np.integer, list, np.ndarray)):
-        raise TypeError("dim must be None, int, list, or np.ndarray.")
+    if dim is not None and not isinstance(dim, (int, np.integer, list, tuple, np.ndarray)):
+        raise TypeError("dim must be None, int, list, tuple, or np.ndarray.")
 
     if len(rho.shape) == 1:
         rho_dims = (1, rho.shape[0])
@@ -132,13 +132,15 @@ def swap(
         dim = np.array([[round_dim[0], round_dim[0]], [round_dim[1], round_dim[1]]], dtype=int)
         num_sys = len(dim)
     elif isinstance(dim, (int, np.integer)):
+        if dim < 1:
+            raise ValueError(f"InvalidDim: `dim` must be a positive integer; got {dim}.")
         # Split dimensions into two factors: dim and rho_dim/dim. The length-1 side of a vector stays 1 x 1.
         if any(side != 1 and side % dim != 0 for side in rho_dims):
             raise ValueError("InvalidDim: The value of dim must evenly divide the number of rows and columns of rho.")
         dim = np.array([[dim, side // dim] if side != 1 else [1, 1] for side in rho_dims], dtype=int)
         num_sys = 2
     else:
-        # `dim` is a list or ndarray here; other types are rejected by the check above.
+        # `dim` is a list, tuple or ndarray here; other types are rejected by the check above.
         if not all(isinstance(d, (int, float, np.integer, np.floating)) for d in np.ravel(dim)):
             raise TypeError("dim entries must be int or float values.")
         dim = np.array(dim, dtype=int)
