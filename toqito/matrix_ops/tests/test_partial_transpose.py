@@ -832,3 +832,10 @@ def test_partial_transpose_invalid_sys(sys):
     rho = np.arange(16).reshape(4, 4)
     with pytest.raises(ValueError, match="Each index in `sys`"):
         partial_transpose(rho, sys, [2, 2])
+
+
+@pytest.mark.parametrize(("shape", "dim"), [((4, 4), [2, 2]), ((4, 6), [[2, 2], [2, 3]])])
+def test_partial_transpose_tuple_sys(shape, dim):
+    """A tuple of subsystems gives the same matrix as a list, for square and non-square inputs."""
+    rho = np.arange(np.prod(shape)).reshape(shape)
+    np.testing.assert_array_equal(partial_transpose(rho, (0,), dim), partial_transpose(rho, [0], dim))

@@ -14,7 +14,7 @@ from toqito.perms import permute_systems
 
 def partial_transpose(
     rho: np.ndarray | Expression | Variable,
-    sys: list[int] | np.ndarray | int | None = None,
+    sys: list[int] | tuple[int, ...] | np.ndarray | int | None = None,
     dim: int | list[int] | np.ndarray | None = None,
 ) -> np.ndarray | Expression:
     r"""Compute the partial transpose of a matrix [@wikipediapereshorodecki].
@@ -127,7 +127,7 @@ def partial_transpose(
         dim = np.array([[sqrt_rho_dims[0], sqrt_rho_dims[0]], [sqrt_rho_dims[1], sqrt_rho_dims[1]]])
     # Copy `dim`, since its entries are swapped below, and treat a scalar as a one-entry vector.
     dim = np.array(dim, ndmin=1)
-    if isinstance(sys, list):
+    if isinstance(sys, (list, tuple)):
         sys = np.array(sys)
     if isinstance(sys, (int, np.integer)):
         sys = np.array([sys])
@@ -151,8 +151,8 @@ def partial_transpose(
         dim = dim.T.flatten()
         dim = np.array([dim, dim])
 
-    if np.any(sys < 0) or np.any(sys >= num_sys) or len(np.unique(sys)) != len(sys):
-        raise ValueError(f"Each index in `sys` must appear once and be in [0, {num_sys}); got {sys.tolist()}.")
+    if any(not 0 <= s < num_sys for s in sys) or len(set(sys)) != len(sys):
+        raise ValueError(f"Each index in `sys` must appear once and be in [0, {num_sys}); got {[int(s) for s in sys]}.")
 
     square_subsystems = np.array_equal(dim[0, :], dim[1, :])
 
