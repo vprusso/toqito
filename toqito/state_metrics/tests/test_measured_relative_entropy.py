@@ -182,3 +182,10 @@ def test_measured_relative_entropy_zero_sigma_raises():
     """A zero sigma matrix has trivial support and raises ValueError (#2163)."""
     with pytest.raises(ValueError, match="support of rho is not contained in the support of sigma"):
         measured_relative_entropy(np.eye(2) / 2, np.zeros((2, 2)), eps)
+
+
+@pytest.mark.parametrize("sigma", [np.array([[1.0]]), np.eye(4) / 4])
+def test_measured_relative_entropy_shape_mismatch(sigma):
+    """Operators of different sizes raise a clear error instead of a matmul error."""
+    with pytest.raises(ValueError, match="same shape"):
+        measured_relative_entropy(np.eye(2) / 2, sigma)
