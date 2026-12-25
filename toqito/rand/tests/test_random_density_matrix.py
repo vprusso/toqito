@@ -107,3 +107,10 @@ def test_random_density_matrix_nonpositive_k_param(k_param):
     """A non-positive k_param raises ValueError instead of returning NaN or a confusing NumPy error."""
     with pytest.raises(ValueError, match="positive integer"):
         random_density_matrix(2, k_param=k_param, seed=1)
+
+
+@pytest.mark.parametrize("dim", [-1, 0])
+def test_random_density_matrix_nonpositive_dim(dim):
+    """A dimension below 1 raises ValueError instead of returning an empty or NaN result."""
+    with pytest.raises(ValueError, match="positive integer"):
+        random_density_matrix(dim)

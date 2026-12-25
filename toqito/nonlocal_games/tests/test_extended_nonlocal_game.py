@@ -644,6 +644,14 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
             for y in range(bb84.num_bob_in):
                 self.assertTrue(is_povm([strategy.bob_povms[:, :, y, b] for b in range(bb84.num_bob_out)]))
 
+    def test_quantum_strategy_value_wrong_measurement_count(self):
+        """Measurements for too few questions raise instead of being broadcast to every question."""
+        bb84 = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
+        povms = np.zeros((1, 1, 1, 2))
+        povms[0, 0, 0, 0] = 1
+        with pytest.raises(ValueError, match="Alice's measurements have shape"):
+            bb84.quantum_strategy_value(QuantumStrategy(np.eye(2) / 2, povms, povms))
+
     def test_nonsignaling_assemblage_attains_value(self):
         """The optimal assemblage is positive, normalised and wins with the non-signaling value."""
         bb84 = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
@@ -672,11 +680,9 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
         self.assertAlmostEqual(np.trace(assemblage.sum(axis=(2, 3))[:, :, 0, 0]).real, 1.0, delta=1e-5)
 
 
-def test_quantum_strategy_value_wrong_measurement_count():
-    """Measurements for too few questions raise instead of being broadcast to every question."""
+@pytest.mark.parametrize("alice_outputs", [[0], [0, 0, 0], [-1, 0], [0, 2]])
+def test_unentangled_strategy_value_bad_answers(alice_outputs):
+    """Answers that are not one in-range integer per question raise instead of broadcasting or wrapping around."""
     game = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
-    povms = np.zeros((1, 1, 1, 2))
-    povms[0, 0, 0, 0] = 1
-    strategy = QuantumStrategy(np.eye(2) / 2, povms, povms)
-    with pytest.raises(ValueError, match="Alice's measurements have shape"):
-        game.quantum_strategy_value(strategy)
+    with pytest.raises(ValueError, match="Alice"):
+        game.unentangled_strategy_value(alice_outputs, [0, 0], basis(2, 0) @ basis(2, 0).T)

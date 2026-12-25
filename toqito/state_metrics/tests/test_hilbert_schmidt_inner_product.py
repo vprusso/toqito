@@ -1,6 +1,7 @@
 """Tests for hilbert_schmidt."""
 
 import numpy as np
+import pytest
 
 from toqito.matrices.hadamard import hadamard
 from toqito.matrices.pauli import pauli
@@ -60,3 +61,10 @@ def test_hilbert_schmidt_inner_product_sparse_pauli():
     """A sparse Pauli operator against a dense state gives its expectation value."""
     rho = np.diag([0.75, 0.25])
     assert np.isclose(hilbert_schmidt_inner_product(pauli("Z", is_sparse=True), rho), 0.5)
+
+
+@pytest.mark.parametrize(("a_mat", "b_mat"), [(np.ones((2, 3)), np.identity(2)), (np.ones((3, 2)), np.ones((3, 1)))])
+def test_hilbert_schmidt_inner_product_shape_mismatch(a_mat, b_mat):
+    """Matrices of different shapes raise instead of tracing a non-square product."""
+    with pytest.raises(ValueError, match="same shape"):
+        hilbert_schmidt_inner_product(a_mat, b_mat)

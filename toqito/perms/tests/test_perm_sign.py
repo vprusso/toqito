@@ -36,3 +36,10 @@ def test_perm_sign_small_example_odd():
 def test_perm_sign_scrambled(perm, expected):
     """Sign of genuinely scrambled permutations matches the parity of their inversions."""
     np.testing.assert_allclose(perm_sign(perm), expected)
+
+
+@pytest.mark.parametrize("perm", [[0, 1], [0, 1, 2, 3], [1, 1, 2], [1, 2, 5], [[1, 2], [2, 1]]])
+def test_perm_sign_not_a_permutation(perm):
+    """Labels are 1-based; 0-based, repeated or out-of-range labels raise instead of giving a wrong sign or 0."""
+    with pytest.raises(ValueError, match="must be a permutation"):
+        perm_sign(perm)

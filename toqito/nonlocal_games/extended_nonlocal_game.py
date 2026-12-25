@@ -11,6 +11,7 @@ from toqito.nonlocal_games._common import (
     Assemblage,
     answer_event_linear_constraint,
     answer_event_probability,
+    deterministic_answers,
     npa_upper_bound,
     parallel_repetition,
     real_part,
@@ -83,13 +84,16 @@ class ExtendedNonlocalGame:
             bob_outputs: Bob's answer to each of his questions, as an integer array of length ``num_bob_in``.
             referee_state: The density operator the players prepare on the referee's system.
 
+        Raises:
+            ValueError: If the answers are not one integer in range per question.
+
         Returns:
             The probability of winning the game with these answers and this referee state.
 
         """
-        alice_in, bob_in = self.prob_mat.shape
-        alice_outputs = np.asarray(alice_outputs)[:, np.newaxis]
-        bob_outputs = np.asarray(bob_outputs)[np.newaxis, :]
+        _, _, alice_out, bob_out, alice_in, bob_in = self.pred_mat.shape
+        alice_outputs = deterministic_answers(alice_outputs, alice_in, alice_out, "Alice")[:, np.newaxis]
+        bob_outputs = deterministic_answers(bob_outputs, bob_in, bob_out, "Bob")[np.newaxis, :]
         operators = self.pred_mat[
             :, :, alice_outputs, bob_outputs, np.arange(alice_in)[:, np.newaxis], np.arange(bob_in)
         ]

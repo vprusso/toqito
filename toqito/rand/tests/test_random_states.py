@@ -100,3 +100,16 @@ def test_seed(num_states, dim, expected):
 
     for state, expected_state in zip(states, expected):
         assert_allclose(state, expected_state)
+
+
+@pytest.mark.parametrize("dim", [-1, 0])
+def test_random_states_nonpositive_dim(dim):
+    """A dimension below 1 raises ValueError instead of returning an empty or NaN result."""
+    with pytest.raises(ValueError, match="positive integer"):
+        random_states(2, dim)
+
+
+def test_random_states_zero_count():
+    """Asking for zero states raises ValueError instead of returning an empty list."""
+    with pytest.raises(ValueError, match="positive integers"):
+        random_states(0, 2)

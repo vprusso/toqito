@@ -53,3 +53,13 @@ def test_seed(dim, num_inputs, num_outputs, expected):
     """Test that the function returns the expected output when seeded."""
     povms = random_povm(dim=dim, num_inputs=num_inputs, num_outputs=num_outputs, seed=123)
     assert_allclose(povms, expected, rtol=1e-05)
+
+
+@pytest.mark.parametrize(
+    ("dim", "num_inputs", "num_outputs", "name"),
+    [(0, 2, 2, "dim"), (2, 0, 2, "num_inputs"), (2, 2, 0, "num_outputs"), (2, -1, 2, "num_inputs")],
+)
+def test_random_povm_nonpositive_sizes(dim, num_inputs, num_outputs, name):
+    """Sizes below 1 raise instead of an empty array, an AxisError or a LinAlgError."""
+    with pytest.raises(ValueError, match=f"`{name}` must be a positive integer"):
+        random_povm(dim, num_inputs, num_outputs)

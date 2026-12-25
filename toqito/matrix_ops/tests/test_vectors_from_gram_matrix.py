@@ -66,3 +66,10 @@ def test_vectors_from_gram_matrix_invalid_input(gram):
     """Test function works as expected for an invalid input."""
     with pytest.raises(np.linalg.LinAlgError):
         vectors_from_gram_matrix(gram)
+
+
+@pytest.mark.parametrize("gram", [np.array([[1, 0.5], [0, 1]]), np.array([[1, 1j], [1j, 1]])])
+def test_vectors_from_gram_matrix_not_hermitian(gram):
+    """A non-Hermitian input raises instead of returning vectors for a different (lower-triangle) matrix."""
+    with pytest.raises(ValueError, match="must be Hermitian"):
+        vectors_from_gram_matrix(gram)

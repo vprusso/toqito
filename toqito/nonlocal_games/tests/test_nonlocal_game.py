@@ -494,6 +494,13 @@ class TestNonlocalGameStrategies(unittest.TestCase):
         for y in range(2):
             self.assertTrue(is_povm([strategy.bob_povms[:, :, y, b] for b in range(2)]))
 
+    def test_quantum_strategy_value_wrong_measurement_count(self):
+        """Measurements for too few questions raise instead of being broadcast to every question."""
+        povms = np.zeros((2, 2, 1, 2))
+        povms[0, 0, 0, 0] = povms[1, 1, 0, 1] = 1
+        with pytest.raises(ValueError, match="Alice's measurements have shape"):
+            self.chsh().quantum_strategy_value(QuantumStrategy(np.eye(4) / 4, povms, povms))
+
     def test_strategy_from_seesaw_projects_solver_noise(self):
         """Small negative solver eigenvalues and near-zero reduced-state eigenvalues still yield valid POVMs."""
         # Question 0 has a small negative eigenvalue along a near-null direction of tau (1e-9),
@@ -549,18 +556,12 @@ class TestNonlocalGameStrategies(unittest.TestCase):
         np.testing.assert_allclose(distribution.sum(axis=(0, 1)), 1.0, atol=1e-5)
 
 
-def _one_question_measurements():
-    """Measure Z for a single question, as an array of shape (2, 2, 1, 2)."""
-    povms = np.zeros((2, 2, 1, 2))
-    povms[:, :, 0, 0] = np.diag([1, 0])
-    povms[:, :, 0, 1] = np.diag([0, 1])
-    return povms
-
-
-def test_quantum_strategy_value_wrong_measurement_count():
-    """Measurements for too few questions raise instead of being broadcast to every question."""
+@pytest.mark.parametrize(
+    "alice_outputs, bob_outputs",
+    [([0], [0, 0]), ([0, 0, 0], [0, 0]), ([-1, 0], [0, 0]), ([2, 0], [0, 0]), ([0.0, 1.0], [0, 0])],
+)
+def test_classical_strategy_value_bad_answers(alice_outputs, bob_outputs):
+    """Answers that are not one in-range integer per question raise instead of broadcasting or wrapping around."""
     chsh = NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game())
-    povms = _one_question_measurements()
-    strategy = QuantumStrategy(np.eye(4) / 4, povms, povms)
-    with pytest.raises(ValueError, match="Alice's measurements have shape"):
-        chsh.quantum_strategy_value(strategy)
+    with pytest.raises(ValueError, match="Alice"):
+        chsh.classical_strategy_value(alice_outputs, bob_outputs)

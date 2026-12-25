@@ -44,7 +44,7 @@ def partial_trace(
         ValueError: If `dim` is not an `int`, `list`, `tuple`, or `numpy.ndarray` of ints.
         ValueError: If `dim` is a scalar that does not evenly divide the matrix dimension.
         ValueError: If the product of `dim` does not match the matrix dimension.
-        ValueError: If any index in `sys` is negative or out of bounds.
+        ValueError: If any index in `sys` is negative or out of bounds, or appears more than once.
         ValueError: If `sys` is not an `int`, `list`, `tuple`, or `numpy.ndarray` of ints.
 
     Examples:
@@ -166,6 +166,8 @@ def partial_trace(
         for s in sys:
             if s < 0 or s >= num_sys:
                 raise ValueError(f"Subsystem index {s} is out of bounds; must be in [0, {num_sys}).")
+        if len(set(int(s) for s in sys)) != len(sys):
+            raise ValueError(f"Each subsystem in `sys` must appear only once; got {list(sys)}.")
         prod_dim_sys = int(np.prod([dim[i] for i in sys]))
         sys = np.array(sys)
 
