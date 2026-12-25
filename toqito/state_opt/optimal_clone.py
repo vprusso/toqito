@@ -3,7 +3,7 @@
 import cvxpy
 import numpy as np
 
-from toqito.matrix_ops import partial_trace, tensor
+from toqito.matrix_ops import partial_trace, tensor, to_density_matrix
 from toqito.perms import permutation_operator
 
 
@@ -100,8 +100,7 @@ def optimal_clone(
         ```
 
     """
-    # The operator below needs column vectors.
-    states = [np.reshape(state, (-1, 1)) for state in states]
+    states = [to_density_matrix(state) for state in states]
     dim = len(states[0]) ** 3
 
     # Construct the following operator:
@@ -109,7 +108,7 @@ def optimal_clone(
     # Q = ∑_{k=1}^N p_k |ψ_k ⊗ ψ_k ⊗ ψ_k> <ψ_k ⊗ ψ_k ⊗ ψ_k|
     q_a = np.zeros((dim, dim), dtype=complex)
     for k, state in enumerate(states):
-        q_a += probs[k] * tensor(state, state, state.conj()) @ tensor(state, state, state.conj()).conj().T
+        q_a += probs[k] * tensor(state, state, state.conj())
 
     # The system is over:
     # Y_1 ⊗ Z_1 ⊗ X_1, ... , Y_n ⊗ Z_n ⊗ X_n.
