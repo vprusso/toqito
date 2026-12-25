@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy import sparse
 
-from toqito.perms import permutation_operator
+from toqito.perms import permutation_operator, swap_operator
 
 
 def test_permutation_operator_standard_swap():
@@ -115,3 +115,16 @@ def test_permutation_operator_invalid_perm():
     """A `perm` that is not a permutation of the subsystem indices is rejected."""
     with pytest.raises(ValueError, match="InvalidPerm"):
         permutation_operator([2, 2], [0, 0])
+
+
+@pytest.mark.parametrize("dim", [0, -1, [2, 0], [0, 0]])
+def test_permutation_operator_nonpositive_dim(dim):
+    """A subsystem dimension below 1 raises instead of returning an empty matrix or failing in a reshape."""
+    with pytest.raises(ValueError, match="at least 1"):
+        permutation_operator(dim, [1, 0])
+
+
+def test_swap_operator_nonpositive_dim():
+    """swap_operator goes through permutation_operator, so a zero dimension raises there too."""
+    with pytest.raises(ValueError, match="at least 1"):
+        swap_operator(0)
