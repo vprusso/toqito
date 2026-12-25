@@ -61,3 +61,10 @@ def test_seed(dim, is_real, expected):
 def test_random_unitary_numpy_integer_dim():
     """A NumPy integer `dim` gives the same result as a Python integer."""
     np.testing.assert_array_equal(random_unitary(np.int64(2), seed=7), random_unitary(2, seed=7))
+
+
+@pytest.mark.parametrize("dim", [-1, 0])
+def test_random_unitary_nonpositive_dim(dim):
+    """A dimension below 1 raises ValueError instead of returning an empty or NaN result."""
+    with pytest.raises(ValueError, match="positive integer"):
+        random_unitary(dim)

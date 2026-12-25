@@ -17,6 +17,9 @@ def random_states(n: int, dim: int, seed: int | None = None) -> list[np.ndarray]
     Returns:
         A list of `n` numpy arrays, each representing a `dim`-dimensional quantum state as a column vector.
 
+    Raises:
+        ValueError: If `n` or `dim` is not a positive integer.
+
     Examples:
         Generating three quantum states each of dimension 4.
 
@@ -50,6 +53,8 @@ def random_states(n: int, dim: int, seed: int | None = None) -> list[np.ndarray]
 
 
     """
+    if n < 1 or dim < 1:
+        raise ValueError(f"`n` and `dim` must be positive integers; got n={n}, dim={dim}.")
     gen = np.random.default_rng(seed=seed)
     samples = gen.normal(size=(n, dim)) + 1j * gen.normal(size=(n, dim))
     samples /= np.linalg.norm(samples, axis=1)[:, np.newaxis]

@@ -221,3 +221,10 @@ def test_random_psd_operator_wishart_real_scale_real_output():
     assert np.isrealobj(op)
     assert_allclose(op, op.T)
     assert_allclose(op / num_degrees, scale, atol=0.1)
+
+
+@pytest.mark.parametrize("dim", [-1, 0])
+def test_random_psd_operator_nonpositive_dim(dim):
+    """A dimension below 1 raises ValueError instead of returning an empty or NaN result."""
+    with pytest.raises(ValueError, match="positive integer"):
+        random_psd_operator(dim)
