@@ -118,3 +118,10 @@ def test_constraint_prefix():
         prefix = abs_ppt_constraints(spectrum, 4, max_constraints=count)
         assert len(prefix) == count
         np.testing.assert_allclose(prefix, expected[:count])
+
+
+@pytest.mark.parametrize(("num_eigs", "p"), [(4, 0), (4, -1), (4, 3), (9, 4)])
+def test_abs_ppt_constraints_invalid_p(num_eigs, p):
+    """A p below 1 or too large for the spectrum raises instead of an IndexError."""
+    with pytest.raises(ValueError, match="`p`"):
+        abs_ppt_constraints(np.linspace(1, 0.1, num_eigs), p)
