@@ -669,3 +669,11 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
         self.assertAlmostEqual(bb84.assemblage_value(assemblage), value, delta=1e-6)
         self.assertEqual(assemblage.shape, (2, 2, 2, 2, 2, 2))
         self.assertAlmostEqual(np.trace(assemblage.sum(axis=(2, 3))[:, :, 0, 0]).real, 1.0, delta=1e-5)
+
+
+@pytest.mark.parametrize("shape", [(2, 2, 1, 1, 2, 2), (2, 2, 2, 2, 1, 1), (1, 1, 1, 1, 1, 1), (2, 2)])
+def test_assemblage_value_wrong_shape(shape):
+    """An assemblage of the wrong shape raises instead of broadcasting to a meaningless value."""
+    game = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
+    with pytest.raises(ValueError, match="assemblage has shape"):
+        game.assemblage_value(np.full(shape, 0.1))

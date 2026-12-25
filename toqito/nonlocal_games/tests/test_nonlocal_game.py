@@ -547,3 +547,11 @@ class TestNonlocalGameStrategies(unittest.TestCase):
         self.assertAlmostEqual(value, np.cos(np.pi / 8) ** 2, delta=1e-4)
         self.assertAlmostEqual(chsh.distribution_value(distribution), value, delta=1e-6)
         np.testing.assert_allclose(distribution.sum(axis=(0, 1)), 1.0, atol=1e-5)
+
+
+@pytest.mark.parametrize("shape", [(2, 2), (2, 2, 2, 1), (2, 2, 1, 1), (1,)])
+def test_distribution_value_wrong_shape(shape):
+    """A distribution of the wrong shape raises instead of broadcasting to a meaningless value."""
+    chsh = NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game())
+    with pytest.raises(ValueError, match="distribution has shape"):
+        chsh.distribution_value(np.full(shape, 1 / 4))

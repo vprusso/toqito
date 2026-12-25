@@ -278,11 +278,20 @@ class NonlocalGame:
             distribution: An array of shape ``(num_alice_out, num_bob_out, num_alice_in, num_bob_in)`` whose
                 ``[a, b, x, y]`` entry is the probability of answers ``(a, b)`` to questions ``(x, y)``.
 
+        Raises:
+            ValueError: If the distribution does not have the game's shape.
+
         Returns:
             The probability of winning the game when answering according to the distribution.
 
         """
-        return float(np.real(np.sum(self.pred_mat * self.prob_mat * np.asarray(distribution))))
+        distribution = np.asarray(distribution)
+        if distribution.shape != self.pred_mat.shape:
+            raise ValueError(
+                f"Invalid: the distribution has shape {distribution.shape} "
+                f"but the game has shape {self.pred_mat.shape}."
+            )
+        return float(np.real(np.sum(self.pred_mat * self.prob_mat * distribution)))
 
     def quantum_value_lower_bound(
         self,
