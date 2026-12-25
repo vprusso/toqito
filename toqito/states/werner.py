@@ -113,7 +113,7 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
         if not -1 <= alpha <= 1:
             raise ValueError("InvalidAlpha: For a bipartite Werner state, `alpha` must be in the interval [-1, 1].")
         n_fac = 2
-        if np.isclose(dim, alpha):
+        if dim == alpha:
             raise ValueError(
                 "InvalidAlpha: `alpha = 1` needs `dim >= 2`; the antisymmetric subspace of 1 x 1 is empty."
             )
