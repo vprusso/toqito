@@ -40,6 +40,9 @@ def max_mixed(dim: int, is_sparse: bool = False) -> np.ndarray | dia_array:
     Returns:
         The maximally mixed state of dimension `dim`.
 
+    Raises:
+        ValueError: If `dim` is not a positive integer.
+
     Examples:
         Using `|toqito⟩`, we can generate the \(2\)-dimensional maximally mixed state
 
@@ -68,6 +71,8 @@ def max_mixed(dim: int, is_sparse: bool = False) -> np.ndarray | dia_array:
         ```
 
     """
+    if dim < 1:
+        raise ValueError(f"The dimension must be a positive integer; got {dim}.")
     if is_sparse:
         return 1 / dim * eye_array(dim)
     return 1 / dim * np.eye(dim)

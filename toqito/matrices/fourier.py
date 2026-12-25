@@ -30,6 +30,9 @@ def fourier(dim: int) -> np.ndarray:
     Returns:
         The Fourier matrix of dimension `dim`.
 
+    Raises:
+        ValueError: If `dim` is not a positive integer.
+
     Examples:
         The Fourier matrix generated from \(d = 3\) yields the following matrix:
 
@@ -49,6 +52,9 @@ def fourier(dim: int) -> np.ndarray:
         ```
 
     """
+    if dim < 1:
+        raise ValueError(f"The dimension must be a positive integer; got {dim}.")
+
     # Primitive root of unity.
     root_unity = np.exp(2 * 1j * np.pi / dim)
     entry_1 = np.arange(0, dim)[:, None]
