@@ -44,8 +44,8 @@ def schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = Non
         The Schmidt rank of `rho`.
 
     Raises:
-        ValueError: If a state vector is given dimensions for other than two subsystems, or if the product of `dim`
-            does not match the size of `rho`.
+        ValueError: If a state vector is given dimensions for other than two subsystems, if the product of `dim`
+            does not match the size of `rho`, or if `dim` has an entry below 1.
 
     Examples:
         Computing the Schmidt rank of the entangled Bell state should yield a value greater than one.
@@ -86,6 +86,9 @@ def schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = Non
         ```
 
     """
+    if dim is not None and np.any(np.asarray(dim) < 1):
+        raise ValueError(f"The dimensions in `dim` must be positive; got {np.asarray(dim).tolist()}.")
+
     # If the input is provided as a matrix, compute the operator Schmidt rank.
     if len(rho.shape) == 2:
         if rho.shape[0] != 1 and rho.shape[1] != 1:

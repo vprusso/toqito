@@ -147,3 +147,12 @@ def test_schmidt_rank_operator_dim_mismatch(dim):
     """Dimensions whose product is not the operator size raise a clear error instead of a failed reshape."""
     with pytest.raises(ValueError, match="product of `dim`"):
         schmidt_rank(np.identity(4), dim)
+
+
+@pytest.mark.parametrize("dim", [0, -2, [-2, -2], [-1, -4]])
+@pytest.mark.parametrize("as_operator", [False, True])
+def test_schmidt_rank_nonpositive_dim(dim, as_operator):
+    """Dimensions below 1 raise a clear error for vectors and operators."""
+    rho = bell(0) @ bell(0).conj().T if as_operator else bell(0)
+    with pytest.raises(ValueError, match="must be positive"):
+        schmidt_rank(rho, dim)
