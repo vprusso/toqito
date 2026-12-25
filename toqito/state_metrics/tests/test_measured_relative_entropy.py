@@ -1,5 +1,6 @@
 """Tests for measured relative entropy."""
 
+import cvxpy as cvx
 import numpy as np
 import pytest
 from scipy.special import rel_entr
@@ -8,7 +9,7 @@ from toqito.matrices import pauli
 from toqito.state_metrics import measured_relative_entropy
 
 
-def bernoulli_relative_entropy(r: np.ndarray, s: np.ndarray, alpha: float) -> float:
+def bernoulli_relative_entropy(r: np.ndarray, s: np.ndarray, alpha: float | np.ndarray) -> float | np.ndarray:
     """Bernoulli relative entropy."""
     rnorm = np.linalg.norm(r)
     snorm = np.linalg.norm(s)
@@ -33,6 +34,13 @@ def qubit_measured_relative_entropy(r: np.ndarray, s: np.ndarray) -> float:
         alpha = 2 * np.pi * i / n
         results[i] = bernoulli_relative_entropy(r, s, alpha)
     return np.max(results)
+
+
+def refined_qubit_measured_relative_entropy(r: np.ndarray, s: np.ndarray) -> float:
+    """Measured relative entropy for qubit states, with a second grid for the narrow peak of a nearly pure sigma."""
+    alphas = np.linspace(0, 2 * np.pi, 20_001)
+    best = alphas[np.argmax(bernoulli_relative_entropy(r, s, alphas))]
+    return np.max(bernoulli_relative_entropy(r, s, np.linspace(best - 1e-3, best + 1e-3, 20_001)))
 
 
 eps = 1e-5
@@ -152,13 +160,55 @@ def test_measured_relative_entropy_support_not_contained():
         measured_relative_entropy(rho, sigma, eps)
 
 
-@pytest.mark.parametrize("q", [1e-2, 1e-3])
+@pytest.mark.parametrize("q", [1e-2, 1e-3, 1e-4, 1e-6, 1e-8])
 def test_measured_relative_entropy_small_sigma_eigenvalue(q):
     """Small eigenvalues of sigma still satisfy the requested error bound (#2163)."""
     rho = np.eye(2) / 2
     sigma = np.diag([1 - q, q])
     expected = 0.5 * np.log(0.5 / (1 - q)) + 0.5 * np.log(0.5 / q)
     assert measured_relative_entropy(rho, sigma, eps) == pytest.approx(expected, abs=eps)
+
+
+@pytest.mark.parametrize("r", [np.array([0.3, 0.0, 0.4]), np.array([0.6, 0.0, 0.8])])
+@pytest.mark.parametrize("q", [1e-2, 1e-4])
+def test_measured_relative_entropy_small_sigma_eigenvalue_non_commuting(r, q):
+    """The error bound also holds for mixed and pure rho that do not commute with sigma (#2163)."""
+    s = np.array([0.0, 0.0, 1 - 2 * q])
+    expected = refined_qubit_measured_relative_entropy(r, s)
+    assert measured_relative_entropy(state(r), state(s), eps) == pytest.approx(expected, abs=eps)
+
+
+@pytest.mark.parametrize(
+    "rho, expected",
+    [
+        (np.ones((3, 3)) / 3, 5.8418311588),
+        (np.array([[4, 1, 1j], [1, 3, 1], [-1j, 1, 3]]) / 10, 5.1315549202),
+    ],
+)
+def test_measured_relative_entropy_two_small_sigma_eigenvalues(rho, expected):
+    """Two small eigenvalues of different size, for a pure and a mixed rho that do not commute with sigma (#2163).
+
+    The expected values maximize Tr[rho ln(omega)] + 1 - Tr[omega sigma] over omega > 0 with BFGS, without the SDP.
+    """
+    sigma = np.diag([1 - 1e-3 - 1e-6, 1e-3, 1e-6])
+    assert measured_relative_entropy(rho, sigma, eps) == pytest.approx(expected, abs=eps)
+
+
+def test_measured_relative_entropy_solver_does_not_converge(monkeypatch):
+    """If SCS does not converge for a small eps, the result for the default eps is returned with a warning (#2163)."""
+    solve = cvx.Problem.solve
+
+    def stop_early(problem, **kwargs):
+        # Which inputs make SCS stall can depend on the platform, so give the small eps too few iterations.
+        if kwargs["eps_abs"] < 1e-7:
+            kwargs["max_iters"] = 50
+        return solve(problem, **kwargs)
+
+    monkeypatch.setattr(cvx.Problem, "solve", stop_early)
+    expected = 0.5 * np.log(0.5 / 0.7) + 0.5 * np.log(0.5 / 0.3)
+    with pytest.warns(UserWarning, match="the result for eps=1e-5 is returned"):
+        result = measured_relative_entropy(np.eye(2) / 2, np.diag([0.7, 0.3]), 1e-7)
+    assert result == pytest.approx(expected, abs=eps)
 
 
 @pytest.mark.parametrize("scale", [1e-3, 1e-12])

@@ -1,5 +1,7 @@
 """Measured relative entropy quantifies how well two states can be distinguished by measuring individual copies."""
 
+import warnings
+
 import cvxpy as cvx
 import numpy as np
 
@@ -69,8 +71,10 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
 
     Args:
         rho: Density operator.
-        sigma: Positive semi-definite operator.
-        eps: Tolerance level.
+        sigma: Positive semi-definite operator. Eigenvalues up to `1e-9` times its trace are treated as zero.
+        eps: Tolerance level. Values below about `1e-6` are often not met, and very small ones can be missed without a
+            warning. If the solver does not converge for a value below `1e-5`, a warning is raised and the result for
+            `1e-5` is returned.
 
     Returns:
         The measured relative entropy between `rho` and `sigma`.
@@ -117,6 +121,20 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
             "Measured relative entropy is infinite because the support of rho is not contained in the support of sigma."
         )
     rho, sigma = _restrict_to_support(rho, sigma / trace_sigma)
+    with warnings.catch_warnings():
+        if eps < 1e-5:
+            # This solution is not returned if it is inaccurate, and the warning below says so.
+            warnings.filterwarnings("ignore", message="Solution may be inaccurate")
+        value, converged = _measured_relative_entropy_sdp(rho, sigma, eps)
+    if not converged and eps < 1e-5:
+        # The last iterate can be far off, so return the result for the default eps instead.
+        warnings.warn(f"SCS did not converge for eps={eps}; the result for eps=1e-5 is returned.", stacklevel=2)
+        value, _ = _measured_relative_entropy_sdp(rho, sigma, 1e-5)
+    return value - np.log(trace_sigma)
+
+
+def _measured_relative_entropy_sdp(rho: np.ndarray, sigma: np.ndarray, eps: float) -> tuple[float, bool]:
+    """Solve the semidefinite program for a positive definite `sigma` and say whether the solver converged."""
     n = len(rho)
     m, k = _find_mk(rho, sigma, eps)
     w, theta = cvx.Variable((n, n), complex=True), cvx.Variable((n, n), hermitian=True)
@@ -124,11 +142,25 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
     zs = [cvx.Variable((n, n), hermitian=True) for _ in range(k + 1)]
     nodes, weights = _gauss_legendre_01(m)
 
+    # The optimal omega grows like the inverse of the smallest eigenvalue of sigma, and SCS does not converge on numbers
+    # that large. So work in the eigenbasis of sigma and solve for Z_i = D_i zs[i] D_i with diagonal D_i, where D_{i+1}
+    # is the square root of D_i. Multiplying block i by diag(D_i^{-1}, I) on both sides keeps it positive semidefinite.
+    # It turns the corner Z_i into zs[i] and Z_{i+1} into D_i^{-1} Z_{i+1} = D_{i+1}^{-1} zs[i+1] D_{i+1}, so the
+    # optimum is the same for any positive D_0. D_0^2 = diag(max(rho_jj / sigma_jj, 1)) turns sigma into
+    # diag(max(rho_jj, sigma_jj)). As Tr[omega sigma] is about 1 at the optimum, the j-th diagonal entry of zs[0] is at
+    # most about 1 / max(rho_jj, sigma_jj), which is large only where both are small.
+    eig_sigma, basis = np.linalg.eigh(sigma)
+    rho = basis.conj().T @ rho @ basis
+    scales = [np.maximum(np.diag(rho).real / eig_sigma, 1) ** (0.5 ** (i + 1)) for i in range(k + 1)]
+    sigma = np.diag(scales[0] ** 2 * eig_sigma)
+
     Id = cvx.Constant(np.eye(n))
-    zblocks = [cvx.bmat(((zs[i], zs[i + 1]), (zs[i + 1], Id))) for i in range(k)]
+    offdiags = [cvx.multiply(np.outer(1 / scales[i], scales[i]), zs[i]) for i in range(1, k + 1)]
+    zblocks = [cvx.bmat(((zs[i], offdiags[i]), (offdiags[i].H, Id))) for i in range(k)]
+    z_last = cvx.multiply(np.outer(scales[k], scales[k]), zs[k])
     tblocks = [
         cvx.bmat(
-            ((zs[k] - Id - ts[j], -np.sqrt(nodes[j]) * ts[j]), (-np.sqrt(nodes[j]) * ts[j], Id - nodes[j] * ts[j]))
+            ((z_last - Id - ts[j], -np.sqrt(nodes[j]) * ts[j]), (-np.sqrt(nodes[j]) * ts[j], Id - nodes[j] * ts[j]))
         )
         for j in range(m)
     ]
@@ -144,18 +176,18 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
         + [tblocks[j] >> 0 for j in range(m)]
     )
 
-    # The optimal omega grows like the inverse of the smallest eigenvalue of sigma, so small eigenvalues need a tighter
-    # tolerance. SCS often does not converge below 1e-9.
-    solver_tol = max(1e-9, min(1e-6, eps / 100, eps * np.linalg.eigvalsh(sigma)[0] / 10))
     rho = cvx.Constant(rho)
     sigma = cvx.Constant(sigma)
     obj = cvx.Maximize(cvx.real(cvx.trace(theta @ rho) - cvx.trace(w @ sigma) + 1))
     problem = cvx.Problem(obj, constraints=cons)
-    # When rho is rank deficient the optimal omega has eigenvalues of order eps, and SCS with Anderson
-    # acceleration can stall on the resulting flat direction. Plain ADMM at a tolerance below the
-    # quadrature error converged on every such instance tried.
+    # The error of the result is up to about 15 times the solver tolerance. SCS converges at 1e-7 with few exceptions,
+    # but often runs into its iteration limit below 1e-8. A cap above 1e-7 would save few iterations and make the result
+    # for eps=1e-5, which is also returned for smaller eps, less exact. Anderson acceleration is off because it can
+    # stall when rho is rank deficient: the optimal omega then has eigenvalues of order eps, which leaves a flat
+    # direction.
+    solver_tol = max(1e-9, min(1e-7, eps / 30))
     problem.solve(solver=cvx.SCS, eps_abs=solver_tol, eps_rel=solver_tol, acceleration_lookback=0, verbose=False)
-    return obj.value - np.log(trace_sigma)
+    return obj.value, problem.status == cvx.OPTIMAL
 
 
 def _restrict_to_support(rho: np.ndarray, sigma: np.ndarray, tol: float = 1e-9) -> tuple[np.ndarray, np.ndarray]:
