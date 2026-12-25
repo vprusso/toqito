@@ -46,6 +46,7 @@ def random_psd_operator(
         ValueError: If `distribution` is not `"uniform"` or `"wishart"`.
         ValueError: If `scale` does not have shape `(dim, dim)` or is not positive semidefinite.
         ValueError: If `num_degrees` is not a positive integer.
+        ValueError: If `dim` is not a positive integer.
 
     Examples:
         Using `|toqito⟩`, we may generate a random positive semidefinite matrix.
@@ -103,6 +104,8 @@ def random_psd_operator(
         ```
 
     """
+    if dim < 1:
+        raise ValueError(f"The dimension must be a positive integer; got {dim}.")
     if distribution == "uniform":
         if scale is not None or num_degrees is not None:
             warnings.warn(

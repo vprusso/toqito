@@ -314,3 +314,20 @@ class TestValidation:
         assert game.commuting_measurement_value_upper_bound(k=1, solver=cvxpy.SCS) == pytest.approx(1.0, abs=1e-4)
         value = game.commuting_measurement_value_upper_bound(k=1, solver=cvxpy.SCS, solver_params={"eps": 1e-6})
         assert value == pytest.approx(1.0, abs=1e-3)
+
+
+@pytest.mark.parametrize("bob_outputs", [[0], [0, 0, 0], [-1, 0], [0, 2]])
+def test_classical_strategy_value_bad_answers(bob_outputs):
+    """Answers that are not one in-range integer per question raise instead of broadcasting or wrapping around."""
+    _, game = chsh_game()
+    with pytest.raises(ValueError, match="Bob"):
+        game.classical_strategy_value([0, 0], bob_outputs)
+
+
+@pytest.mark.parametrize("shape", [(2, 2), (2, 2, 2, 1), (2, 2, 1, 1), (1,)])
+@pytest.mark.parametrize("method", ["distribution_value", "post_selection_probability", "statistical_power"])
+def test_distribution_wrong_shape(shape, method):
+    """A distribution of the wrong shape raises instead of broadcasting to a meaningless value."""
+    _, game = chsh_game()
+    with pytest.raises(ValueError, match="distribution has shape"):
+        getattr(game, method)(np.full(shape, 1 / 4))

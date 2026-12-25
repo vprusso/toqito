@@ -38,7 +38,7 @@ def random_state_vector(
     Raises:
         ValueError: If `k_param` is negative, `dim` is given as an empty sequence, the entries of `dim` are
             not positive integers, or `dim` is not an integer or a length-two sequence when `k_param` is
-            positive.
+            positive, or `dim` is an integer less than 1.
 
     Examples:
         We may generate a random state vector. For instance, here is an example where we can generate a
@@ -92,6 +92,9 @@ def random_state_vector(
         raise ValueError(msg)
 
     if isinstance(dim, (int, np.integer)):
+        if dim < 1:
+            msg = "dim must be a positive integer."
+            raise ValueError(msg)
         dims_seq: list[int] | None = None
         min_dim = dim
         total_dim = dim

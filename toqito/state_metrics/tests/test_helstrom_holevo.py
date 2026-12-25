@@ -1,6 +1,7 @@
 """Tests for helstrom_holevo."""
 
 import numpy as np
+import pytest
 
 from toqito.state_metrics import helstrom_holevo
 from toqito.states import basis
@@ -37,3 +38,9 @@ def test_helstrom_holevo_non_density_matrix():
 
     with np.testing.assert_raises(ValueError):
         helstrom_holevo(rho, sigma)
+
+
+def test_helstrom_holevo_shape_mismatch():
+    """States of different sizes raise instead of broadcasting a 1-by-1 state against the other one."""
+    with pytest.raises(ValueError, match="same size"):
+        helstrom_holevo(np.identity(2) / 2, np.array([[1.0]]))

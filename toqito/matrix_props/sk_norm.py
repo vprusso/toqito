@@ -61,6 +61,7 @@ def sk_operator_norm(
 
     Raises:
         ValueError: If dimension of the input matrix is not specified.
+        ValueError: If `k` is not a positive integer.
 
     Examples:
         The \(S(1)\)-norm of a Werner state \(\rho_a \in M_n \otimes M_n\) is
@@ -84,6 +85,8 @@ def sk_operator_norm(
 
     if mat.shape[0] != mat.shape[1]:
         raise ValueError("Input matrix must be square.")
+    if k < 1:
+        raise ValueError(f"`k` must be a positive integer; got {k}.")
 
     dim_xy = mat.shape[0]
     # Set default dimension if none was provided.

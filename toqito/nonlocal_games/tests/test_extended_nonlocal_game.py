@@ -671,6 +671,14 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
         self.assertAlmostEqual(np.trace(assemblage.sum(axis=(2, 3))[:, :, 0, 0]).real, 1.0, delta=1e-5)
 
 
+@pytest.mark.parametrize("alice_outputs", [[0], [0, 0, 0], [-1, 0], [0, 2]])
+def test_unentangled_strategy_value_bad_answers(alice_outputs):
+    """Answers that are not one in-range integer per question raise instead of broadcasting or wrapping around."""
+    game = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
+    with pytest.raises(ValueError, match="Alice"):
+        game.unentangled_strategy_value(alice_outputs, [0, 0], basis(2, 0) @ basis(2, 0).T)
+
+
 @pytest.mark.parametrize("shape", [(2, 2, 1, 1, 2, 2), (2, 2, 2, 2, 1, 1), (1, 1, 1, 1, 1, 1), (2, 2)])
 def test_assemblage_value_wrong_shape(shape):
     """An assemblage of the wrong shape raises instead of broadcasting to a meaningless value."""

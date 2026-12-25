@@ -37,6 +37,10 @@ def chessboard(mat_params: list[float], s_param: float | None = None, t_param: f
     Returns:
         A chessboard state.
 
+    Raises:
+        ValueError: If `mat_params` does not have six entries, or if `s_param` (or `t_param`) is not given and
+            `n` (or `m`) is zero, so its default cannot be computed.
+
     Examples:
         With the default `s_param` and `t_param` the state is PPT.
 
@@ -48,10 +52,16 @@ def chessboard(mat_params: list[float], s_param: float | None = None, t_param: f
         ```
 
     """
+    if len(mat_params) != 6:
+        raise ValueError(f"`mat_params` must have six entries [a, b, c, d, m, n]; got {len(mat_params)}.")
     a_param, b_param, c_param, d_param, m_param, n_param = mat_params
     if s_param is None:
+        if n_param == 0:
+            raise ValueError("`s_param` defaults to ac/n, so it must be given when n is 0.")
         s_param = a_param * c_param / n_param
     if t_param is None:
+        if m_param == 0:
+            raise ValueError("`t_param` defaults to ad/m, so it must be given when m is 0.")
         t_param = a_param * d_param / m_param
 
     v_1 = np.array([[m_param, 0, s_param, 0, n_param, 0, 0, 0, 0]])

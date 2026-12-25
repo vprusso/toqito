@@ -40,6 +40,26 @@ def validate_game(prob_mat: np.ndarray, pred_mat: np.ndarray, pred_ndim: int) ->
         raise ValueError("Invalid: The variable `prob_mat` must be a probability matrix: its entries must sum to 1.")
 
 
+def deterministic_answers(outputs: np.ndarray, num_inputs: int, num_outputs: int, player: str) -> np.ndarray:
+    """Check a deterministic strategy's answers, one per question, and return them as an integer array."""
+    outputs = np.asarray(outputs)
+    if outputs.shape != (num_inputs,):
+        raise ValueError(
+            f"Invalid: {player} needs one answer for each of {num_inputs} questions, got shape {outputs.shape}."
+        )
+    if not np.issubdtype(outputs.dtype, np.integer) or np.any(outputs < 0) or np.any(outputs >= num_outputs):
+        raise ValueError(f"Invalid: {player}'s answers must be integers from 0 to {num_outputs - 1}.")
+    return outputs
+
+
+def check_shape(values: np.ndarray, shape: tuple[int, ...], name: str) -> np.ndarray:
+    """Return ``values`` as an array after checking that it has the shape of the game's predicate."""
+    values = np.asarray(values)
+    if values.shape != shape:
+        raise ValueError(f"Invalid: the {name} has shape {values.shape} but the game has shape {shape}.")
+    return values
+
+
 def parallel_repetition(prob_mat: np.ndarray, pred_mat: np.ndarray, reps: int) -> tuple[np.ndarray, np.ndarray]:
     """Build the question distribution and predicate of ``reps`` parallel repetitions of a game.
 

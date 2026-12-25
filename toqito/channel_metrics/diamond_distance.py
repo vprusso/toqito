@@ -62,4 +62,6 @@ def diamond_distance(
     """
     from toqito.channel_metrics import completely_bounded_trace_norm  # noqa
 
+    if choi_1.shape != choi_2.shape:
+        raise ValueError(f"The Choi matrices must have the same shape; got {choi_1.shape} and {choi_2.shape}.")
     return completely_bounded_trace_norm(choi_1 - choi_2, dim=dim)

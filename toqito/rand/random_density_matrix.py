@@ -38,7 +38,7 @@ def random_density_matrix(
         A `dim`-by-`dim` random density matrix.
 
     Raises:
-        ValueError: If `distance_metric` is not `"haar"` or `"bures"`, or if `k_param` is less than 1.
+        ValueError: If `distance_metric` is not `"haar"` or `"bures"`, or if `dim` or `k_param` is less than 1.
 
     Examples:
         Using `|toqito⟩`, we may generate a random complex-valued \(n\)- dimensional density matrix. For
@@ -129,6 +129,8 @@ def random_density_matrix(
     if distance_metric not in ("haar", "bures"):
         raise ValueError("`distance_metric` must be 'haar' or 'bures'.")
 
+    if dim < 1:
+        raise ValueError(f"The dimension must be a positive integer; got {dim}.")
     gen = np.random.default_rng(seed=seed)
     if k_param is None:
         k_param = dim

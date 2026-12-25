@@ -63,3 +63,12 @@ def test_antisymmetric_projection_matches_signed_permutation_average(dim, p_para
     )
     expected /= math.factorial(p_param)
     np.testing.assert_allclose(antisymmetric_projection(dim, p_param), expected, atol=1e-12)
+
+
+@pytest.mark.parametrize(
+    ("dim", "p_param", "match"), [(0, 2, "InvalidDim"), (-1, 2, "InvalidDim"), (2, 0, "InvalidPVal")]
+)
+def test_antisymmetric_projection_invalid_input(dim, p_param, match):
+    """A dim or p_param below 1 raises, as in symmetric_projection, instead of an empty matrix or a reshape error."""
+    with pytest.raises(ValueError, match=match):
+        antisymmetric_projection(dim, p_param)

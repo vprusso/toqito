@@ -549,6 +549,17 @@ class TestNonlocalGameStrategies(unittest.TestCase):
         np.testing.assert_allclose(distribution.sum(axis=(0, 1)), 1.0, atol=1e-5)
 
 
+@pytest.mark.parametrize(
+    "alice_outputs, bob_outputs",
+    [([0], [0, 0]), ([0, 0, 0], [0, 0]), ([-1, 0], [0, 0]), ([2, 0], [0, 0]), ([0.0, 1.0], [0, 0])],
+)
+def test_classical_strategy_value_bad_answers(alice_outputs, bob_outputs):
+    """Answers that are not one in-range integer per question raise instead of broadcasting or wrapping around."""
+    chsh = NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game())
+    with pytest.raises(ValueError, match="Alice"):
+        chsh.classical_strategy_value(alice_outputs, bob_outputs)
+
+
 @pytest.mark.parametrize("shape", [(2, 2), (2, 2, 2, 1), (2, 2, 1, 1), (1,)])
 def test_distribution_value_wrong_shape(shape):
     """A distribution of the wrong shape raises instead of broadcasting to a meaningless value."""
