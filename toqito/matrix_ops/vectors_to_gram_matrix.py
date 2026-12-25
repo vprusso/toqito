@@ -63,10 +63,10 @@ def vectors_to_gram_matrix(vectors: list[np.ndarray]) -> np.ndarray:
         ```
 
     """
-    # Check that all vectors are of the same shape
     if len(vectors) == 0:
         raise ValueError("At least one vector must be provided.")
 
+    # Check that all vectors are of the same shape
     expected_shape = vectors[0].shape
     for v in vectors:
         if v.shape != expected_shape:
