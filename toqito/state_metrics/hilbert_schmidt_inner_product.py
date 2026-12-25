@@ -46,9 +46,8 @@ def hilbert_schmidt_inner_product(a_mat: np.ndarray, b_mat: np.ndarray) -> compl
         type(a_mat) is np.ndarray
         and type(b_mat) is np.ndarray
         and a_mat.ndim == 2
-        and a_mat.shape == b_mat.shape
         and np.issubdtype(np.result_type(a_mat, b_mat), np.inexact)
     ):
         return np.vdot(a_mat, b_mat)
-    # The trace also handles sparse operators, and it sums small integer types in a wider one.
-    return np.trace(a_mat.conj().T @ b_mat)
+    # Summing the diagonal works for dense arrays and for scipy sparse operators, which np.trace cannot take.
+    return (a_mat.conj().T @ b_mat).diagonal().sum()
