@@ -10,6 +10,7 @@ import pytest
 from toqito.matrix_props import is_density
 from toqito.measurement_props import is_povm
 from toqito.nonlocal_games.extended_nonlocal_game import ExtendedNonlocalGame
+from toqito.nonlocal_games.nonlocal_game import QuantumStrategy
 from toqito.nonlocal_games.tests._constrained_games_fixtures import (
     bb84_extended_nonlocal_game,
     constrained_bb84_monogamy_answer_constraints,
@@ -642,6 +643,14 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
                 self.assertTrue(is_povm([strategy.alice_povms[:, :, x, a] for a in range(bb84.num_alice_out)]))
             for y in range(bb84.num_bob_in):
                 self.assertTrue(is_povm([strategy.bob_povms[:, :, y, b] for b in range(bb84.num_bob_out)]))
+
+    def test_quantum_strategy_value_wrong_measurement_count(self):
+        """Measurements for too few questions raise instead of being broadcast to every question."""
+        bb84 = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
+        povms = np.zeros((1, 1, 1, 2))
+        povms[0, 0, 0, 0] = 1
+        with pytest.raises(ValueError, match="Alice's measurements have shape"):
+            bb84.quantum_strategy_value(QuantumStrategy(np.eye(2) / 2, povms, povms))
 
     def test_nonsignaling_assemblage_attains_value(self):
         """The optimal assemblage is positive, normalised and wins with the non-signaling value."""

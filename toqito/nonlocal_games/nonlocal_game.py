@@ -42,6 +42,23 @@ class QuantumStrategy:
     bob_povms: np.ndarray
 
 
+def _check_strategy_shape(strategy: QuantumStrategy, answer_shape: tuple[int, ...]) -> None:
+    """Check that each player has one measurement per question with one outcome per answer.
+
+    ``answer_shape`` is ``(num_alice_out, num_bob_out, num_alice_in, num_bob_in)``.
+    """
+    alice_out, bob_out, alice_in, bob_in = answer_shape
+    for player, povms, expected in (
+        ("Alice", np.asarray(strategy.alice_povms), (alice_in, alice_out)),
+        ("Bob", np.asarray(strategy.bob_povms), (bob_in, bob_out)),
+    ):
+        if povms.ndim != 4 or povms.shape[2:] != expected:
+            raise ValueError(
+                f"Invalid: {player}'s measurements have shape {povms.shape}, but the game needs "
+                f"(dim, dim, {expected[0]}, {expected[1]}) for {expected[0]} questions and {expected[1]} answers."
+            )
+
+
 _SEESAW_SUPPORT_RTOL = 1e-7
 
 
@@ -267,10 +284,14 @@ class NonlocalGame:
         Args:
             strategy: A shared state on Alice's and Bob's systems and their measurements.
 
+        Raises:
+            ValueError: If the measurements do not match the game's numbers of questions and answers.
+
         Returns:
             The probability \(\sum_{x,y,a,b} \pi(x,y) V(a,b|x,y) \mathrm{Tr}[(A_a^x \otimes B_b^y) \rho]\).
 
         """
+        _check_strategy_shape(strategy, self.pred_mat.shape)
         dim_alice, dim_bob = strategy.alice_povms.shape[0], strategy.bob_povms.shape[0]
         state = np.asarray(strategy.state).reshape(dim_alice, dim_bob, dim_alice, dim_bob)
         probs = np.einsum("iIxa,jJyb,IJij->abxy", strategy.alice_povms, strategy.bob_povms, state)

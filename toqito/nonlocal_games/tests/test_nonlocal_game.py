@@ -10,7 +10,7 @@ import pytest
 
 from toqito.matrix_props import is_density
 from toqito.measurement_props import is_povm
-from toqito.nonlocal_games.nonlocal_game import NonlocalGame, _strategy_from_seesaw
+from toqito.nonlocal_games.nonlocal_game import NonlocalGame, QuantumStrategy, _strategy_from_seesaw
 
 
 class TestNonlocalGame(unittest.TestCase):
@@ -493,6 +493,13 @@ class TestNonlocalGameStrategies(unittest.TestCase):
             self.assertTrue(is_povm([strategy.alice_povms[:, :, x, a] for a in range(2)]))
         for y in range(2):
             self.assertTrue(is_povm([strategy.bob_povms[:, :, y, b] for b in range(2)]))
+
+    def test_quantum_strategy_value_wrong_measurement_count(self):
+        """Measurements for too few questions raise instead of being broadcast to every question."""
+        povms = np.zeros((2, 2, 1, 2))
+        povms[0, 0, 0, 0] = povms[1, 1, 0, 1] = 1
+        with pytest.raises(ValueError, match="Alice's measurements have shape"):
+            self.chsh().quantum_strategy_value(QuantumStrategy(np.eye(4) / 4, povms, povms))
 
     def test_strategy_from_seesaw_projects_solver_noise(self):
         """Small negative solver eigenvalues and near-zero reduced-state eigenvalues still yield valid POVMs."""
