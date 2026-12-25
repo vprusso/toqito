@@ -76,6 +76,7 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
         The measured relative entropy between `rho` and `sigma`.
 
     Raises:
+        ValueError: If `rho` and `sigma` do not have the same shape.
         ValueError: If `rho` if not a density operator or if `sigma` is not positive semi-definite.
         ValueError: If the support of `rho` is not contained in the support of `sigma`, in which
             case the measured relative entropy is infinite.
@@ -101,6 +102,8 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
         ```
 
     """
+    if np.shape(rho) != np.shape(sigma):
+        raise ValueError(f"`rho` and `sigma` must have the same shape; got {np.shape(rho)} and {np.shape(sigma)}.")
     if not is_density(rho):
         raise ValueError("Measured relative entropy is only defined if rho is a density operator.")
     if not is_positive_semidefinite(sigma):
