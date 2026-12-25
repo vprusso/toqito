@@ -824,3 +824,18 @@ def test_partial_transpose_numpy_integer_sys():
     var = cvxpy.Variable((6, 6))
     var.value = mat
     np.testing.assert_array_equal(partial_transpose(var, np.int64(0), [2, 3]).value, expected)
+
+
+@pytest.mark.parametrize("sys", [[-1], [2], [1, 1], 2])
+def test_partial_transpose_invalid_sys(sys):
+    """Out-of-range or repeated subsystems raise instead of wrapping around or cancelling out."""
+    rho = np.arange(16).reshape(4, 4)
+    with pytest.raises(ValueError, match="Each index in `sys`"):
+        partial_transpose(rho, sys, [2, 2])
+
+
+@pytest.mark.parametrize(("shape", "dim"), [((4, 4), [2, 2]), ((4, 6), [[2, 2], [2, 3]])])
+def test_partial_transpose_tuple_sys(shape, dim):
+    """A tuple of subsystems gives the same matrix as a list, for square and non-square inputs."""
+    rho = np.arange(np.prod(shape)).reshape(shape)
+    np.testing.assert_array_equal(partial_transpose(rho, (0,), dim), partial_transpose(rho, [0], dim))
