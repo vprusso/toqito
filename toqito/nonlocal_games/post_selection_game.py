@@ -134,6 +134,16 @@ class PostSelectionGame:
         asked = select_mat.sum(axis=(0, 1)) > 0
         return cls(asked / asked.sum(), pred_mat, select_mat)
 
+    def _as_distribution(self, distribution: np.ndarray) -> np.ndarray:
+        """Return the real part of `distribution` after checking it has the shape of the game."""
+        distribution = np.real(np.asarray(distribution))
+        if distribution.shape != self.pred_mat.shape:
+            raise ValueError(
+                f"Invalid: the distribution has shape {distribution.shape} "
+                f"but the game has shape {self.pred_mat.shape}."
+            )
+        return distribution
+
     @staticmethod
     def _ratio(numerator: float, denominator: float) -> float:
         """Return the value of a behaviour from its winning and post-selection weights."""
@@ -219,13 +229,13 @@ class PostSelectionGame:
                 ``[a, b, x, y]`` entry is the probability of answers ``(a, b)`` to questions ``(x, y)``.
 
         Raises:
-            ValueError: If the distribution never passes post-selection.
+            ValueError: If the distribution does not have the game's shape, or never passes post-selection.
 
         Returns:
             The probability of winning a kept round when answering according to the distribution.
 
         """
-        distribution = np.real(np.asarray(distribution))
+        distribution = self._as_distribution(distribution)
         return self._ratio(np.sum(self._win_mat * distribution), np.sum(self._keep_mat * distribution))
 
     def post_selection_probability(self, distribution: np.ndarray) -> float:
@@ -235,11 +245,14 @@ class PostSelectionGame:
             distribution: An array of shape ``(num_alice_out, num_bob_out, num_alice_in, num_bob_in)`` whose
                 ``[a, b, x, y]`` entry is the probability of answers ``(a, b)`` to questions ``(x, y)``.
 
+        Raises:
+            ValueError: If the distribution does not have the game's shape.
+
         Returns:
             The probability that the referee keeps a round.
 
         """
-        return float(np.sum(self._keep_mat * np.real(np.asarray(distribution))))
+        return float(np.sum(self._keep_mat * self._as_distribution(distribution)))
 
     def quantum_strategy_value(self, strategy: QuantumStrategy) -> float:
         r"""Compute the value of a quantum strategy.
@@ -279,7 +292,7 @@ class PostSelectionGame:
                 ``[a, b, x, y]`` entry is the probability of answers ``(a, b)`` to questions ``(x, y)``.
 
         Raises:
-            ValueError: If the distribution never passes post-selection.
+            ValueError: If the distribution does not have the game's shape, or never passes post-selection.
 
         Returns:
             The statistical power \(W_G(P)\).
