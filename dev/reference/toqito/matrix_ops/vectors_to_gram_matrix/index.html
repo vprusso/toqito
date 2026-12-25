@@ -11072,7 +11072,7 @@ states).</p>
               <code><span title="ValueError">ValueError</span></code>
             –
           <div class="doc-md-description">
-            <p>If the vectors are not all of the same shape.</p>
+            <p>If no vectors are given or they are not all of the same shape.</p>
           </div>
         </li>
     </ul>
@@ -11202,7 +11202,10 @@ states).</p>
 <span class="normal"><a href="#__codelineno-0-83">83</a></span>
 <span class="normal"><a href="#__codelineno-0-84">84</a></span>
 <span class="normal"><a href="#__codelineno-0-85">85</a></span>
-<span class="normal"><a href="#__codelineno-0-86">86</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">vectors_to_gram_matrix</span><span class="p">(</span><span class="n">vectors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="normal"><a href="#__codelineno-0-86">86</a></span>
+<span class="normal"><a href="#__codelineno-0-87">87</a></span>
+<span class="normal"><a href="#__codelineno-0-88">88</a></span>
+<span class="normal"><a href="#__codelineno-0-89">89</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">vectors_to_gram_matrix</span><span class="p">(</span><span class="n">vectors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Construct the Gram matrix from a list of vectors or density matrices [@wikipediagram].</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    The Gram matrix is a matrix of inner products. This function automatically detects whether the inputs</span>
@@ -11220,7 +11223,7 @@ states).</p>
 <a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        or \(\mathrm{Tr}(\rho_i \rho_j)\) for density matrices.</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24"></a>
 <a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        ValueError: If the vectors are not all of the same shape.</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        ValueError: If no vectors are given or they are not all of the same shape.</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27"></a>
 <a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    Examples:</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        Example with real vectors:</span>
@@ -11260,27 +11263,30 @@ states).</p>
 <a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        ```</span>
 <a id="__codelineno-0-64" name="__codelineno-0-64"></a>
 <a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a>    <span class="c1"># Check that all vectors are of the same shape</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a>    <span class="n">expected_shape</span> <span class="o">=</span> <span class="n">vectors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a>    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">vectors</span><span class="p">:</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a>        <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">expected_shape</span><span class="p">:</span>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;All vectors must have the same shape; expected </span><span class="si">{</span><span class="n">expected_shape</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a>    <span class="n">first_input</span> <span class="o">=</span> <span class="n">vectors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a>    <span class="c1"># Check if inputs are vectors (1D, column or row vectors) or density matrices (2D with d &gt; 1). An input whose</span>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a>    <span class="c1"># smaller side is 1 is a vector, so a row of shape `(1, n)` is not mistaken for a density matrix.</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a>    <span class="k">if</span> <span class="n">first_input</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">or</span> <span class="nb">min</span><span class="p">(</span><span class="n">first_input</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a>        <span class="c1"># Pure states: use standard Gram matrix construction</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a>        <span class="c1"># Stack vectors into a matrix</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a>        <span class="n">stacked_vectors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">_to_flat_vectors</span><span class="p">(</span><span class="n">vectors</span><span class="p">))</span>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a>        <span class="c1"># Compute Gram matrix using vectorized operations</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">stacked_vectors</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">stacked_vectors</span><span class="p">)</span>
-<a id="__codelineno-0-82" name="__codelineno-0-82"></a>    <span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a>        <span class="c1"># Mixed states: compute G[i, j] = Tr(ρᵢ ρⱼ). Stacking the density matrices and contracting with einsum avoids</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a>        <span class="c1"># the O(n^2) Python loop and the full ρᵢ ρⱼ products (only the trace is needed).</span>
-<a id="__codelineno-0-85" name="__codelineno-0-85"></a>        <span class="n">stacked</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">vectors</span><span class="p">)</span>
-<a id="__codelineno-0-86" name="__codelineno-0-86"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">&quot;ikl,jlk-&gt;ij&quot;</span><span class="p">,</span> <span class="n">stacked</span><span class="p">,</span> <span class="n">stacked</span><span class="p">)</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">vectors</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<a id="__codelineno-0-67" name="__codelineno-0-67"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;At least one vector must be provided.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68"></a>
+<a id="__codelineno-0-69" name="__codelineno-0-69"></a>    <span class="c1"># Check that all vectors are of the same shape</span>
+<a id="__codelineno-0-70" name="__codelineno-0-70"></a>    <span class="n">expected_shape</span> <span class="o">=</span> <span class="n">vectors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-0-71" name="__codelineno-0-71"></a>    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">vectors</span><span class="p">:</span>
+<a id="__codelineno-0-72" name="__codelineno-0-72"></a>        <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">expected_shape</span><span class="p">:</span>
+<a id="__codelineno-0-73" name="__codelineno-0-73"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;All vectors must have the same shape; expected </span><span class="si">{</span><span class="n">expected_shape</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74"></a>
+<a id="__codelineno-0-75" name="__codelineno-0-75"></a>    <span class="n">first_input</span> <span class="o">=</span> <span class="n">vectors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-0-76" name="__codelineno-0-76"></a>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a>    <span class="c1"># Check if inputs are vectors (1D, column or row vectors) or density matrices (2D with d &gt; 1). An input whose</span>
+<a id="__codelineno-0-78" name="__codelineno-0-78"></a>    <span class="c1"># smaller side is 1 is a vector, so a row of shape `(1, n)` is not mistaken for a density matrix.</span>
+<a id="__codelineno-0-79" name="__codelineno-0-79"></a>    <span class="k">if</span> <span class="n">first_input</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">or</span> <span class="nb">min</span><span class="p">(</span><span class="n">first_input</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80"></a>        <span class="c1"># Pure states: use standard Gram matrix construction</span>
+<a id="__codelineno-0-81" name="__codelineno-0-81"></a>        <span class="c1"># Stack vectors into a matrix</span>
+<a id="__codelineno-0-82" name="__codelineno-0-82"></a>        <span class="n">stacked_vectors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">_to_flat_vectors</span><span class="p">(</span><span class="n">vectors</span><span class="p">))</span>
+<a id="__codelineno-0-83" name="__codelineno-0-83"></a>        <span class="c1"># Compute Gram matrix using vectorized operations</span>
+<a id="__codelineno-0-84" name="__codelineno-0-84"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">stacked_vectors</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">stacked_vectors</span><span class="p">)</span>
+<a id="__codelineno-0-85" name="__codelineno-0-85"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-0-86" name="__codelineno-0-86"></a>        <span class="c1"># Mixed states: compute G[i, j] = Tr(ρᵢ ρⱼ). Stacking the density matrices and contracting with einsum avoids</span>
+<a id="__codelineno-0-87" name="__codelineno-0-87"></a>        <span class="c1"># the O(n^2) Python loop and the full ρᵢ ρⱼ products (only the trace is needed).</span>
+<a id="__codelineno-0-88" name="__codelineno-0-88"></a>        <span class="n">stacked</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">vectors</span><span class="p">)</span>
+<a id="__codelineno-0-89" name="__codelineno-0-89"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">&quot;ikl,jlk-&gt;ij&quot;</span><span class="p">,</span> <span class="n">stacked</span><span class="p">,</span> <span class="n">stacked</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
