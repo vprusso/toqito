@@ -23,7 +23,7 @@ def vectors_to_gram_matrix(vectors: list[np.ndarray]) -> np.ndarray:
         or \(\mathrm{Tr}(\rho_i \rho_j)\) for density matrices.
 
     Raises:
-        ValueError: If the vectors are not all of the same shape.
+        ValueError: If no vectors are given or they are not all of the same shape.
 
     Examples:
         Example with real vectors:
@@ -64,6 +64,9 @@ def vectors_to_gram_matrix(vectors: list[np.ndarray]) -> np.ndarray:
 
     """
     # Check that all vectors are of the same shape
+    if len(vectors) == 0:
+        raise ValueError("At least one vector must be provided.")
+
     expected_shape = vectors[0].shape
     for v in vectors:
         if v.shape != expected_shape:
