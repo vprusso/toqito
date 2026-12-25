@@ -115,6 +115,17 @@ def _random_complex_states(seed, num, dim):
     return [(vec / np.linalg.norm(vec)).reshape(-1, 1) for vec in vecs]
 
 
+def _random_product_states(seed, num):
+    """Return ``num`` normalized complex product state vectors on two qubits."""
+    rng = np.random.default_rng(seed)
+    states = []
+    for _ in range(num):
+        a = rng.normal(size=2) + 1j * rng.normal(size=2)
+        b = rng.normal(size=2) + 1j * rng.normal(size=2)
+        states.append(np.kron(a / np.linalg.norm(a), b / np.linalg.norm(b)).reshape(-1, 1))
+    return states
+
+
 @pytest.mark.parametrize("primal_dual", primal_duals)
 def test_state_exclusion_unambiguous_complex_states(primal_dual):
     """Complex states, whose density matrices are Hermitian only up to rounding, reach the optimal value."""
@@ -193,6 +204,45 @@ def test_state_exclusion_ppt_unambiguous_complex_states():
     primal, _ = state_exclusion(vectors=vectors, primal_dual="primal", abs_ipm_opt_tol=1e-5, **kwargs)
     dual, _ = state_exclusion(vectors=vectors, primal_dual="dual", abs_ipm_opt_tol=1e-5, **kwargs)
     assert abs(primal - dual) <= 1e-4
+
+
+def test_state_exclusion_ppt_unambiguous_product_states():
+    """Complex product states solve in both PPT unambiguous exclusion modes (#2090)."""
+    vectors = _random_product_states(1, 3)
+    kwargs = {"strategy": "unambiguous", "measurement": "ppt", "subsystems": [0], "dimensions": [2, 2]}
+    primal, _ = state_exclusion(vectors=vectors, primal_dual="primal", **kwargs)
+    dual, _ = state_exclusion(vectors=vectors, primal_dual="dual", **kwargs)
+    # The optimum 0.11789 comes from an independent solve.
+    assert primal == pytest.approx(0.11789, abs=1e-4)
+    assert dual == pytest.approx(0.11789, abs=1e-4)
+
+
+def test_state_exclusion_ppt_unambiguous_mixed_states():
+    """Full-rank and singular separable PPT states solve in both modes with finite dual multipliers."""
+    # These product vectors span a complex 3D subspace, but their conjugates span C^4, so the separable
+    # state has rank 3 while its partial transpose has full rank.
+    product_vectors = [
+        np.array(vec, dtype=complex)
+        for vec in (
+            [1, -1, 0, 0],
+            [-1, 0, 1, 0],
+            [0, -1j, 0, 1],
+            [0, 0, 1, 1j],
+        )
+    ]
+    vectors = [np.eye(4) / 4, sum(np.outer(vec, vec.conj()) for vec in product_vectors) / 8]
+    kwargs = {
+        "vectors": vectors,
+        "strategy": "unambiguous",
+        "measurement": "ppt",
+        "subsystems": [0],
+        "dimensions": [2, 2],
+    }
+    primal, _ = state_exclusion(primal_dual="primal", **kwargs)
+    dual, dual_variables = state_exclusion(primal_dual="dual", **kwargs)
+    assert primal == pytest.approx(1)
+    assert dual == pytest.approx(1)
+    assert np.isfinite(dual_variables[1].np).all()
 
 
 @pytest.mark.parametrize(

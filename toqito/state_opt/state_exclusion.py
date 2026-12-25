@@ -6,7 +6,7 @@ import cvxpy
 import numpy as np
 import picos
 
-from toqito.matrix_ops import calculate_vector_matrix_dimension, partial_trace, to_density_matrix
+from toqito.matrix_ops import calculate_vector_matrix_dimension, partial_trace, partial_transpose, to_density_matrix
 from toqito.matrix_props import has_same_dimension
 from toqito.rand import random_povm
 from toqito.state_opt.state_distinguishability import (
@@ -458,6 +458,25 @@ def _kernel_basis(matrix: np.ndarray, tol: float = 1e-10) -> np.ndarray:
     return np.asarray(eigvecs[:, eigvals <= tol * max_eig], dtype=np.complex128)
 
 
+def _ppt_face_basis(
+    dm: np.ndarray,
+    subsystems: list[int],
+    dimensions: list[int],
+) -> np.ndarray | None:
+    """Return a basis for the kernel of `partial_transpose(dm)` when `dm` is PPT, else `None`.
+
+    A PPT measurement `M >= 0` with `Tr(dm M) = 0` has `partial_transpose(M)` supported on this kernel.
+    """
+    pt_dm = np.asarray(partial_transpose(dm, sys=subsystems, dim=dimensions), dtype=np.complex128)
+    pt_dm = 0.5 * (pt_dm + pt_dm.conj().T)
+    eigvals, eigvecs = np.linalg.eigh(pt_dm)
+    max_eig = float(np.max(np.abs(eigvals)))
+    tol = 1e-10 * max_eig
+    if eigvals[0] < -tol:
+        return None
+    return np.asarray(eigvecs[:, eigvals <= tol], dtype=np.complex128)
+
+
 def _hermitian_value(expr: picos.expressions.ComplexAffineExpression) -> np.ndarray:
     """Return the value of a square picos expression as a Hermitian array."""
     value = np.reshape(expr.np, expr.shape)
@@ -496,22 +515,32 @@ def _solve_unambiguous_primal(
     sum_dms = sum(unnormalized_dms, np.zeros((dim, dim), dtype=np.complex128))
     sum_dms = 0.5 * (sum_dms + sum_dms.conj().T)
 
-    bases = [_kernel_basis(dm) for dm in unnormalized_dms]
-    active = [(i, basis) for i, basis in enumerate(bases) if basis.shape[1] > 0]
-    if not active:
-        return float(np.real(np.trace(sum_dms))), [np.zeros((dim, dim))] * n + [np.eye(dim)]
-
     problem = picos.Problem()
     embedded: dict[int, Any] = {}
-    for i, basis in active:
-        k = basis.shape[1]
-        x_var = picos.HermitianVariable(f"X[{i}]", (k, k))
-        problem.add_constraint(x_var >> 0)
-        meas_expr = picos.Constant(basis) * x_var * picos.Constant(basis.conj().T)
-        embedded[i] = meas_expr
+    bases = [_kernel_basis(dm) for dm in unnormalized_dms]
+    for i, basis in enumerate(bases):
+        if basis.shape[1] == 0:
+            continue
+        face = None
         if subsystems is not None and dimensions is not None:
-            pt_meas = picos.partial_transpose(meas_expr, subsystems=subsystems, dimensions=dimensions)
-            problem.add_constraint(pt_meas >> 0)
+            face = _ppt_face_basis(unnormalized_dms[i], subsystems, dimensions)
+            if face is not None and face.shape[1] == 0:
+                continue
+        x_var = picos.HermitianVariable(f"X[{i}]", (basis.shape[1], basis.shape[1]))
+        problem.add_constraint(x_var >> 0)
+        meas = picos.Constant(basis) * x_var * picos.Constant(basis.conj().T)
+        if subsystems is not None and dimensions is not None:
+            pt_meas = picos.partial_transpose(meas, subsystems=subsystems, dimensions=dimensions)
+            if face is None:
+                problem.add_constraint(pt_meas >> 0)
+            else:
+                y_var = picos.HermitianVariable(f"Y[{i}]", (face.shape[1], face.shape[1]))
+                problem.add_constraint(y_var >> 0)
+                problem.add_constraint(pt_meas == picos.Constant(face) * y_var * picos.Constant(face.conj().T))
+        embedded[i] = meas
+
+    if not embedded:
+        return float(np.real(np.trace(sum_dms))), [np.zeros((dim, dim))] * n + [np.eye(dim)]
 
     inconclusive = picos.I(dim) - picos.sum(list(embedded.values()))
     problem.add_constraint(inconclusive >> 0)
@@ -634,17 +663,27 @@ def _ppt_unambiguous_dual(
         subsystems=subsystems,
         dimensions=dimensions,
     )
-    # As in `_unambiguous_dual`, the constraints a_i p_i rho_i - Y - PT(Q_i) >= 0 are imposed on the kernel of rho_i.
-    transposed_q_vars = []
+    transposed_q_vars: list[Any] = []
     for i, dm in enumerate(unnormalized_dms):
-        q_var = picos.HermitianVariable(f"Q[{i}]", (dim, dim))
-        problem.add_constraint(q_var >> 0)
-        transposed_q_vars.append(picos.partial_transpose(q_var, subsystems=subsystems, dimensions=dimensions))
         basis = _kernel_basis(dm)
-        if basis.shape[1] > 0:
-            basis = picos.Constant(basis)
-            restricted = basis.H * (-y_var - transposed_q_vars[i]) * basis
-            problem.add_constraint(restricted.hermitianized >> 0)
+        if basis.shape[1] == 0:
+            transposed_q_vars.append(None)
+            continue
+        face = _ppt_face_basis(dm, subsystems, dimensions)
+        if face is not None and face.shape[1] == 0:
+            transposed_q_vars.append(None)
+            continue
+        q_var = picos.HermitianVariable(f"Q[{i}]", (dim, dim))
+        if face is None:
+            problem.add_constraint(q_var >> 0)
+        else:
+            face_const = picos.Constant(face)
+            problem.add_constraint((face_const.H * q_var * face_const).hermitianized >> 0)
+        transposed_q = picos.partial_transpose(q_var, subsystems=subsystems, dimensions=dimensions)
+        transposed_q_vars.append(transposed_q)
+        basis_const = picos.Constant(basis)
+        restricted = basis_const.H * (-y_var - transposed_q) * basis_const
+        problem.add_constraint(restricted.hermitianized >> 0)
 
     problem.set_objective("max", picos.trace(y_var))
     solution = _solve_problem(problem, solver, primals=None, **kwargs)
@@ -652,9 +691,10 @@ def _ppt_unambiguous_dual(
     y_var.value = _hermitian_value(y_var) - _DUAL_SHIFT * np.eye(dim)
     lagrangian_variables_a.value = [
         _kernel_multiplier(-_hermitian_value(y_var) - _hermitian_value(transposed_q), dm)
+        if transposed_q is not None
+        else 0.0
         for transposed_q, dm in zip(transposed_q_vars, unnormalized_dms)
     ]
-
     return solution.value, (y_var, lagrangian_variables_a)
 
 
