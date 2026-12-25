@@ -63,3 +63,10 @@ def test_is_npt_invalid_sys():
     rho = bell(0) @ bell(0).conj().T
     with pytest.raises(ValueError, match="Each index in `sys`"):
         is_npt(rho, [2, 2], [2, 2])
+
+
+def test_is_ppt_column_dim():
+    """Dimensions given as a column work like a list."""
+    rho = bell(0) @ bell(0).conj().T
+    assert not is_ppt(rho, 2, np.array([[2], [2]]))
+    assert is_ppt(np.identity(8), 3, np.array([[2], [2], [2]]))

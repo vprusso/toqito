@@ -95,14 +95,11 @@ def is_ppt(
     if tol is None:
         tol = np.sqrt(eps)
 
-    dim_arr = np.atleast_1d(np.asarray(dim))
-    num_sys = dim_arr.shape[-1] if dim_arr.size > 1 else 2
-    sys_arr = np.atleast_1d(sys)
-    if np.any(sys_arr < 1) or np.any(sys_arr > num_sys) or len(np.unique(sys_arr)) != len(sys_arr):
+    # `dim` may be a scalar, a vector, or two rows with one entry per subsystem.
+    num_sys = max(2, *np.atleast_1d(dim).shape)
+    systems = [int(s) for s in np.atleast_1d(sys)]
+    if any(not 1 <= s <= num_sys for s in systems) or len(set(systems)) != len(systems):
         raise ValueError(
-            f"Each index in `sys` must appear once and be between 1 and {num_sys} (counted from 1); "
-            f"got {sys_arr.tolist()}."
+            f"Each index in `sys` must appear once and be between 1 and {num_sys} (counted from 1); got {systems}."
         )
-    return is_positive_semidefinite(
-        partial_transpose(mat, [int(s) - 1 for s in np.atleast_1d(sys)], dim), rtol=tol, atol=tol
-    )
+    return is_positive_semidefinite(partial_transpose(mat, [s - 1 for s in systems], dim), rtol=tol, atol=tol)
