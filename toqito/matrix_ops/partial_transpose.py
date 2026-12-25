@@ -175,6 +175,10 @@ def partial_transpose(
     # the gathered full copy that `permute_systems` materializes. The genuine
     # non-square case (a 2-row `dim` with differing row/column dimensions) and
     # object inputs fall through to the `permute_systems` implementation below.
+    # SciPy's `*_matrix` classes are always 2-D, so they cannot be reshaped into the tensor below. A sparse array can,
+    # and gives the same `coo_array` result.
+    if isinstance(rho, sparse.spmatrix):
+        rho = sparse.coo_array(rho)
     if np.issubdtype(rho.dtype, np.number) and square_subsystems:
         sub_dims = dim[0, :].astype(int)
         axes = list(range(2 * num_sys))
