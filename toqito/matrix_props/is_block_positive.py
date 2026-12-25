@@ -32,6 +32,7 @@ def is_block_positive(
 
     Raises:
         ValueError: If `k` is not a positive integer.
+        ValueError: If `dim` does not split `mat` into two subsystems of positive dimension.
         RuntimeError: Unable to determine k-block positivity. Please consider increasing the relative tolerance or the
             effort level.
 
@@ -72,6 +73,10 @@ def is_block_positive(
     else:
         dim_val = None
 
+    if dim is None and dim_xy % dim_val != 0:
+        raise ValueError(f"Cannot split a matrix of size {dim_xy} into two subsystems; please provide `dim`.")
+    if dim_val is not None and (dim_val < 1 or dim_xy % dim_val != 0):
+        raise ValueError(f"`dim` must be a positive divisor of the matrix size {dim_xy}; got {dim_val}.")
     # Allow the user to enter in a single integer for dimension.
     if dim_val is not None:
         dim_arr = np.array([dim_val, dim_xy / dim_val])
@@ -80,6 +85,8 @@ def is_block_positive(
         dim_arr = np.array(dim)
 
     dim_arr = np.array(dim_arr, dtype=int)
+    if dim_arr.size != 2 or np.any(dim_arr < 1) or int(np.prod(dim_arr)) != dim_xy:
+        raise ValueError(f"`dim` must give two positive dimensions whose product is {dim_xy}; got {dim_arr.tolist()}.")
 
     # When a local dimension is small, block positivity is trivial.
     if min(dim_arr) <= k:
