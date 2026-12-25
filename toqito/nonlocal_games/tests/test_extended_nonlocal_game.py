@@ -10,6 +10,7 @@ import pytest
 from toqito.matrix_props import is_density
 from toqito.measurement_props import is_povm
 from toqito.nonlocal_games.extended_nonlocal_game import ExtendedNonlocalGame
+from toqito.nonlocal_games.nonlocal_game import QuantumStrategy
 from toqito.nonlocal_games.tests._constrained_games_fixtures import (
     bb84_extended_nonlocal_game,
     constrained_bb84_monogamy_answer_constraints,
@@ -669,3 +670,13 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
         self.assertAlmostEqual(bb84.assemblage_value(assemblage), value, delta=1e-6)
         self.assertEqual(assemblage.shape, (2, 2, 2, 2, 2, 2))
         self.assertAlmostEqual(np.trace(assemblage.sum(axis=(2, 3))[:, :, 0, 0]).real, 1.0, delta=1e-5)
+
+
+def test_quantum_strategy_value_wrong_measurement_count():
+    """Measurements for too few questions raise instead of being broadcast to every question."""
+    game = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
+    povms = np.zeros((1, 1, 1, 2))
+    povms[0, 0, 0, 0] = 1
+    strategy = QuantumStrategy(np.eye(2) / 2, povms, povms)
+    with pytest.raises(ValueError, match="Alice's measurements have shape"):
+        game.quantum_strategy_value(strategy)

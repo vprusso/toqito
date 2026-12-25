@@ -8,6 +8,7 @@ import cvxpy
 import numpy as np
 import pytest
 
+from toqito.nonlocal_games.nonlocal_game import QuantumStrategy
 from toqito.nonlocal_games.xor_game import XORGame
 
 
@@ -277,3 +278,14 @@ class TestXORGameStrategy(unittest.TestCase):
         chsh = XORGame(np.array([[1 / 4, 1 / 4], [1 / 4, 1 / 4]]), np.array([[0, 0], [0, 1]]), reps=2)
         with pytest.raises(ValueError, match="single repetition"):
             chsh.quantum_value(return_strategy=True)
+
+
+def test_quantum_strategy_value_wrong_measurement_count():
+    """Measurements for too few questions raise instead of being broadcast to every question."""
+    chsh = XORGame(np.full((2, 2), 1 / 4), np.array([[0, 0], [0, 1]]))
+    povms = np.zeros((2, 2, 1, 2))
+    povms[:, :, 0, 0] = np.diag([1, 0])
+    povms[:, :, 0, 1] = np.diag([0, 1])
+    strategy = QuantumStrategy(np.eye(4) / 4, povms, povms)
+    with pytest.raises(ValueError, match="Alice's measurements have shape"):
+        chsh.quantum_strategy_value(strategy)

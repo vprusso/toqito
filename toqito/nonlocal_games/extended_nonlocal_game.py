@@ -17,7 +17,7 @@ from toqito.nonlocal_games._common import (
     seesaw,
     validate_game,
 )
-from toqito.nonlocal_games.nonlocal_game import QuantumStrategy, _strategy_from_seesaw
+from toqito.nonlocal_games.nonlocal_game import QuantumStrategy, _check_strategy_shape, _strategy_from_seesaw
 
 __all__ = ["AnswerEventConstraint", "ExtendedNonlocalGame"]
 
@@ -103,10 +103,14 @@ class ExtendedNonlocalGame:
             strategy: A shared state on the referee's, Alice's and Bob's systems (in that order) and the players'
                 measurements.
 
+        Raises:
+            ValueError: If the measurements do not match the game's numbers of questions and answers.
+
         Returns:
             The probability \(\sum_{x,y,a,b} \pi(x,y) \mathrm{Tr}[(V(a,b|x,y) \otimes A_a^x \otimes B_b^y) \rho]\).
 
         """
+        _check_strategy_shape(strategy, self.pred_mat.shape[2:])
         dim_alice, dim_bob = strategy.alice_povms.shape[0], strategy.bob_povms.shape[0]
         dims = (self.referee_dim, dim_alice, dim_bob)
         state = np.asarray(strategy.state).reshape(dims + dims)

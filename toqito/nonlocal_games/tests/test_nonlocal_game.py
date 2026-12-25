@@ -10,7 +10,7 @@ import pytest
 
 from toqito.matrix_props import is_density
 from toqito.measurement_props import is_povm
-from toqito.nonlocal_games.nonlocal_game import NonlocalGame, _strategy_from_seesaw
+from toqito.nonlocal_games.nonlocal_game import NonlocalGame, QuantumStrategy, _strategy_from_seesaw
 
 
 class TestNonlocalGame(unittest.TestCase):
@@ -547,3 +547,20 @@ class TestNonlocalGameStrategies(unittest.TestCase):
         self.assertAlmostEqual(value, np.cos(np.pi / 8) ** 2, delta=1e-4)
         self.assertAlmostEqual(chsh.distribution_value(distribution), value, delta=1e-6)
         np.testing.assert_allclose(distribution.sum(axis=(0, 1)), 1.0, atol=1e-5)
+
+
+def _one_question_measurements():
+    """Measure Z for a single question, as an array of shape (2, 2, 1, 2)."""
+    povms = np.zeros((2, 2, 1, 2))
+    povms[:, :, 0, 0] = np.diag([1, 0])
+    povms[:, :, 0, 1] = np.diag([0, 1])
+    return povms
+
+
+def test_quantum_strategy_value_wrong_measurement_count():
+    """Measurements for too few questions raise instead of being broadcast to every question."""
+    chsh = NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game())
+    povms = _one_question_measurements()
+    strategy = QuantumStrategy(np.eye(4) / 4, povms, povms)
+    with pytest.raises(ValueError, match="Alice's measurements have shape"):
+        chsh.quantum_strategy_value(strategy)
