@@ -112,3 +112,18 @@ def test_optimal_clone_failed_solve(strategy):
     with patch.object(cvxpy.Problem, "status", cvxpy.INFEASIBLE):
         with pytest.raises(ValueError, match=r"did not solve to optimality \(status: infeasible\)"):
             optimal_clone(states, probs, strategy=strategy)
+
+
+@pytest.mark.parametrize(
+    ("probs", "num_reps", "match"),
+    [
+        ([1.0], 1, "number of probabilities"),
+        ([1.0, 1.0], 1, "sum to 1"),
+        ([1.5, -0.5], 1, "nonnegative"),
+        ([0.5, 0.5], 0, "num_reps"),
+    ],
+)
+def test_optimal_clone_invalid_probs_or_reps(probs, num_reps, match):
+    """Bad probs or reps raise instead of a "probability" of 2.0, an IndexError or a ZeroDivisionError."""
+    with pytest.raises(ValueError, match=match):
+        optimal_clone([basis(2, 0), basis(2, 1)], probs, num_reps)
