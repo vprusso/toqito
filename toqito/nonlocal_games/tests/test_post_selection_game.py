@@ -322,3 +322,12 @@ def test_classical_strategy_value_bad_answers(bob_outputs):
     _, game = chsh_game()
     with pytest.raises(ValueError, match="Bob"):
         game.classical_strategy_value([0, 0], bob_outputs)
+
+
+@pytest.mark.parametrize("shape", [(2, 2), (2, 2, 2, 1), (2, 2, 1, 1), (1,)])
+@pytest.mark.parametrize("method", ["distribution_value", "post_selection_probability", "statistical_power"])
+def test_distribution_wrong_shape(shape, method):
+    """A distribution of the wrong shape raises instead of broadcasting to a meaningless value."""
+    _, game = chsh_game()
+    with pytest.raises(ValueError, match="distribution has shape"):
+        getattr(game, method)(np.full(shape, 1 / 4))

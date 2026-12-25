@@ -558,3 +558,11 @@ def test_classical_strategy_value_bad_answers(alice_outputs, bob_outputs):
     chsh = NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game())
     with pytest.raises(ValueError, match="Alice"):
         chsh.classical_strategy_value(alice_outputs, bob_outputs)
+
+
+@pytest.mark.parametrize("shape", [(2, 2), (2, 2, 2, 1), (2, 2, 1, 1), (1,)])
+def test_distribution_value_wrong_shape(shape):
+    """A distribution of the wrong shape raises instead of broadcasting to a meaningless value."""
+    chsh = NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game())
+    with pytest.raises(ValueError, match="distribution has shape"):
+        chsh.distribution_value(np.full(shape, 1 / 4))

@@ -9,6 +9,7 @@ from toqito.matrix_ops._deterministic import max_deterministic_value
 from toqito.matrix_ops._sdp import solve_sdp
 from toqito.nonlocal_games._common import (
     AnswerEventConstraint,
+    check_shape,
     deterministic_answers,
     nonsignaling_cone,
     npa_upper_bound,
@@ -282,11 +283,15 @@ class NonlocalGame:
             distribution: An array of shape ``(num_alice_out, num_bob_out, num_alice_in, num_bob_in)`` whose
                 ``[a, b, x, y]`` entry is the probability of answers ``(a, b)`` to questions ``(x, y)``.
 
+        Raises:
+            ValueError: If the distribution does not have the game's shape.
+
         Returns:
             The probability of winning the game when answering according to the distribution.
 
         """
-        return float(np.real(np.sum(self.pred_mat * self.prob_mat * np.asarray(distribution))))
+        distribution = check_shape(distribution, self.pred_mat.shape, "distribution")
+        return float(np.real(np.sum(self.pred_mat * self.prob_mat * distribution)))
 
     def quantum_value_lower_bound(
         self,

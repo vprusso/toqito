@@ -52,6 +52,14 @@ def deterministic_answers(outputs: np.ndarray, num_inputs: int, num_outputs: int
     return outputs
 
 
+def check_shape(values: np.ndarray, shape: tuple[int, ...], name: str) -> np.ndarray:
+    """Return ``values`` as an array after checking that it has the shape of the game's predicate."""
+    values = np.asarray(values)
+    if values.shape != shape:
+        raise ValueError(f"Invalid: the {name} has shape {values.shape} but the game has shape {shape}.")
+    return values
+
+
 def parallel_repetition(prob_mat: np.ndarray, pred_mat: np.ndarray, reps: int) -> tuple[np.ndarray, np.ndarray]:
     """Build the question distribution and predicate of ``reps`` parallel repetitions of a game.
 

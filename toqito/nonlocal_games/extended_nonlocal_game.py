@@ -11,6 +11,7 @@ from toqito.nonlocal_games._common import (
     Assemblage,
     answer_event_linear_constraint,
     answer_event_probability,
+    check_shape,
     deterministic_answers,
     npa_upper_bound,
     parallel_repetition,
@@ -125,11 +126,15 @@ class ExtendedNonlocalGame:
                 num_bob_in)`` whose ``[:, :, a, b, x, y]`` slice is the referee's unnormalised state conditioned on
                 answers ``(a, b)`` to questions ``(x, y)``.
 
+        Raises:
+            ValueError: If the assemblage does not have the game's shape.
+
         Returns:
             The probability \(\sum_{x,y,a,b} \pi(x,y) \langle V(a,b|x,y), K(a,b|x,y) \rangle\).
 
         """
-        overlaps = np.einsum("ijabxy,ijabxy->xy", self.pred_mat.conj(), np.asarray(assemblage))
+        assemblage = check_shape(assemblage, self.pred_mat.shape, "assemblage")
+        overlaps = np.einsum("ijabxy,ijabxy->xy", self.pred_mat.conj(), assemblage)
         return float(np.real(np.sum(self.prob_mat * overlaps)))
 
     def unentangled_value(

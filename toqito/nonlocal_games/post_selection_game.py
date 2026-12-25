@@ -6,7 +6,13 @@ from scipy.special import xlogy
 
 from toqito.matrix_ops._deterministic import STRATEGY_CHUNK_BYTES, deterministic_strategies
 from toqito.matrix_ops._sdp import solve_sdp
-from toqito.nonlocal_games._common import Assemblage, deterministic_answers, nonsignaling_cone, validate_game
+from toqito.nonlocal_games._common import (
+    Assemblage,
+    check_shape,
+    deterministic_answers,
+    nonsignaling_cone,
+    validate_game,
+)
 from toqito.nonlocal_games.nonlocal_game import QuantumStrategy
 from toqito.state_opt.npa_hierarchy import npa_constraints
 
@@ -220,13 +226,13 @@ class PostSelectionGame:
                 ``[a, b, x, y]`` entry is the probability of answers ``(a, b)`` to questions ``(x, y)``.
 
         Raises:
-            ValueError: If the distribution never passes post-selection.
+            ValueError: If the distribution does not have the game's shape, or never passes post-selection.
 
         Returns:
             The probability of winning a kept round when answering according to the distribution.
 
         """
-        distribution = np.real(np.asarray(distribution))
+        distribution = np.real(check_shape(distribution, self.pred_mat.shape, "distribution"))
         return self._ratio(np.sum(self._win_mat * distribution), np.sum(self._keep_mat * distribution))
 
     def post_selection_probability(self, distribution: np.ndarray) -> float:
@@ -236,11 +242,15 @@ class PostSelectionGame:
             distribution: An array of shape ``(num_alice_out, num_bob_out, num_alice_in, num_bob_in)`` whose
                 ``[a, b, x, y]`` entry is the probability of answers ``(a, b)`` to questions ``(x, y)``.
 
+        Raises:
+            ValueError: If the distribution does not have the game's shape.
+
         Returns:
             The probability that the referee keeps a round.
 
         """
-        return float(np.sum(self._keep_mat * np.real(np.asarray(distribution))))
+        distribution = np.real(check_shape(distribution, self.pred_mat.shape, "distribution"))
+        return float(np.sum(self._keep_mat * distribution))
 
     def quantum_strategy_value(self, strategy: QuantumStrategy) -> float:
         r"""Compute the value of a quantum strategy.
@@ -280,7 +290,7 @@ class PostSelectionGame:
                 ``[a, b, x, y]`` entry is the probability of answers ``(a, b)`` to questions ``(x, y)``.
 
         Raises:
-            ValueError: If the distribution never passes post-selection.
+            ValueError: If the distribution does not have the game's shape, or never passes post-selection.
 
         Returns:
             The statistical power \(W_G(P)\).
