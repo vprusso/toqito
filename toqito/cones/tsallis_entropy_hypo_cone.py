@@ -41,7 +41,9 @@ def tsallis_entropy_hypo_cone(
     \]
 
     The limit case ``order == 0`` (von Neumann entropy) delegates to
-    ``ln_quantum_entropy_hypo_cone`` [@fawzi2015matrixgeometric].
+    ``ln_quantum_entropy_hypo_cone`` [@fawzi2015matrixgeometric]. At
+    ``order == 1`` the zeroth power in the constraint is the projector onto the
+    support of ``mat_x``, matching ``tsallis_entropy``, so zero eigenvalues stay zero.
 
     Args:
         mat_x: A CVXPY expression for a positive semidefinite matrix.

@@ -38,7 +38,10 @@ def trace_matrix_power_hypo_cone(
 
     using the restricted hypograph (`fullhyp=False`) [@fawzi2015matrixgeometric].
 
-    If ``mat_c`` is omitted, it defaults to the identity.
+    If ``mat_c`` is omitted, it defaults to the identity. A constant ``mat_a`` is
+    evaluated directly, which keeps the constraint exact when ``mat_a`` is singular.
+    At ``power == 0`` the zeroth power is the projector onto the support of
+    ``mat_a``, matching ``trace_matrix_power``, so zero eigenvalues stay zero.
 
     Args:
         mat_a: A CVXPY expression for a positive semidefinite matrix.
@@ -87,6 +90,11 @@ def trace_matrix_power_hypo_cone(
         raise ValueError("mat_a and mat_c must have the same shape")
 
     hermitian = _infer_hermitian(hermitian, mat_a, mat_c)
+    if isinstance(mat_a, cvxpy.Expression) and mat_a.is_constant() and mat_a.value is not None:
+        from toqito.matrix_props import trace_matrix_power  # noqa: PLC0415
+
+        exact = trace_matrix_power(np.asarray(mat_a.value), power, mat_c)
+        return [t <= exact]
     tau = _symmetric_like_variable(n, hermitian=hermitian)
     eye_n = cvxpy.Constant(np.eye(n))
     constraints = geometric_mean_hypo_cone(

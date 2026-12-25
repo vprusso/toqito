@@ -141,3 +141,14 @@ def test_trace_matrix_power_hypo_cone_shape_mismatch() -> None:
         match=re.escape("mat_a and mat_c must have the same shape"),
     ):
         trace_matrix_power_hypo_cone(mat_a, t, 0.5, mat_c=np.eye(3))
+
+
+def test_trace_matrix_power_hypo_cone_singular_constant():
+    """A singular constant matches ``trace_matrix_power``, including the zeroth power."""
+    mat_a = np.diag([0.6, 0.4, 0.0])
+    for power in (0.0, 0.01):
+        expected = trace_matrix_power(mat_a, power)
+        t = cvxpy.Variable()
+        cons = trace_matrix_power_hypo_cone(cvxpy.Constant(mat_a), t, power)
+        val = cvxpy.Problem(cvxpy.Maximize(t), cons).solve(solver=cvxpy.CLARABEL, verbose=False)
+        np.testing.assert_allclose(val, expected, rtol=1e-6, atol=1e-6)
