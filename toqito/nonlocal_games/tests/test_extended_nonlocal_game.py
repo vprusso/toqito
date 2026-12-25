@@ -555,6 +555,13 @@ class TestExtendedNonlocalGame(unittest.TestCase):
         self.assertAlmostEqual(game.nonsignaling_value(solver=cvxpy.CLARABEL), expected, places=7)
 
 
+@pytest.mark.parametrize("reps", [-1, 0, 1.5, np.int64(0)])
+def test_extended_nonlocal_game_rejects_invalid_repetitions(reps):
+    """A non-positive or non-integer number of repetitions raises instead of being treated as one."""
+    with pytest.raises(ValueError, match="`reps` must be a positive integer"):
+        ExtendedNonlocalGame(*bb84_extended_nonlocal_game(), reps=reps)
+
+
 class TestAnswerEventLinearConstraint(unittest.TestCase):
     """Unit tests for the answer-event constraint builder.
 

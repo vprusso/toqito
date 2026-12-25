@@ -419,6 +419,13 @@ class TestNonlocalGame(unittest.TestCase):
         self.assertAlmostEqual(val, 5 / 6, places=6)
 
 
+@pytest.mark.parametrize("reps", [-1, 0, 1.5, np.int64(0)])
+def test_nonlocal_game_rejects_invalid_repetitions(reps):
+    """A non-positive or non-integer number of repetitions raises instead of being treated as one."""
+    with pytest.raises(ValueError, match="`reps` must be a positive integer"):
+        NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game(), reps=reps)
+
+
 class TestNonlocalGameStrategies(unittest.TestCase):
     """The strategies returned alongside each value reproduce that value."""
 

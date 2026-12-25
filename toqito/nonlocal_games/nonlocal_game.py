@@ -159,12 +159,14 @@ class NonlocalGame:
 
         Raises:
             ValueError: If `pred_mat` is not four-dimensional, if its question axes do not match the shape of
-                `prob_mat`, or if `prob_mat` is not a probability distribution.
+                `prob_mat`, if `prob_mat` is not a probability distribution, or if `reps` is not a positive integer.
 
         """
         prob_mat = np.asarray(prob_mat)
         pred_mat = np.asarray(pred_mat)
         validate_game(prob_mat, pred_mat, pred_ndim=4)
+        if not isinstance(reps, (int, np.integer)) or reps < 1:
+            raise ValueError("Invalid: `reps` must be a positive integer.")
         self.reps = reps
         self.prob_mat, self.pred_mat = (
             parallel_repetition(prob_mat, pred_mat, reps) if reps > 1 else (prob_mat, pred_mat)

@@ -54,7 +54,8 @@ class ExtendedNonlocalGame:
 
         Raises:
             ValueError: If `pred_mat` is not six-dimensional with square referee operators, if its question axes do
-                not match the shape of `prob_mat`, or if `prob_mat` is not a probability distribution.
+                not match the shape of `prob_mat`, if `prob_mat` is not a probability distribution, or if `reps` is
+                not a positive integer.
 
         """
         prob_mat = np.asarray(prob_mat)
@@ -62,6 +63,8 @@ class ExtendedNonlocalGame:
         validate_game(prob_mat, pred_mat, pred_ndim=6)
         if pred_mat.shape[0] != pred_mat.shape[1]:
             raise ValueError("Invalid: the referee operators in `pred_mat` must be square.")
+        if not isinstance(reps, (int, np.integer)) or reps < 1:
+            raise ValueError("Invalid: `reps` must be a positive integer.")
         self.reps = reps
         self.prob_mat, self.pred_mat = (
             parallel_repetition(prob_mat, pred_mat, reps) if reps > 1 else (prob_mat, pred_mat)
