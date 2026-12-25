@@ -100,6 +100,24 @@ def test_evaluate_relative_entropy_integral_identical_inputs():
     assert evaluate_relative_entropy_integral(mat, mat, mean=False) == (0.0, 0.0)
 
 
+@pytest.mark.parametrize(
+    ("mat_x", "mat_y"),
+    [
+        (np.array([[0.3]]), np.array([[0.8]])),
+        (np.diag([0.5, 0.0]), np.diag([1.0, 0.0])),
+        (2 * np.array([[0.7, 0.2], [0.2, 0.3]]), np.array([[0.7, 0.2], [0.2, 0.3]])),
+    ],
+)
+def test_evaluate_relative_entropy_integral_proportional_inputs(mat_x, mat_y):
+    """For X = cY the integration range is one point and the value is c log(c) tr(Y)."""
+    ratio = np.trace(mat_x) / np.trace(mat_y)
+    expected = ratio * np.log(ratio) * np.trace(mat_y)
+    assert evaluate_relative_entropy_integral(mat_x, mat_y) == pytest.approx(expected)
+    lower, upper = evaluate_relative_entropy_integral(mat_x, mat_y, mean=False)
+    assert lower == pytest.approx(expected)
+    assert upper == pytest.approx(expected)
+
+
 def test_evaluate_relative_entropy_integral_degenerate_sandwich(monkeypatch):
     """Degenerate ``mu``/``lambda`` should raise ``ValueError``."""
     monkeypatch.setattr(
