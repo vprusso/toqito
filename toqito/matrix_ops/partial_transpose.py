@@ -58,6 +58,7 @@ def partial_transpose(
 
     Raises:
         ValueError: If matrix dimensions are not square.
+        ValueError: If an index in `sys` is out of range or repeated.
 
     Examples:
         Consider the following matrix
@@ -149,6 +150,9 @@ def partial_transpose(
         # Force dim to be a row vector.
         dim = dim.T.flatten()
         dim = np.array([dim, dim])
+
+    if np.any(sys < 0) or np.any(sys >= num_sys) or len(np.unique(sys)) != len(sys):
+        raise ValueError(f"Each index in `sys` must appear once and be in [0, {num_sys}); got {sys.tolist()}.")
 
     square_subsystems = np.array_equal(dim[0, :], dim[1, :])
 
