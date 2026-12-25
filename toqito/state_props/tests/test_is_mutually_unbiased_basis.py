@@ -137,3 +137,9 @@ def test_is_mutually_unbiased_vectors_as_lists_of_numbers():
     np.testing.assert_equal(is_mutually_unbiased_basis([[1, 0], [0, 1], [s, s], [s, -s]]), True)
     # Column vectors written as nested lists.
     np.testing.assert_equal(is_mutually_unbiased_basis([[[1], [0]], [[0], [1]], [[s], [s]], [[s], [-s]]]), True)
+
+
+def test_is_mutually_unbiased_empty():
+    """An empty list raises ValueError instead of IndexError."""
+    with pytest.raises(ValueError, match="At least one vector"):
+        is_mutually_unbiased_basis([])

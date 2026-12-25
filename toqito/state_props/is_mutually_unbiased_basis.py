@@ -38,7 +38,7 @@ def is_mutually_unbiased_basis(vectors: list[np.ndarray | list[float | Any]]) ->
         `True` if `vec_list` constitutes a mutually unbiased basis, and `False` otherwise.
 
     Raises:
-        ValueError: If at least two vectors are not provided.
+        ValueError: If no vectors are provided.
 
     Examples:
         MUB of dimension \(2\).
@@ -91,6 +91,9 @@ def is_mutually_unbiased_basis(vectors: list[np.ndarray | list[float | Any]]) ->
         isinstance(entry, (list, tuple)) and len(entry) > 0 and isinstance(entry[0], np.ndarray) for entry in vectors
     ):
         vectors = [vector for basis in vectors for vector in basis]
+
+    if len(vectors) == 0:
+        raise ValueError("At least one vector must be provided.")
 
     # Read the dimension from the flattened vectors so that a row vector of shape `(1, n)` has dimension `n`, not 1.
     flat_vectors = _to_flat_vectors(vectors)
