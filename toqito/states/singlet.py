@@ -14,6 +14,9 @@ def singlet(dim: int) -> np.ndarray:
     Returns:
         The singlet state of dimension `dim`.
 
+    Raises:
+        ValueError: If `dim` is less than 2, since no singlet state exists then.
+
     Examples:
         For \(n = 2\) this generates the following matrix
 
@@ -51,4 +54,6 @@ def singlet(dim: int) -> np.ndarray:
         ```
 
     """
+    if dim < 2:
+        raise ValueError(f"The singlet state needs dim >= 2; got {dim}.")
     return (np.identity(dim**2) - swap_operator([dim, dim])) / ((dim**2) - dim)
