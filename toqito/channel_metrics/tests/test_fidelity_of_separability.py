@@ -46,3 +46,10 @@ def test_sdp_output():
     """Test expected output of the SDP function."""
     channel_output_value = fidelity_of_separability(purification_state, [2, 2, 2], 2)
     assert np.isclose(1, channel_output_value)
+
+
+@pytest.mark.parametrize("k", [0, -1])
+def test_channel_sdp_nonpositive_k(k):
+    """A k below 1 raises a clear error before the SDP is built."""
+    with pytest.raises(ValueError, match="`k` must be a positive integer"):
+        fidelity_of_separability(purification_state, [2, 2, 2], k)

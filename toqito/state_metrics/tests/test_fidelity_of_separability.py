@@ -66,3 +66,10 @@ def test_sdp_unequal_dimensions():
     """A product state of a qutrit and a qubit is recognized with the dimensions that were given."""
     product = np.kron(np.array([1, 2, 3]) / np.sqrt(14), np.array([1, 1j]) / np.sqrt(2))
     assert fidelity_of_separability(np.outer(product, product.conj()), [3, 2]) == pytest.approx(1, abs=1e-4)
+
+
+@pytest.mark.parametrize("k", [0, -1])
+def test_state_sdp_nonpositive_k(k):
+    """A k below 1 raises a clear error instead of one about `p_val` from symmetric_projection."""
+    with pytest.raises(ValueError, match="`k` must be a positive integer"):
+        fidelity_of_separability(sep_rho, [2, 2], k)
