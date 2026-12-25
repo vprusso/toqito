@@ -50,3 +50,29 @@ def test_chessboard_extremal_ppt_state():
     rho = chessboard([3 / 5, -3 / 5, 6 / 5, -6 / 5, -3 / 5, -3 / 5])
     assert is_ppt(rho, dim=[3, 3])
     assert np.linalg.matrix_rank(rho) == 4
+
+
+@pytest.mark.parametrize("mat_params", [[1, 2, 3], [1, 2, 3, 4, 5, 6, 7]])
+def test_chessboard_wrong_number_of_params(mat_params):
+    """A parameter list without six entries raises a clear error instead of an unpacking error."""
+    with pytest.raises(ValueError, match="six entries"):
+        chessboard(mat_params)
+
+
+@pytest.mark.parametrize(
+    ("mat_params", "match"),
+    [
+        (np.array([1.0, 1, 1, 1, 0, 1]), "t_param"),
+        (np.array([1.0, 1, 1, 1, 1, 0]), "s_param"),
+        ([1, 1, 1, 1, 0, 1], "t_param"),
+    ],
+)
+def test_chessboard_zero_m_or_n_without_default(mat_params, match):
+    """A zero m or n with no s or t given raises instead of a NaN state or a ZeroDivisionError."""
+    with pytest.raises(ValueError, match=match):
+        chessboard(mat_params)
+
+
+def test_chessboard_zero_m_with_explicit_params():
+    """Giving s and t explicitly still works when m is 0."""
+    assert np.isclose(np.trace(chessboard([1, 1, 1, 1, 0, 1], s_param=0.5, t_param=0.5)), 1)
