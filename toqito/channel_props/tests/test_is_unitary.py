@@ -15,6 +15,17 @@ def test_is_unitary_identity_channel_true():
     np.testing.assert_equal(is_unitary(kraus_ops), True)
 
 
+def test_is_unitary_empty_kraus_list_false():
+    """Verify that an empty Kraus operator list is not a unitary channel."""
+    np.testing.assert_equal(is_unitary([]), False)
+
+
+def test_is_unitary_single_kraus_true():
+    """Verify that a single unitary Kraus operator defines a unitary channel."""
+    kraus_ops = [np.identity(2)]
+    np.testing.assert_equal(is_unitary(kraus_ops), True)
+
+
 def test_is_unitary_depolarizing_false():
     """Verify that the Choi matrix of the depolarizing map is not a unitary channel."""
     np.testing.assert_equal(is_unitary(depolarizing(2)), False)

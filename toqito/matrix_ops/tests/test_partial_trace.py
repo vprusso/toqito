@@ -733,3 +733,13 @@ def test_partial_trace_numpy_integer_sys_out_of_bounds(sys_value):
     """A NumPy integer `sys` is range checked like a Python integer."""
     with pytest.raises(ValueError, match="is out of bounds"):
         partial_trace(np.eye(4), sys_value)
+
+
+def test_partial_trace_object_dtype():
+    """Object-dtype inputs use the fallback implementation correctly."""
+    input_mat = np.arange(1, 17).reshape(4, 4).astype(object)
+    expected = np.array([[7, 11], [23, 27]])
+
+    result = partial_trace(input_mat)
+
+    np.testing.assert_array_equal(result, expected)
