@@ -92,6 +92,7 @@ def fidelity_of_separability(
 
     Raises:
         AssertionError: If the provided dimensions are not for a bipartite density matrix.
+        ValueError: If `k` is less than 1.
         ValueError: If the matrix is not a density matrix (square matrix that
         ValueError: the input state is entangled.
         ValueError: the input state is a mixed state.
@@ -125,6 +126,8 @@ def fidelity_of_separability(
         raise ValueError("Provided input state is not a density matrix.")
     if not len(input_state_rho_dims) == 2:
         raise AssertionError("For State SDP: require bipartite state dims.")
+    if k < 1:
+        raise ValueError(f"`k` must be a positive integer; got {k}.")
     if not is_pure(input_state_rho):
         raise ValueError("This function only works for pure states.")
     is_sep, sep_reason = is_separable(input_state_rho, dim=input_state_rho_dims)

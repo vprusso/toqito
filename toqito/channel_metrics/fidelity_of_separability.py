@@ -85,6 +85,7 @@ def fidelity_of_separability(
 
     Raises:
         AssertionError: If the provided dimensions are not for a tripartite density matrix.
+        ValueError: If `k` is less than 1.
         ValueError: If the matrix is not a density matrix (square matrix that
             is PSD with trace 1).
         ValueError: the input state is entangled.
@@ -117,6 +118,8 @@ def fidelity_of_separability(
     tripartite_num = 3
     if not len(psi_dims) == tripartite_num:
         raise AssertionError("For Channel SDP: require tripartite state dims.")
+    if k < 1:
+        raise ValueError(f"`k` must be a positive integer; got {k}.")
     if not is_pure(psi):
         raise ValueError("This function only works for pure states.")
 
