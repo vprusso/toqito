@@ -243,3 +243,11 @@ def test_sk_operator_norm_nonpositive_k(k):
     """A k below 1 raises a clear error instead of ZeroDivisionError or IndexError."""
     with pytest.raises(ValueError, match="positive integer"):
         sk_operator_norm(np.identity(4) / 4, k)
+
+
+@pytest.mark.parametrize("dim", [-2, 0, [-2, -2]])
+def test_sk_operator_norm_nonpositive_dim(dim):
+    """A dimension below 1 raises instead of a wrong norm or a ZeroDivisionError."""
+    rho = max_entangled(2) @ max_entangled(2).conj().T
+    with pytest.raises(ValueError, match="positive"):
+        sk_operator_norm(rho, 1, dim)
