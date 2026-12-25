@@ -27,6 +27,9 @@ def random_circulant_gram_matrix(dim: int, seed: int | None = None) -> np.ndarra
     Returns:
         numpy.ndarray A `dim` x `dim` real, symmetric, circulant matrix.
 
+    Raises:
+        ValueError: If `dim` is less than 1.
+
     Examples:
         Generate a random circulant Gram matrix of dimension 4.
 
@@ -59,6 +62,8 @@ def random_circulant_gram_matrix(dim: int, seed: int | None = None) -> np.ndarra
 
 
     """
+    if dim < 1:
+        raise ValueError(f"The dimension must be a positive integer; got {dim}.")
     gen = np.random.default_rng(seed=seed)
     # The first column of the real Fourier-conjugated diagonal matrix is the real inverse FFT of its diagonal.
     return circulant(np.fft.ifft(gen.random(dim)).real)
