@@ -28,7 +28,7 @@ def realignment(
         The realignment map matrix.
 
     Raises:
-        ValueError: If dimension of matrix is invalid.
+        ValueError: If dimension of matrix is invalid, or `dim` has an entry below 1.
 
     Examples:
         The standard realignment map
@@ -56,6 +56,8 @@ def realignment(
         input_mat = input_mat.toarray()
 
     dim_mat = input_mat.shape
+    if dim is not None and np.any(np.asarray(dim) < 1):
+        raise ValueError(f"InvalidDim: the dimensions in `dim` must be positive; got {np.asarray(dim).tolist()}.")
     round_dim = np.round(np.sqrt(dim_mat))
     if dim is None:
         # One row per matrix side: both row subsystems, then both column subsystems.

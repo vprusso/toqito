@@ -156,3 +156,10 @@ def test_realignment_sparse(to_sparse):
     res = realignment(to_sparse(mat), 2)
     assert isinstance(res, np.ndarray)
     np.testing.assert_array_equal(res, realignment(mat, 2))
+
+
+@pytest.mark.parametrize("dim", [0, -2, [-2, -2], [[-2, -2], [-2, -2]]])
+def test_realignment_nonpositive_dim(dim):
+    """Dimensions below 1 raise a clear error instead of a ZeroDivisionError or a reshape error."""
+    with pytest.raises(ValueError, match="must be positive"):
+        realignment(np.identity(4), dim)
