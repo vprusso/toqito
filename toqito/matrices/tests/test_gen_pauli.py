@@ -1,6 +1,7 @@
 """Test gen_pauli."""
 
 import numpy as np
+import pytest
 
 from toqito.matrices import gen_pauli
 
@@ -45,3 +46,10 @@ def test_gen_pauli_1_1_2():
 
     bool_mat = np.isclose(res, expected_res)
     np.testing.assert_equal(np.all(bool_mat), True)
+
+
+@pytest.mark.parametrize("dim", [-1, 0])
+def test_gen_pauli_nonpositive_dim(dim):
+    """A dimension below 1 raises ValueError instead of an empty matrix or a division by zero."""
+    with pytest.raises(ValueError, match="positive integer"):
+        gen_pauli(0, 0, dim)
