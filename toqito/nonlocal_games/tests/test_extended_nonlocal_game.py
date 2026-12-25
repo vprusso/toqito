@@ -669,3 +669,10 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
         self.assertAlmostEqual(bb84.assemblage_value(assemblage), value, delta=1e-6)
         self.assertEqual(assemblage.shape, (2, 2, 2, 2, 2, 2))
         self.assertAlmostEqual(np.trace(assemblage.sum(axis=(2, 3))[:, :, 0, 0]).real, 1.0, delta=1e-5)
+
+
+@pytest.mark.parametrize("reps", [-1, 0, 1.5, np.int64(0)])
+def test_extended_nonlocal_game_rejects_invalid_repetitions(reps):
+    """A non-positive or non-integer number of repetitions raises instead of being treated as one."""
+    with pytest.raises(ValueError, match="`reps` must be a positive integer"):
+        ExtendedNonlocalGame(*bb84_extended_nonlocal_game(), reps=reps)

@@ -547,3 +547,10 @@ class TestNonlocalGameStrategies(unittest.TestCase):
         self.assertAlmostEqual(value, np.cos(np.pi / 8) ** 2, delta=1e-4)
         self.assertAlmostEqual(chsh.distribution_value(distribution), value, delta=1e-6)
         np.testing.assert_allclose(distribution.sum(axis=(0, 1)), 1.0, atol=1e-5)
+
+
+@pytest.mark.parametrize("reps", [-1, 0, 1.5, np.int64(0)])
+def test_nonlocal_game_rejects_invalid_repetitions(reps):
+    """A non-positive or non-integer number of repetitions raises instead of being treated as one."""
+    with pytest.raises(ValueError, match="`reps` must be a positive integer"):
+        NonlocalGame(*TestNonlocalGame.chsh_nonlocal_game(), reps=reps)
