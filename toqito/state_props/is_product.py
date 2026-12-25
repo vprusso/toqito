@@ -19,6 +19,9 @@ def is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None)
     Returns:
         `True` if `rho` is a product vector and `False` otherwise.
 
+    Raises:
+        ValueError: If `dim` has an entry below 1, or does not match the size of `rho`.
+
     Examples:
         Consider the following Bell state
 
@@ -53,6 +56,15 @@ def is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None)
         ```
 
     """
+    if dim is not None:
+        dim_arr = np.asarray(dim)
+        if np.any(dim_arr < 1):
+            raise ValueError(f"The dimensions in `dim` must be positive; got {dim_arr.tolist()}.")
+        size = rho.size if rho.ndim == 1 or 1 in rho.shape else rho.shape[0]
+        if dim_arr.ndim == 0 and size % int(dim_arr) != 0:
+            raise ValueError(f"If `dim` is a scalar, it must divide the size {size} of `rho`; got {int(dim_arr)}.")
+        if dim_arr.ndim == 1 and int(np.prod(dim_arr)) != size:
+            raise ValueError(f"The product of `dim` {dim_arr.tolist()} must equal the size {size} of `rho`.")
     return _is_product(rho, dim)
 
 

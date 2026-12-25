@@ -119,3 +119,21 @@ def test_is_product_three_subsystems_entangled_operator():
 def test_is_product_returns_bool(rho, dim):
     """The first entry is a plain bool, as documented."""
     assert type(is_product(rho, dim)[0]) is bool
+
+
+@pytest.mark.parametrize("as_operator", [False, True])
+@pytest.mark.parametrize(
+    ("dim", "match"),
+    [
+        (0, "must be positive"),
+        (-2, "must be positive"),
+        ([-2, -2], "must be positive"),
+        (3, "must divide"),
+        ([2, 3], "product"),
+    ],
+)
+def test_is_product_invalid_dim(dim, match, as_operator):
+    """Bad dimensions raise a clear error instead of a ZeroDivisionError or a reshape error."""
+    rho = bell(0) @ bell(0).conj().T if as_operator else bell(0)
+    with pytest.raises(ValueError, match=match):
+        is_product(rho, dim)
