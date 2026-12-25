@@ -5,6 +5,7 @@ from typing import Any
 import cvxpy
 import numpy as np
 import picos
+from scipy.linalg import null_space
 
 from toqito.matrix_ops import calculate_vector_matrix_dimension, partial_trace, partial_transpose, to_density_matrix
 from toqito.matrix_props import has_same_dimension
@@ -458,23 +459,38 @@ def _kernel_basis(matrix: np.ndarray, tol: float = 1e-10) -> np.ndarray:
     return np.asarray(eigvecs[:, eigvals <= tol * max_eig], dtype=np.complex128)
 
 
-def _ppt_face_basis(
-    dm: np.ndarray,
-    subsystems: list[int],
-    dimensions: list[int],
-) -> np.ndarray | None:
-    """Return a basis for the kernel of `partial_transpose(dm)` when `dm` is PPT, else `None`.
+def _ppt_kernels(dm: np.ndarray, subsystems: list[int], dimensions: list[int]) -> tuple[np.ndarray, np.ndarray]:
+    """Return bases of subspaces that support `M` and `partial_transpose(M)` for every PPT `M` with `Tr(dm M) = 0`.
 
-    A PPT measurement `M >= 0` with `Tr(dm M) = 0` has `partial_transpose(M)` supported on this kernel.
+    For a PPT state `dm` these are the kernels of `dm` and `partial_transpose(dm)`. Otherwise the second one is the
+    whole space.
     """
-    pt_dm = np.asarray(partial_transpose(dm, sys=subsystems, dim=dimensions), dtype=np.complex128)
-    pt_dm = 0.5 * (pt_dm + pt_dm.conj().T)
-    eigvals, eigvecs = np.linalg.eigh(pt_dm)
-    max_eig = float(np.max(np.abs(eigvals)))
-    tol = 1e-10 * max_eig
-    if eigvals[0] < -tol:
-        return None
-    return np.asarray(eigvecs[:, eigvals <= tol], dtype=np.complex128)
+    pt_dm = partial_transpose(dm, sys=subsystems, dim=dimensions)
+    eigvals = np.linalg.eigvalsh(pt_dm)
+    is_ppt = eigvals[0] >= -1e-10 * eigvals[-1]
+    return _kernel_basis(dm), _kernel_basis(pt_dm) if is_ppt else np.eye(dm.shape[0], dtype=np.complex128)
+
+
+def _ppt_operator_basis(
+    kernel: np.ndarray, pt_kernel: np.ndarray, subsystems: list[int], dimensions: list[int]
+) -> np.ndarray:
+    """Return a real basis of the Hermitian `M` supported on `kernel` with `partial_transpose(M)` on `pt_kernel`.
+
+    The columns are the vectorized basis elements.
+    """
+    dim, rank = kernel.shape
+    operators = []
+    for i in range(rank):
+        for j in range(i + 1):
+            unit = np.outer(kernel[:, i], kernel[:, j].conj())
+            operators.append(unit + unit.conj().T)
+            if i != j:
+                operators.append(1j * (unit - unit.conj().T))
+    outside = np.eye(dim) - pt_kernel @ pt_kernel.conj().T
+    leaks = [(outside @ partial_transpose(op, sys=subsystems, dim=dimensions)).ravel() for op in operators]
+    leak_map = np.array(leaks).reshape(len(operators), dim**2).T
+    coefficients = null_space(np.vstack([leak_map.real, leak_map.imag]), rcond=1e-9)
+    return np.array(operators).reshape(len(operators), dim**2).T @ coefficients
 
 
 def _hermitian_value(expr: picos.expressions.ComplexAffineExpression) -> np.ndarray:
@@ -517,26 +533,24 @@ def _solve_unambiguous_primal(
 
     problem = picos.Problem()
     embedded: dict[int, Any] = {}
-    bases = [_kernel_basis(dm) for dm in unnormalized_dms]
-    for i, basis in enumerate(bases):
-        if basis.shape[1] == 0:
-            continue
-        face = None
-        if subsystems is not None and dimensions is not None:
-            face = _ppt_face_basis(unnormalized_dms[i], subsystems, dimensions)
-            if face is not None and face.shape[1] == 0:
+    for i, dm in enumerate(unnormalized_dms):
+        if subsystems is None or dimensions is None:
+            basis = _kernel_basis(dm)
+            if basis.shape[1] == 0:
                 continue
-        x_var = picos.HermitianVariable(f"X[{i}]", (basis.shape[1], basis.shape[1]))
-        problem.add_constraint(x_var >> 0)
-        meas = picos.Constant(basis) * x_var * picos.Constant(basis.conj().T)
-        if subsystems is not None and dimensions is not None:
-            pt_meas = picos.partial_transpose(meas, subsystems=subsystems, dimensions=dimensions)
-            if face is None:
-                problem.add_constraint(pt_meas >> 0)
-            else:
-                y_var = picos.HermitianVariable(f"Y[{i}]", (face.shape[1], face.shape[1]))
-                problem.add_constraint(y_var >> 0)
-                problem.add_constraint(pt_meas == picos.Constant(face) * y_var * picos.Constant(face.conj().T))
+            x_var = picos.HermitianVariable(f"X[{i}]", (basis.shape[1], basis.shape[1]))
+            problem.add_constraint(x_var >> 0)
+            embedded[i] = picos.Constant(basis) * x_var * picos.Constant(basis.conj().T)
+            continue
+        kernel, pt_kernel = _ppt_kernels(dm, subsystems, dimensions)
+        operators = _ppt_operator_basis(kernel, pt_kernel, subsystems, dimensions)
+        if operators.shape[1] == 0:
+            continue
+        coefficients = picos.RealVariable(f"x[{i}]", operators.shape[1])
+        meas = (picos.Constant(operators) * coefficients).reshaped((dim, dim), order="C")
+        pt_meas = picos.partial_transpose(meas, subsystems=subsystems, dimensions=dimensions)
+        problem.add_constraint((kernel.conj().T * meas * kernel).hermitianized >> 0)
+        problem.add_constraint((pt_kernel.conj().T * pt_meas * pt_kernel).hermitianized >> 0)
         embedded[i] = meas
 
     if not embedded:
@@ -663,39 +677,51 @@ def _ppt_unambiguous_dual(
         subsystems=subsystems,
         dimensions=dimensions,
     )
-    transposed_q_vars: list[Any] = []
+    # As in `_unambiguous_dual`, the constraints a_i p_i rho_i - Y - PT(Q_i) >= 0 are imposed on the kernel of rho_i.
+    # For a PPT state, Q_i >= 0 is likewise imposed on the kernel of PT(rho_i).
+    q_vars: list[picos.HermitianVariable | None] = []
     for i, dm in enumerate(unnormalized_dms):
-        basis = _kernel_basis(dm)
-        if basis.shape[1] == 0:
-            transposed_q_vars.append(None)
-            continue
-        face = _ppt_face_basis(dm, subsystems, dimensions)
-        if face is not None and face.shape[1] == 0:
-            transposed_q_vars.append(None)
+        kernel, pt_kernel = _ppt_kernels(dm, subsystems, dimensions)
+        if kernel.shape[1] == 0 or pt_kernel.shape[1] == 0:
+            q_vars.append(None)
             continue
         q_var = picos.HermitianVariable(f"Q[{i}]", (dim, dim))
-        if face is None:
-            problem.add_constraint(q_var >> 0)
-        else:
-            face_const = picos.Constant(face)
-            problem.add_constraint((face_const.H * q_var * face_const).hermitianized >> 0)
-        transposed_q = picos.partial_transpose(q_var, subsystems=subsystems, dimensions=dimensions)
-        transposed_q_vars.append(transposed_q)
-        basis_const = picos.Constant(basis)
-        restricted = basis_const.H * (-y_var - transposed_q) * basis_const
-        problem.add_constraint(restricted.hermitianized >> 0)
+        q_vars.append(q_var)
+        slack = -y_var - picos.partial_transpose(q_var, subsystems=subsystems, dimensions=dimensions)
+        problem.add_constraint((kernel.conj().T * slack * kernel).hermitianized >> 0)
+        problem.add_constraint((pt_kernel.conj().T * q_var * pt_kernel).hermitianized >> 0)
 
     problem.set_objective("max", picos.trace(y_var))
     solution = _solve_problem(problem, solver, primals=None, **kwargs)
 
     y_var.value = _hermitian_value(y_var) - _DUAL_SHIFT * np.eye(dim)
     lagrangian_variables_a.value = [
-        _kernel_multiplier(-_hermitian_value(y_var) - _hermitian_value(transposed_q), dm)
-        if transposed_q is not None
-        else 0.0
-        for transposed_q, dm in zip(transposed_q_vars, unnormalized_dms)
+        _ppt_multiplier(_hermitian_value(y_var), q_var, dm, subsystems, dimensions)
+        for q_var, dm in zip(q_vars, unnormalized_dms)
     ]
+
     return solution.value, (y_var, lagrangian_variables_a)
+
+
+def _ppt_multiplier(
+    y_value: np.ndarray,
+    q_var: picos.HermitianVariable | None,
+    dm: np.ndarray,
+    subsystems: list[int],
+    dimensions: list[int],
+) -> float:
+    r"""Return an \(a\) for which `a * dm - y_value` is a sum of a PSD matrix and a partial transpose of one."""
+    pt_dm = partial_transpose(dm, sys=subsystems, dim=dimensions)
+    kernel, pt_kernel = _ppt_kernels(dm, subsystems, dimensions)
+    if kernel.shape[1] == 0:
+        return _kernel_multiplier(-y_value, dm)
+    if q_var is None:
+        return _kernel_multiplier(-partial_transpose(y_value, sys=subsystems, dim=dimensions), pt_dm)
+    q_value = _hermitian_value(q_var) + 0.5 * _DUAL_SHIFT * np.eye(dm.shape[0])
+    if pt_kernel.shape[1] < dm.shape[0]:
+        # The solver only makes Q positive on the kernel of `pt_dm`. A multiple of `pt_dm` does the rest.
+        q_value = q_value + max(0.0, _kernel_multiplier(q_value, pt_dm)) * pt_dm
+    return _kernel_multiplier(-y_value - partial_transpose(q_value, sys=subsystems, dim=dimensions), dm)
 
 
 def _locc_min_error(
