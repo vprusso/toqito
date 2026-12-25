@@ -42,6 +42,7 @@ def partial_trace(
     Raises:
         ValueError: If `input_mat` is not a 2D square matrix.
         ValueError: If `dim` is not an `int`, `list`, `tuple`, or `numpy.ndarray` of ints.
+        ValueError: If `dim` contains a dimension less than 1.
         ValueError: If `dim` is a scalar that does not evenly divide the matrix dimension.
         ValueError: If the product of `dim` does not match the matrix dimension.
         ValueError: If any index in `sys` is negative or out of bounds, or appears more than once.
@@ -134,6 +135,8 @@ def partial_trace(
             raise ValueError("Cannot infer subsystem dimensions directly. Please provide `dim`.")
         dim = np.array([d, d])
     elif isinstance(dim, (int, np.integer)):
+        if dim < 1:
+            raise ValueError(f"Invalid: `dim` must be a positive integer; got {dim}.")
         if n % dim != 0:
             raise ValueError("Invalid: If `dim` is a scalar, it must evenly divide matrix dimension.")
         dim = np.array([dim, n // dim])
@@ -141,6 +144,8 @@ def partial_trace(
         dim = np.asarray(dim)
         if dim.ndim != 1:
             raise ValueError("Invalid: `dim` must be a 1D array-like of ints.")
+        if np.any(dim < 1):
+            raise ValueError(f"Invalid: the dimensions in `dim` must be positive; got {dim.tolist()}.")
         if len(dim) == 1:
             d = dim[0]
             if n % d != 0:

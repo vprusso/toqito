@@ -758,3 +758,10 @@ def test_partial_trace_repeated_sys(sys):
     """A subsystem listed twice raises a clear error instead of failing inside a reshape."""
     with pytest.raises(ValueError, match="must appear only once"):
         partial_trace(np.identity(8), sys, [2, 2, 2])
+
+
+@pytest.mark.parametrize("dim", [0, -2, [-2, -2], [-1, -4], [0]])
+def test_partial_trace_nonpositive_dim(dim):
+    """Dimensions below 1 raise a clear error instead of a ZeroDivisionError or a reshape error."""
+    with pytest.raises(ValueError, match="positive"):
+        partial_trace(np.identity(4), [0], dim)
