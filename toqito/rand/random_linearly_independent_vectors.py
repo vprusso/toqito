@@ -29,7 +29,7 @@ def random_linearly_independent_vectors(
         A `(dim, num_vectors)` matrix whose columns are the generated linearly independent vectors.
 
     Raises:
-        ValueError: If `num_vectors` exceeds `dim`.
+        ValueError: If `num_vectors` exceeds `dim`, or if `num_vectors` or `dim` is less than 1.
 
     Examples:
         Generate 3 real linearly independent vectors in a 4-dimensional space.
@@ -55,6 +55,8 @@ def random_linearly_independent_vectors(
         ```
 
     """
+    if num_vectors < 1 or dim < 1:
+        raise ValueError(f"`num_vectors` and `dim` must be positive integers; got ({num_vectors}, {dim}).")
     if num_vectors > dim:
         raise ValueError("Cannot have more independent vectors than the dimension of the space.")
 

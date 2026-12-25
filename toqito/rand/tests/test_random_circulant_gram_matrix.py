@@ -71,3 +71,10 @@ def test_random_circulant_gram_matrix_matches_fourier_construction(dim):
     fourier = np.fft.fft(np.eye(dim)) / np.sqrt(dim)
     expected = (fourier.conj().T @ np.diag(diagonal) @ fourier).real
     assert_allclose(random_circulant_gram_matrix(dim, seed=42), expected, atol=1e-12)
+
+
+@pytest.mark.parametrize("dim", [0, -1])
+def test_random_circulant_gram_matrix_nonpositive_size(dim):
+    """Sizes below 1 raise instead of returning an empty array or failing inside numpy."""
+    with pytest.raises(ValueError, match="positive integer"):
+        random_circulant_gram_matrix(dim)
