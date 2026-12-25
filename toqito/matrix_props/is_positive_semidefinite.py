@@ -78,5 +78,5 @@ def is_positive_semidefinite(mat: np.ndarray, rtol: float = 1e-05, atol: float =
         pass
 
     evals = np.linalg.eigvalsh(mat)
-    scale = max(1.0, np.max(np.abs(evals)))
+    scale = np.max(np.abs(evals))
     return bool(np.min(evals) >= -(atol + rtol * scale))

@@ -22,3 +22,10 @@ def test_is_positive_semidefinite_uses_relative_tolerance():
     mat = np.diag([1e6, -2e-2])
     np.testing.assert_equal(is_positive_semidefinite(mat, rtol=1e-8, atol=1e-8), False)
     np.testing.assert_equal(is_positive_semidefinite(mat, rtol=3e-8, atol=1e-8), True)
+
+
+def test_is_positive_semidefinite_small_matrix_uses_eigenvalue_scale():
+    """The tolerance follows the eigenvalue scale instead of a floor of one."""
+    pauli_z = np.diag([1.0, -1.0])
+    np.testing.assert_equal(is_positive_semidefinite(1e-5 * pauli_z), False)
+    np.testing.assert_equal(is_positive_semidefinite(1e-5 * np.eye(2)), True)
