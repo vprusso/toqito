@@ -308,3 +308,11 @@ def test_symmetric_extension_hierarchy_accepts_any_vector_shape(shape):
     for state, copy in zip(states, before):
         assert state.shape == copy.shape
         np.testing.assert_array_equal(state, copy)
+
+
+@pytest.mark.parametrize("level", [0, -1])
+def test_symmetric_extension_hierarchy_nonpositive_level(level):
+    """A level below 1 raises a clear error instead of failing in a reshape or in symmetric_projection."""
+    states = [np.array([[1], [0], [0], [1]]) / np.sqrt(2), np.array([[1], [0], [0], [-1]]) / np.sqrt(2)]
+    with pytest.raises(ValueError, match="`level` must be a positive integer"):
+        symmetric_extension_hierarchy(states=states, level=level)

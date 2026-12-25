@@ -91,8 +91,8 @@ def symmetric_extension_hierarchy(
 
     Raises:
         ValueError: If `objective` is not 'distinguish' or 'exclude', no states are provided, the
-            probabilities do not match the number of states or sum to 1, or a scalar `dim` does not evenly divide
-            the length of the state.
+            probabilities do not match the number of states or sum to 1, a scalar `dim` does not evenly divide
+            the length of the state, or `level` is less than 1.
 
     Examples:
         It is known from [@cosentino2015quantum] that distinguishing three Bell states along with a resource
@@ -187,6 +187,8 @@ def symmetric_extension_hierarchy(
         raise ValueError("Argument `objective` must be either 'distinguish' or 'exclude'.")
     if not states:
         raise ValueError("At least one state must be provided.")
+    if level < 1:
+        raise ValueError(f"`level` must be a positive integer; got {level}.")
     if probs is None:
         probs = [1 / len(states)] * len(states)
     if len(probs) != len(states):
