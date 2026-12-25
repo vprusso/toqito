@@ -33,6 +33,9 @@ def is_ppt(
     Returns:
         Returns `True` if `mat` is PPT and `False` if not.
 
+    Raises:
+        ValueError: If an index in `sys` is not between 1 and the number of subsystems, or is repeated.
+
     Examples:
         Consider the following matrix
 
@@ -91,6 +94,15 @@ def is_ppt(
         ]
     if tol is None:
         tol = np.sqrt(eps)
+
+    dim_arr = np.atleast_1d(np.asarray(dim))
+    num_sys = dim_arr.shape[-1] if dim_arr.size > 1 else 2
+    sys_arr = np.atleast_1d(sys)
+    if np.any(sys_arr < 1) or np.any(sys_arr > num_sys) or len(np.unique(sys_arr)) != len(sys_arr):
+        raise ValueError(
+            f"Each index in `sys` must appear once and be between 1 and {num_sys} (counted from 1); "
+            f"got {sys_arr.tolist()}."
+        )
     return is_positive_semidefinite(
         partial_transpose(mat, [int(s) - 1 for s in np.atleast_1d(sys)], dim), rtol=tol, atol=tol
     )
