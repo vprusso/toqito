@@ -191,6 +191,20 @@ class TestExtendedNonlocalGame(unittest.TestCase):
             with pytest.raises(ValueError, match="did not solve successfully"):
                 bb84.quantum_value_lower_bound(iters=1)
 
+    def test_solver_params_replace_the_defaults(self):
+        """Both bounds pass `solver_params` to every solve in place of their default settings."""
+        prob_mat, pred_mat = self.bb84_extended_nonlocal_game()
+        bb84 = ExtendedNonlocalGame(prob_mat, pred_mat)
+        for bound, kwargs in (
+            (bb84.quantum_value_lower_bound, {"iters": 1, "seed": 0}),
+            (bb84.commuting_measurement_value_upper_bound, {}),
+        ):
+            with mock.patch.object(cvxpy.Problem, "solve", autospec=True, side_effect=cvxpy.Problem.solve) as solve:
+                res = bound(solver_params={"eps": 1e-6}, **kwargs)
+            self.assertAlmostEqual(res, np.cos(np.pi / 8) ** 2, delta=1e-3)
+            solve.assert_called()
+            self.assertTrue(all(call.kwargs == {"solver": cvxpy.SCS, "eps": 1e-6} for call in solve.call_args_list))
+
     def test_chsh_nonsignaling_value_with_scalar_referee(self):
         """CHSH with a one-dimensional referee is an ordinary real nonlocal game."""
         prob_mat = np.full((2, 2), 0.25)

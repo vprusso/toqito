@@ -55,3 +55,14 @@ def test_is_unitary_false():
 def test_is_unitary_transpose_map_false():
     """Verify that the channel that transposes 3x2 matrices is not unitary."""
     np.testing.assert_equal(is_unitary(swap_operator([2, 3])), False)
+
+
+@pytest.mark.parametrize("kraus_ops", [[[np.identity(2)]], [[np.identity(2), np.identity(2) + 1e-12]]])
+def test_is_unitary_nested_kraus_true(kraus_ops):
+    """Verify a nested list with one operator, and one with a pair that agrees up to rounding."""
+    np.testing.assert_equal(is_unitary(kraus_ops), True)
+
+
+def test_is_unitary_no_kraus_operators_false():
+    """Verify that an empty list of Kraus operators is not a unitary channel."""
+    np.testing.assert_equal(is_unitary([]), False)

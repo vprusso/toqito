@@ -38,6 +38,8 @@ def test_renyi_entropy(rho, alpha, expected_result):
         (np.array([[1, 2], [3, 4]]), 3 / 2),
         # Test Rényi entropy on non-positive order.
         (RHO_TEST, -1.0),
+        # Test Rényi entropy on a Hermitian matrix with unit trace and a negative eigenvalue.
+        (np.diag([1.5, -0.5]), 2.0),
     ],
 )
 def test_renyi_invalid_input(rho, alpha):
