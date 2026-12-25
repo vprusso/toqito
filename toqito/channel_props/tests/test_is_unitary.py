@@ -63,6 +63,12 @@ def test_is_unitary_nested_kraus_true(kraus_ops):
     np.testing.assert_equal(is_unitary(kraus_ops), True)
 
 
+def test_is_unitary_single_kraus_true():
+    """Verify that a single unitary Kraus operator defines a unitary channel."""
+    kraus_ops = [np.identity(2)]
+    np.testing.assert_equal(is_unitary(kraus_ops), True)
+
+
 def test_is_unitary_no_kraus_operators_false():
     """Verify that an empty list of Kraus operators is not a unitary channel."""
     np.testing.assert_equal(is_unitary([]), False)
