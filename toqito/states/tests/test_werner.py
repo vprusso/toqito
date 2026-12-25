@@ -151,3 +151,17 @@ def test_werner_multipartite_permutation_weights():
 def test_werner_multipartite_two_parties_matches_bipartite():
     """A one-element alpha list gives the bipartite Werner state with that alpha."""
     np.testing.assert_allclose(werner(3, [0.5]), werner(3, 0.5))
+
+
+@pytest.mark.parametrize("dim", [0, -1])
+@pytest.mark.parametrize("alpha", [0.5, [0.1]])
+def test_werner_nonpositive_dim(dim, alpha):
+    """A dimension below 1 raises instead of returning an empty matrix or failing inside a reshape."""
+    with pytest.raises(ValueError, match="positive integer"):
+        werner(dim, alpha)
+
+
+def test_werner_dim_one_alpha_one():
+    """werner(1, 1) has no state to normalize, so it raises instead of returning NaN."""
+    with pytest.raises(ValueError, match="antisymmetric subspace"):
+        werner(1, 1)

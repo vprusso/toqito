@@ -51,6 +51,8 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
         ValueError: If `alpha` is a vector whose length is not \(p!-1\) for some integer \(p > 1\), if it gives a
             permutation and its inverse different weights, if its weights do not give a positive semidefinite matrix,
             if a scalar `alpha` is outside \([-1, 1]\), or if `alpha` is neither a real number nor a list.
+        ValueError: If `dim` is not a positive integer, or if `dim = 1` and `alpha = 1` (the antisymmetric subspace is
+            empty, so there is no state to normalize).
 
     Examples:
         Computing the qutrit Werner state with \(\alpha = 1/2\) can be done in `|toqito⟩` as
@@ -69,6 +71,8 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
         ```
 
     """
+    if dim < 1:
+        raise ValueError(f"The dimension must be a positive integer; got {dim}.")
     # Multipartite Werner state.
     if isinstance(alpha, list):
         n_fac = len(alpha) + 1
@@ -109,6 +113,10 @@ def werner(dim: int, alpha: float | list[float]) -> np.ndarray:
         if not -1 <= alpha <= 1:
             raise ValueError("InvalidAlpha: For a bipartite Werner state, `alpha` must be in the interval [-1, 1].")
         n_fac = 2
+        if dim == alpha:
+            raise ValueError(
+                "InvalidAlpha: `alpha = 1` needs `dim >= 2`; the antisymmetric subspace of 1 x 1 is empty."
+            )
         return (np.identity(dim**2) - alpha * swap_operator(dim)) / (dim * (dim - alpha))
 
     raise ValueError("Alpha must be either a real number or a list of floats.")
