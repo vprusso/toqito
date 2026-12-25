@@ -41,7 +41,7 @@ def has_symmetric_inner_extension(
         ``True`` if ``rho`` lies in the inner cone at the requested level.
 
     Raises:
-        ValueError: If the dimensions are incompatible or ``level < 2``.
+        ValueError: If the dimensions are incompatible, ``dim`` has an entry below 1, or ``level < 2``.
 
     Examples:
         The two-qubit maximally mixed state \(\mathbb{I}_4 / 4\) is separable, and the
@@ -82,6 +82,8 @@ def has_symmetric_inner_extension(
     else:
         dim_val = None
 
+    if dim is not None and np.any(np.asarray(dim) < 1):
+        raise ValueError(f"The dimensions in `dim` must be positive; got {np.asarray(dim).tolist()}.")
     if dim_val is not None:
         dim_arr = np.array([dim_val, len_mat / dim_val])
         if np.abs(dim_arr[1] - np.round(dim_arr[1])) >= 2 * len_mat * np.finfo(float).eps:

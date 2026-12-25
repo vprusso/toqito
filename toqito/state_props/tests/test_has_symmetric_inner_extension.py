@@ -118,3 +118,11 @@ def test_has_symmetric_inner_extension_scale_invariant(scale):
     psi = max_entangled(3)
 
     assert not has_symmetric_inner_extension(scale * psi @ psi.conj().T)
+
+
+@pytest.mark.parametrize("dim", [0, -1, -4, [-1, -4], [-2, -2]])
+def test_has_symmetric_inner_extension_nonpositive_dim(dim):
+    """Dimensions below 1 raise a clear error instead of failing inside the SDP setup."""
+    rho = max_entangled(2) @ max_entangled(2).conj().T
+    with pytest.raises(ValueError, match="must be positive"):
+        has_symmetric_inner_extension(rho, 2, dim)

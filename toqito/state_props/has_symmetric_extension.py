@@ -36,7 +36,7 @@ def has_symmetric_extension(
         `True` if `mat` has a symmetric extension; `False` otherwise.
 
     Raises:
-        ValueError: If dimension does not evenly divide matrix length.
+        ValueError: If dimension does not evenly divide matrix length, or `dim` has an entry below 1.
 
     Examples:
         2-qubit symmetric extension:
@@ -109,6 +109,8 @@ def has_symmetric_extension(
         dim_val = None
 
     # Allow the user to enter in a single integer for dimension.
+    if dim is not None and np.any(np.asarray(dim) < 1):
+        raise ValueError(f"The dimensions in `dim` must be positive; got {np.asarray(dim).tolist()}.")
     if dim_val is not None:
         dim_arr = np.array([dim_val, len_mat / dim_val])
         if np.abs(dim_arr[1] - np.round(dim_arr[1])) >= 2 * len_mat * np.finfo(float).eps:

@@ -93,3 +93,11 @@ def test_has_symmetric_extension_two_qubit_closed_form_rejects_non_psd():
 def test_has_symmetric_extension_scale_invariant(scale):
     """Rescaling an entangled state does not change the answer."""
     assert not has_symmetric_extension(scale * _rho_qutrit_ent)
+
+
+@pytest.mark.parametrize("dim", [0, -1, -4, [-1, -4], [-2, -2]])
+def test_has_symmetric_extension_nonpositive_dim(dim):
+    """Dimensions below 1 raise a clear error instead of failing inside the SDP setup."""
+    rho = max_entangled(2) @ max_entangled(2).conj().T
+    with pytest.raises(ValueError, match="must be positive"):
+        has_symmetric_extension(rho, 2, dim)
