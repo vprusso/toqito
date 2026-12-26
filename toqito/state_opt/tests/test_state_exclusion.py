@@ -1,5 +1,6 @@
 """Test state_exclusion."""
 
+import cvxpy
 import numpy as np
 import pytest
 
@@ -206,43 +207,49 @@ def test_state_exclusion_ppt_unambiguous_complex_states():
     assert abs(primal - dual) <= 1e-4
 
 
+def _least_ppt_expectation(mat, dimensions):
+    """Return the minimum of Tr(mat M) over the PPT operators M of trace one."""
+    meas = cvxpy.Variable(mat.shape, hermitian=True)
+    constraints = [meas >> 0, cvxpy.partial_transpose(meas, dimensions, 0) >> 0, cvxpy.trace(meas) == 1]
+    objective = cvxpy.Minimize(cvxpy.real(cvxpy.trace(mat @ meas)))
+    return cvxpy.Problem(objective, constraints).solve(solver=cvxpy.CLARABEL)
+
+
+def _check_ppt_unambiguous(states, dimensions, expected):
+    """Check the primal and dual values, and that the dual variables (Y, a) certify them."""
+    kwargs = {"strategy": "unambiguous", "measurement": "ppt", "subsystems": [0], "dimensions": dimensions}
+    primal, _ = state_exclusion(states, primal_dual="primal", **kwargs)
+    dual, dual_variables = state_exclusion(states, primal_dual="dual", **kwargs)
+    assert primal == pytest.approx(expected, abs=1e-5)
+    assert dual == pytest.approx(expected, abs=1e-5)
+
+    big_y, multipliers = dual_variables[0].np, np.ravel(dual_variables[1].np)
+    assert np.trace(big_y).real == pytest.approx(expected, abs=1e-5)
+    weighted = [to_density_matrix(state) / len(states) for state in states]
+    slacks = [multiplier * dm - big_y for multiplier, dm in zip(multipliers, weighted)] + [sum(weighted) - big_y]
+    for slack in slacks:
+        assert _least_ppt_expectation(slack / max(1, np.linalg.norm(slack)), dimensions) >= -1e-6
+
+
 def test_state_exclusion_ppt_unambiguous_product_states():
-    """Complex product states solve in both PPT unambiguous exclusion modes (#2090)."""
-    vectors = _random_product_states(1, 3)
-    kwargs = {"strategy": "unambiguous", "measurement": "ppt", "subsystems": [0], "dimensions": [2, 2]}
-    primal, _ = state_exclusion(vectors=vectors, primal_dual="primal", **kwargs)
-    dual, _ = state_exclusion(vectors=vectors, primal_dual="dual", **kwargs)
-    # The optimum 0.11789 comes from an independent solve.
-    assert primal == pytest.approx(0.11789, abs=1e-4)
-    assert dual == pytest.approx(0.11789, abs=1e-4)
+    """Complex product states, where the partial transpose of each operator also has a kernel."""
+    # The optimum 0.117890 comes from an independent solve.
+    _check_ppt_unambiguous(_random_product_states(1, 3), [2, 2], 0.117890)
+
+
+def test_state_exclusion_ppt_unambiguous_entangled_and_product_state():
+    """An entangled state listed before a product state. The optimum is the overlap of the two."""
+    entangled = np.array([1, 1j, 2, 0, 1, 1]) / np.sqrt(8)
+    product = np.kron([1, 1j], [1, 0, 0]) / np.sqrt(2)
+    _check_ppt_unambiguous([entangled, product], [2, 3], 1 / 4)
 
 
 def test_state_exclusion_ppt_unambiguous_mixed_states():
-    """Full-rank and singular separable PPT states solve in both modes with finite dual multipliers."""
-    # These product vectors span a complex 3D subspace, but their conjugates span C^4, so the separable
-    # state has rank 3 while its partial transpose has full rank.
-    product_vectors = [
-        np.array(vec, dtype=complex)
-        for vec in (
-            [1, -1, 0, 0],
-            [-1, 0, 1, 0],
-            [0, -1j, 0, 1],
-            [0, 0, 1, 1j],
-        )
-    ]
-    vectors = [np.eye(4) / 4, sum(np.outer(vec, vec.conj()) for vec in product_vectors) / 8]
-    kwargs = {
-        "vectors": vectors,
-        "strategy": "unambiguous",
-        "measurement": "ppt",
-        "subsystems": [0],
-        "dimensions": [2, 2],
-    }
-    primal, _ = state_exclusion(primal_dual="primal", **kwargs)
-    dual, dual_variables = state_exclusion(primal_dual="dual", **kwargs)
-    assert primal == pytest.approx(1)
-    assert dual == pytest.approx(1)
-    assert np.isfinite(dual_variables[1].np).all()
+    """No PPT operator excludes a state when the state or its partial transpose has full rank."""
+    # The product vectors span three dimensions and their partial conjugates span four, so the state has rank 3 and its
+    # partial transpose has full rank.
+    vectors = np.array([[1, -1, 0, 0], [-1, 0, 1, 0], [0, -1j, 0, 1], [0, 0, 1, 1j]])
+    _check_ppt_unambiguous([np.eye(4) / 4, vectors.T @ vectors.conj() / 8], [2, 2], 1)
 
 
 @pytest.mark.parametrize(
