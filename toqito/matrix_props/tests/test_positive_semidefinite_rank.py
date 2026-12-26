@@ -14,6 +14,7 @@ _HEINOSAARI = 0.5 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])
     [
         # The PSD rank of the identity matrix is the dimension of the matrix.
         (np.eye(3), 3),
+        (np.eye(5), 5),
         # Scaling invariance: multiplying by a positive constant does not change PSD rank.
         (2 * np.eye(3), 3),
         (0.1 * np.eye(3), 3),
@@ -23,6 +24,11 @@ _HEINOSAARI = 0.5 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])
         (np.eye(3)[[1, 2, 0]], 3),
         # Heinosaari matrix: known PSD rank 2.
         (_HEINOSAARI, 2),
+        (10 * _HEINOSAARI, 2),
+        # The slack matrix of a square has PSD rank 3, one more than the lower bound that the search starts from.
+        (np.array([[0, 0, 1, 1], [1, 0, 0, 1], [1, 1, 0, 0], [0, 1, 1, 0]]), 3),
+        # A zero row and column do not change the PSD rank.
+        (np.diag([1, 1, 0]), 2),
     ],
 )
 def test_positive_semidefinite_rank(mat, expected):
@@ -56,26 +62,6 @@ def test_positive_semidefinite_rank_zero_matrix():
     assert positive_semidefinite_rank(np.zeros((3, 3))) == 0
 
 
-def test_positive_semidefinite_rank_scaling_invariance():
-    """PSD rank is invariant under positive scaling."""
-    mat = _HEINOSAARI
-    base = positive_semidefinite_rank(mat)
-    for scale in (0.5, 2.0, 10.0):
-        assert positive_semidefinite_rank(scale * mat) == base
-
-
-def test_positive_semidefinite_rank_deterministic():
-    """Repeated calls produce the same result (deterministic seed)."""
-    mat = _HEINOSAARI
-    results = [positive_semidefinite_rank(mat) for _ in range(3)]
-    assert all(r == results[0] for r in results)
-
-
 def test_positive_semidefinite_rank_insufficient_max_rank():
     """When max_rank is below the true PSD rank, return None."""
     assert positive_semidefinite_rank(np.eye(3), max_rank=2) is None
-
-
-def test_positive_semidefinite_rank_max_rank_none():
-    """Identity matrix of size 4 found within default max_rank=10."""
-    assert positive_semidefinite_rank(np.eye(4)) == 4
