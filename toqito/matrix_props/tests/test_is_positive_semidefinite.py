@@ -29,3 +29,11 @@ def test_is_positive_semidefinite_small_matrix_uses_eigenvalue_scale():
     pauli_z = np.diag([1.0, -1.0])
     np.testing.assert_equal(is_positive_semidefinite(1e-5 * pauli_z), False)
     np.testing.assert_equal(is_positive_semidefinite(1e-5 * np.eye(2)), True)
+
+
+def test_small_matrix_keeps_relative_tolerance():
+    """A small matrix still gets the tolerance `atol + rtol * max|eigenvalue|`.
+
+    The eigenvalue -1.5e-8 is below `-atol = -1e-8` but above `-(atol + rtol * 1e-3) = -2e-8`.
+    """
+    np.testing.assert_equal(is_positive_semidefinite(np.diag([1e-3, -1.5e-8])), True)

@@ -79,3 +79,11 @@ def test_diamond_distance_shape_mismatch(choi_1):
     """Choi matrices of different sizes raise instead of broadcasting (a 1-by-1 input gave a distance near 2)."""
     with pytest.raises(ValueError, match="same shape"):
         diamond_distance(choi_1, depolarizing(2))
+
+
+@pytest.mark.parametrize("angle", [2e-5, 1e-5])
+def test_diamond_distance_of_nearby_channels(angle):
+    """A phase rotation by a small angle has distance 2 * sin(angle / 2) from the identity channel."""
+    identity = kraus_to_choi([np.eye(2)])
+    rotation = kraus_to_choi([np.diag([1, np.exp(1j * angle)])])
+    assert diamond_distance(rotation, identity) == pytest.approx(2 * np.sin(angle / 2), rel=1e-3)
