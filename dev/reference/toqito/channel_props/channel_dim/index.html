@@ -11114,8 +11114,8 @@ whose entries are its Kraus operators.</p>
           <div class="doc-md-description">
             <p>If rectangular spaces are disallowed but the channel is
 rectangular, the supplied dimensions do not match the channel,
-Kraus operators have inconsistent sizes, or <code>dim</code> is not a
-scalar, length-two vector, or <span class="arithmatex">\(2 \times 2\)</span> matrix.</p>
+Kraus operators have inconsistent sizes, <code>dim</code> is not a
+scalar, length-two vector, or <span class="arithmatex">\(2 \times 2\)</span> matrix, or <code>dim</code> has an entry below 1.</p>
           </div>
         </li>
     </ul>
@@ -11316,8 +11316,8 @@ channel:</p>
 <a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">    Raises:</span>
 <a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">        ValueError: If rectangular spaces are disallowed but the channel is</span>
 <a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">            rectangular, the supplied dimensions do not match the channel,</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">            Kraus operators have inconsistent sizes, or ``dim`` is not a</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">            scalar, length-two vector, or \(2 \times 2\) matrix.</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">            Kraus operators have inconsistent sizes, ``dim`` is not a</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">            scalar, length-two vector, or \(2 \times 2\) matrix, or ``dim`` has an entry below 1.</span>
 <a id="__codelineno-0-50" name="__codelineno-0-50"></a>
 <a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">    Examples:</span>
 <a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">        The dimensions of a channel can be computed from a list of Kraus operators.</span>
