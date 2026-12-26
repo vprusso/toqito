@@ -11052,7 +11052,9 @@ scalar <code>u</code> satisfies</p>
     t \leqslant \frac{u - \operatorname{tr}(A)}{r}.
 \]</div>
 <p>The limit case <code>order == 0</code> (von Neumann entropy) delegates to
-<code>ln_quantum_entropy_hypo_cone</code> <sup><a id="cite-toqito-cones-tsallis_entropy_hypo_cone-tsallis_entropy_hypo_cone-1" href="#ref-toqito-cones-tsallis_entropy_hypo_cone-tsallis_entropy_hypo_cone-1">1</a></sup>.</p>
+<code>ln_quantum_entropy_hypo_cone</code> <sup><a id="cite-toqito-cones-tsallis_entropy_hypo_cone-tsallis_entropy_hypo_cone-1" href="#ref-toqito-cones-tsallis_entropy_hypo_cone-tsallis_entropy_hypo_cone-1">1</a></sup>. At
+<code>order == 1</code> the zeroth power of a constant <code>mat_x</code> is the projector onto its
+support, as in <code>tsallis_entropy</code>, and that of a variable is the identity.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -11266,7 +11268,9 @@ scalar <code>u</code> satisfies</p>
 <span class="normal"><a href="#__codelineno-0-99"> 99</a></span>
 <span class="normal"><a href="#__codelineno-0-100">100</a></span>
 <span class="normal"><a href="#__codelineno-0-101">101</a></span>
-<span class="normal"><a href="#__codelineno-0-102">102</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">tsallis_entropy_hypo_cone</span><span class="p">(</span>
+<span class="normal"><a href="#__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#__codelineno-0-104">104</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">tsallis_entropy_hypo_cone</span><span class="p">(</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11"></a>    <span class="n">mat_x</span><span class="p">:</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12"></a>    <span class="n">t</span><span class="p">:</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13"></a>    <span class="n">order</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -11300,65 +11304,67 @@ scalar <code>u</code> satisfies</p>
 <a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">    \]</span>
 <a id="__codelineno-0-42" name="__codelineno-0-42"></a>
 <a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">    The limit case ``order == 0`` (von Neumann entropy) delegates to</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">    ``ln_quantum_entropy_hypo_cone`` [@fawzi2015matrixgeometric].</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        mat_x: A CVXPY expression for a positive semidefinite matrix.</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        t: A CVXPY scalar (or ``1 x 1``) hypograph variable.</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">        order: The Tsallis order \(r \in [0, 1]\) (the float API&#39;s ``t``).</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        m: Quadrature nodes forwarded when ``order == 0``.</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">        k: Square-root depth forwarded when ``order == 0``.</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        apx: Approximation mode forwarded when ``order == 0``.</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        ValueError: If ``mat_x`` is not a square 2D expression.</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        ValueError: If ``order`` is not in ``[0, 1]``.</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        A list of CVXPY constraints.</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        import cvxpy</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">        from toqito.cones import tsallis_entropy_hypo_cone</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a><span class="sd">        mat_x = np.diag([0.25, 0.75])</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a><span class="sd">        t = cvxpy.Variable()</span>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">        cons = tsallis_entropy_hypo_cone(cvxpy.Constant(mat_x), t, 0.5)</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        prob = cvxpy.Problem(cvxpy.Maximize(t), cons)</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a><span class="sd">        print(f&quot;{prob.solve(solver=cvxpy.CLARABEL, verbose=False):.4f}&quot;)</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="s2">&quot;mat_x&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a>    <span class="k">if</span> <span class="n">order</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">order</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;order must be in the range [0, 1]&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a>    <span class="n">hermitian</span> <span class="o">=</span> <span class="n">_infer_hermitian</span><span class="p">(</span><span class="n">hermitian</span><span class="p">,</span> <span class="n">mat_x</span><span class="p">)</span>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a>    <span class="k">if</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-<a id="__codelineno-0-82" name="__codelineno-0-82"></a>        <span class="k">return</span> <span class="n">ln_quantum_entropy_hypo_cone</span><span class="p">(</span>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a>            <span class="n">mat_x</span><span class="p">,</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a>            <span class="n">t</span><span class="p">,</span>
-<a id="__codelineno-0-85" name="__codelineno-0-85"></a>            <span class="n">m</span><span class="o">=</span><span class="n">m</span><span class="p">,</span>
-<a id="__codelineno-0-86" name="__codelineno-0-86"></a>            <span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">,</span>
-<a id="__codelineno-0-87" name="__codelineno-0-87"></a>            <span class="n">apx</span><span class="o">=</span><span class="n">apx</span><span class="p">,</span>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>            <span class="n">hermitian</span><span class="o">=</span><span class="n">hermitian</span><span class="p">,</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>        <span class="p">)</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>
-<a id="__codelineno-0-91" name="__codelineno-0-91"></a>    <span class="n">u</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Variable</span><span class="p">()</span>
-<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="n">constraints</span> <span class="o">=</span> <span class="n">trace_matrix_power_hypo_cone</span><span class="p">(</span>
-<a id="__codelineno-0-93" name="__codelineno-0-93"></a>        <span class="n">mat_x</span><span class="p">,</span>
-<a id="__codelineno-0-94" name="__codelineno-0-94"></a>        <span class="n">u</span><span class="p">,</span>
-<a id="__codelineno-0-95" name="__codelineno-0-95"></a>        <span class="mf">1.0</span> <span class="o">-</span> <span class="n">order</span><span class="p">,</span>
-<a id="__codelineno-0-96" name="__codelineno-0-96"></a>        <span class="n">hermitian</span><span class="o">=</span><span class="n">hermitian</span><span class="p">,</span>
-<a id="__codelineno-0-97" name="__codelineno-0-97"></a>    <span class="p">)</span>
-<a id="__codelineno-0-98" name="__codelineno-0-98"></a>    <span class="n">trace_x</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">mat_x</span><span class="p">)</span>
-<a id="__codelineno-0-99" name="__codelineno-0-99"></a>    <span class="k">if</span> <span class="n">hermitian</span><span class="p">:</span>
-<a id="__codelineno-0-100" name="__codelineno-0-100"></a>        <span class="n">trace_x</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">trace_x</span><span class="p">)</span>
-<a id="__codelineno-0-101" name="__codelineno-0-101"></a>    <span class="n">constraints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">t</span> <span class="o">&lt;=</span> <span class="p">(</span><span class="n">u</span> <span class="o">-</span> <span class="n">trace_x</span><span class="p">)</span> <span class="o">/</span> <span class="n">order</span><span class="p">)</span>
-<a id="__codelineno-0-102" name="__codelineno-0-102"></a>    <span class="k">return</span> <span class="n">constraints</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">    ``ln_quantum_entropy_hypo_cone`` [@fawzi2015matrixgeometric]. At</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">    ``order == 1`` the zeroth power of a constant ``mat_x`` is the projector onto its</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">    support, as in ``tsallis_entropy``, and that of a variable is the identity.</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">        mat_x: A CVXPY expression for a positive semidefinite matrix.</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">        t: A CVXPY scalar (or ``1 x 1``) hypograph variable.</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        order: The Tsallis order \(r \in [0, 1]\) (the float API&#39;s ``t``).</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        m: Quadrature nodes forwarded when ``order == 0``.</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        k: Square-root depth forwarded when ``order == 0``.</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">        apx: Approximation mode forwarded when ``order == 0``.</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">    Raises:</span>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        ValueError: If ``mat_x`` is not a square 2D expression.</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        ValueError: If ``order`` is not in ``[0, 1]``.</span>
+<a id="__codelineno-0-60" name="__codelineno-0-60"></a>
+<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        A list of CVXPY constraints.</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">        import cvxpy</span>
+<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68"></a><span class="sd">        from toqito.cones import tsallis_entropy_hypo_cone</span>
+<a id="__codelineno-0-69" name="__codelineno-0-69"></a>
+<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">        mat_x = np.diag([0.25, 0.75])</span>
+<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        t = cvxpy.Variable()</span>
+<a id="__codelineno-0-72" name="__codelineno-0-72"></a><span class="sd">        cons = tsallis_entropy_hypo_cone(cvxpy.Constant(mat_x), t, 0.5)</span>
+<a id="__codelineno-0-73" name="__codelineno-0-73"></a><span class="sd">        prob = cvxpy.Problem(cvxpy.Maximize(t), cons)</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74"></a><span class="sd">        print(f&quot;{prob.solve(solver=cvxpy.CLARABEL, verbose=False):.4f}&quot;)</span>
+<a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-76" name="__codelineno-0-76"></a>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-78" name="__codelineno-0-78"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="s2">&quot;mat_x&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-79" name="__codelineno-0-79"></a>    <span class="k">if</span> <span class="n">order</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">order</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;order must be in the range [0, 1]&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-81" name="__codelineno-0-81"></a>    <span class="n">hermitian</span> <span class="o">=</span> <span class="n">_infer_hermitian</span><span class="p">(</span><span class="n">hermitian</span><span class="p">,</span> <span class="n">mat_x</span><span class="p">)</span>
+<a id="__codelineno-0-82" name="__codelineno-0-82"></a>
+<a id="__codelineno-0-83" name="__codelineno-0-83"></a>    <span class="k">if</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<a id="__codelineno-0-84" name="__codelineno-0-84"></a>        <span class="k">return</span> <span class="n">ln_quantum_entropy_hypo_cone</span><span class="p">(</span>
+<a id="__codelineno-0-85" name="__codelineno-0-85"></a>            <span class="n">mat_x</span><span class="p">,</span>
+<a id="__codelineno-0-86" name="__codelineno-0-86"></a>            <span class="n">t</span><span class="p">,</span>
+<a id="__codelineno-0-87" name="__codelineno-0-87"></a>            <span class="n">m</span><span class="o">=</span><span class="n">m</span><span class="p">,</span>
+<a id="__codelineno-0-88" name="__codelineno-0-88"></a>            <span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">,</span>
+<a id="__codelineno-0-89" name="__codelineno-0-89"></a>            <span class="n">apx</span><span class="o">=</span><span class="n">apx</span><span class="p">,</span>
+<a id="__codelineno-0-90" name="__codelineno-0-90"></a>            <span class="n">hermitian</span><span class="o">=</span><span class="n">hermitian</span><span class="p">,</span>
+<a id="__codelineno-0-91" name="__codelineno-0-91"></a>        <span class="p">)</span>
+<a id="__codelineno-0-92" name="__codelineno-0-92"></a>
+<a id="__codelineno-0-93" name="__codelineno-0-93"></a>    <span class="n">u</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Variable</span><span class="p">()</span>
+<a id="__codelineno-0-94" name="__codelineno-0-94"></a>    <span class="n">constraints</span> <span class="o">=</span> <span class="n">trace_matrix_power_hypo_cone</span><span class="p">(</span>
+<a id="__codelineno-0-95" name="__codelineno-0-95"></a>        <span class="n">mat_x</span><span class="p">,</span>
+<a id="__codelineno-0-96" name="__codelineno-0-96"></a>        <span class="n">u</span><span class="p">,</span>
+<a id="__codelineno-0-97" name="__codelineno-0-97"></a>        <span class="mf">1.0</span> <span class="o">-</span> <span class="n">order</span><span class="p">,</span>
+<a id="__codelineno-0-98" name="__codelineno-0-98"></a>        <span class="n">hermitian</span><span class="o">=</span><span class="n">hermitian</span><span class="p">,</span>
+<a id="__codelineno-0-99" name="__codelineno-0-99"></a>    <span class="p">)</span>
+<a id="__codelineno-0-100" name="__codelineno-0-100"></a>    <span class="n">trace_x</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">mat_x</span><span class="p">)</span>
+<a id="__codelineno-0-101" name="__codelineno-0-101"></a>    <span class="k">if</span> <span class="n">hermitian</span><span class="p">:</span>
+<a id="__codelineno-0-102" name="__codelineno-0-102"></a>        <span class="n">trace_x</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">trace_x</span><span class="p">)</span>
+<a id="__codelineno-0-103" name="__codelineno-0-103"></a>    <span class="n">constraints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">t</span> <span class="o">&lt;=</span> <span class="p">(</span><span class="n">u</span> <span class="o">-</span> <span class="n">trace_x</span><span class="p">)</span> <span class="o">/</span> <span class="n">order</span><span class="p">)</span>
+<a id="__codelineno-0-104" name="__codelineno-0-104"></a>    <span class="k">return</span> <span class="n">constraints</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
