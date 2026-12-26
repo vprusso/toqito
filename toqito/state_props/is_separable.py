@@ -462,7 +462,7 @@ def is_separable(
             raise ValueError("Product of list dimensions must equal state length.")
         dims_list = [int(d) for d in dim]
     else:
-        raise ValueError("`dim` must be None, an int, or a list, tuple or array of two non-negative integers.")
+        raise ValueError("`dim` must be None, an int, or a list, tuple, or array of two non-negative integers.")
 
     dA, dB = dims_list[0], dims_list[1]
     if state_len == 0:
