@@ -172,10 +172,13 @@ def test_measured_relative_entropy_small_sigma_eigenvalue(q):
 @pytest.mark.parametrize("r", [np.array([0.3, 0.0, 0.4]), np.array([0.6, 0.0, 0.8])])
 @pytest.mark.parametrize("q", [1e-2, 1e-4])
 def test_measured_relative_entropy_small_sigma_eigenvalue_non_commuting(r, q):
-    """The error bound also holds for mixed and pure rho that do not commute with sigma (#2163)."""
+    """For mixed and pure rho that do not commute with sigma, the error is far below eps (#2163).
+
+    The optimal value that SCS reports is off by about 1e-7 here.
+    """
     s = np.array([0.0, 0.0, 1 - 2 * q])
     expected = refined_qubit_measured_relative_entropy(r, s)
-    assert measured_relative_entropy(state(r), state(s), eps) == pytest.approx(expected, abs=eps)
+    assert measured_relative_entropy(state(r), state(s), eps) == pytest.approx(expected, abs=1e-8)
 
 
 @pytest.mark.parametrize(
@@ -205,10 +208,10 @@ def test_measured_relative_entropy_solver_does_not_converge(monkeypatch):
         return solve(problem, **kwargs)
 
     monkeypatch.setattr(cvx.Problem, "solve", stop_early)
-    expected = 0.5 * np.log(0.5 / 0.7) + 0.5 * np.log(0.5 / 0.3)
+    r, s = np.array([0.3, 0.0, 0.4]), np.array([0.0, 0.0, 0.8])
     with pytest.warns(UserWarning, match="the result for eps=1e-5 is returned"):
-        result = measured_relative_entropy(np.eye(2) / 2, np.diag([0.7, 0.3]), 1e-7)
-    assert result == pytest.approx(expected, abs=eps)
+        result = measured_relative_entropy(state(r), state(s), 1e-7)
+    assert result == pytest.approx(refined_qubit_measured_relative_entropy(r, s), abs=1e-8)
 
 
 @pytest.mark.parametrize("scale", [1e-3, 1e-12])
@@ -221,7 +224,7 @@ def test_measured_relative_entropy_unnormalized_sigma(scale):
 
 
 def test_measured_relative_entropy_tight_eps():
-    """Tighter eps scales the solver tolerances instead of capping at 1e-6 (#2163)."""
+    """A very small eps gives the exact value here, also where SCS does not converge (#2163)."""
     rho = np.eye(2) / 2
     sigma = np.diag([0.7, 0.3])
     expected = 0.5 * np.log(0.5 / 0.7) + 0.5 * np.log(0.5 / 0.3)

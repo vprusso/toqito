@@ -4,6 +4,7 @@ import warnings
 
 import cvxpy as cvx
 import numpy as np
+from scipy.special import rel_entr
 
 from toqito.matrix_ops._quadrature import _gauss_legendre_01
 from toqito.matrix_props import is_density, is_positive_semidefinite
@@ -72,9 +73,8 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
     Args:
         rho: Density operator.
         sigma: Positive semi-definite operator. Eigenvalues up to `1e-9` times its trace are treated as zero.
-        eps: Tolerance level. Values below about `1e-6` are often not met, and very small ones can be missed without a
-            warning. If the solver does not converge for a value below `1e-5`, a warning is raised and the result for
-            `1e-5` is returned.
+        eps: Tolerance level. Values below about `1e-7` can be missed without a warning. If the solver does not converge
+            for a value below `1e-5`, a warning is raised and the result for `1e-5` is returned.
 
     Returns:
         The measured relative entropy between `rho` and `sigma`.
@@ -125,15 +125,20 @@ def measured_relative_entropy(rho: np.ndarray, sigma: np.ndarray, eps: float = 1
         if eps < 1e-5:
             # This solution is not returned if it is inaccurate, and the warning below says so.
             warnings.filterwarnings("ignore", message="Solution may be inaccurate")
-        value, converged = _measured_relative_entropy_sdp(rho, sigma, eps)
+        omega, converged = _optimal_omega(rho, sigma, eps)
     if not converged and eps < 1e-5:
         # The last iterate can be far off, so return the result for the default eps instead.
         warnings.warn(f"SCS did not converge for eps={eps}; the result for eps=1e-5 is returned.", stacklevel=2)
-        value, _ = _measured_relative_entropy_sdp(rho, sigma, 1e-5)
-    return value - np.log(trace_sigma)
+        omega, _ = _optimal_omega(rho, sigma, 1e-5)
+    # Measuring in the eigenbasis of the optimal omega attains the measured relative entropy, and no measurement exceeds
+    # it. So a small error in omega changes this value only to second order. The optimal value reported by SCS has a
+    # first-order error, and rounding differences between machines are enough to change it by 1e-8.
+    _, basis = np.linalg.eigh(omega)
+    p_rho, p_sigma = (np.einsum("ij,ik,kj->j", basis.conj(), op, basis).real for op in (rho, sigma))
+    return rel_entr(np.maximum(p_rho, 0), p_sigma).sum() - np.log(trace_sigma)
 
 
-def _measured_relative_entropy_sdp(rho: np.ndarray, sigma: np.ndarray, eps: float) -> tuple[float, bool]:
+def _optimal_omega(rho: np.ndarray, sigma: np.ndarray, eps: float) -> tuple[np.ndarray, bool]:
     """Solve the semidefinite program for a positive definite `sigma` and say whether the solver converged."""
     n = len(rho)
     m, k = _find_mk(rho, sigma, eps)
@@ -180,14 +185,14 @@ def _measured_relative_entropy_sdp(rho: np.ndarray, sigma: np.ndarray, eps: floa
     sigma = cvx.Constant(sigma)
     obj = cvx.Maximize(cvx.real(cvx.trace(theta @ rho) - cvx.trace(w @ sigma) + 1))
     problem = cvx.Problem(obj, constraints=cons)
-    # The error of the result is up to about 15 times the solver tolerance. SCS converges at 1e-7 with few exceptions,
-    # but often runs into its iteration limit below 1e-8. A cap above 1e-7 would save few iterations and make the result
-    # for eps=1e-5, which is also returned for smaller eps, less exact. Anderson acceleration is off because it can
-    # stall when rho is rank deficient: the optimal omega then has eigenvalues of order eps, which leaves a flat
-    # direction.
+    # SCS converges at 1e-7 with few exceptions, but often runs into its iteration limit below 1e-8. A cap above 1e-7
+    # would save few iterations and make the omega for eps=1e-5, which is also used for smaller eps, less exact.
+    # Anderson acceleration is off because it can stall when rho is rank deficient: the optimal omega then has
+    # eigenvalues of order eps, which leaves a flat direction.
     solver_tol = max(1e-9, min(1e-7, eps / 30))
     problem.solve(solver=cvx.SCS, eps_abs=solver_tol, eps_rel=solver_tol, acceleration_lookback=0, verbose=False)
-    return obj.value, problem.status == cvx.OPTIMAL
+    omega = basis @ cvx.multiply(np.outer(scales[0], scales[0]), zs[0]) @ basis.conj().T
+    return omega.value, problem.status == cvx.OPTIMAL
 
 
 def _restrict_to_support(rho: np.ndarray, sigma: np.ndarray, tol: float = 1e-9) -> tuple[np.ndarray, np.ndarray]:
