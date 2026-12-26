@@ -15,7 +15,7 @@ def test_sk_norm_maximally_entangled_state(n, k):
     assert np.isclose(res, np.sqrt(k / n))
 
 
-@pytest.mark.parametrize("n, k, dim", [(4, 2, 1), (4, 2, [1]), (5, 2, 1), (5, 2, [1])])
+@pytest.mark.parametrize("n, k, dim", [(4, 2, 1), (4, 2, [1, 16]), (5, 2, 1), (5, 2, [1, 25])])
 def test_sk_norm_maximally_entangled_state_with_dim(n, k, dim):
     """The S(k)-norm of the maximally entangled state where k> input_dim."""
     v_vec = max_entangled(n)
@@ -47,3 +47,17 @@ def test_sk_vec_norm_numpy_integer_dim():
     """A NumPy integer `dim` gives the same result as a Python integer."""
     vec = bell(0).ravel()
     np.testing.assert_allclose(sk_vector_norm(vec, 1, np.int64(2)), sk_vector_norm(vec, 1, 2))
+
+
+@pytest.mark.parametrize("dim", [3, -2, 0, [-2, -2], [2, 3], [3]])
+def test_sk_vector_norm_invalid_dim(dim):
+    """A dim that does not split the vector raises instead of silently returning 1.0."""
+    with pytest.raises(ValueError, match="dim"):
+        sk_vector_norm(bell(0), 1, dim)
+
+
+@pytest.mark.parametrize("k", [0, -1])
+def test_sk_vector_norm_nonpositive_k(k):
+    """A k below 1 raises instead of returning the plain vector norm."""
+    with pytest.raises(ValueError, match="positive integer"):
+        sk_vector_norm(bell(0), k)

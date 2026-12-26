@@ -15,6 +15,7 @@ from toqito.matrix_ops._vec_maps import (
     _vec_partial_trace,
     _vec_partial_transpose_perm,
 )
+from toqito.matrix_ops.validate_bipartite_dim import validate_bipartite_dim
 from toqito.matrix_props.is_hermitian import is_hermitian
 from toqito.matrix_props.kp_norm import kp_norm
 from toqito.state_props.schmidt_rank import schmidt_rank
@@ -60,8 +61,9 @@ def sk_operator_norm(
         A lower and an upper bound on S(k)-norm of `mat`.
 
     Raises:
-        ValueError: If dimension of the input matrix is not specified.
+        ValueError: If `mat` is not square.
         ValueError: If `k` is not a positive integer.
+        ValueError: If `dim` does not split `mat` into two subsystems.
 
     Examples:
         The \(S(1)\)-norm of a Werner state \(\rho_a \in M_n \otimes M_n\) is
@@ -88,19 +90,10 @@ def sk_operator_norm(
     if k < 1:
         raise ValueError(f"`k` must be a positive integer; got {k}.")
 
-    dim_xy = mat.shape[0]
-    # Set default dimension if none was provided.
+    # Without `dim`, use the split closest to two equal dimensions.
     if dim is None:
-        dim = int(np.round(np.sqrt(dim_xy)))
-
-    # Allow the user to enter in a single integer for dimension.
-    if isinstance(dim, (int, np.integer)):
-        dim = np.array([dim, dim_xy / dim])
-        if np.abs(dim[1] - np.round(dim[1])) >= 2 * dim_xy * np.finfo(float).eps:
-            raise ValueError("If `dim` is a scalar, it must evenly divide the length of the matrix.")
-        dim[1] = int(np.round(dim[1]))
-
-    dim = np.array(dim, dtype=int)
+        dim = int(np.round(np.sqrt(mat.shape[0])))
+    dim = validate_bipartite_dim(mat, dim)
 
     # Some useful, repeatedly-used, values.
     prod_dim = np.prod(dim)
