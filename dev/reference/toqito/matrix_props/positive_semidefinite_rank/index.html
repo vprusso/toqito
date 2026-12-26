@@ -11029,8 +11029,14 @@
     <div class="doc doc-contents ">
 
         <p>Compute the positive semidefinite rank (PSD rank) of a nonnegative matrix.</p>
-<p>The definition of PSD rank is defined in <sup><a id="cite-toqito-matrix_props-positive_semidefinite_rank-positive_semidefinite_rank-1" href="#ref-toqito-matrix_props-positive_semidefinite_rank-positive_semidefinite_rank-1">1</a></sup>.
-Finds the PSD rank of an input matrix by checking feasibility for increasing rank.</p>
+<p>The PSD rank of an <span class="arithmatex">\(n \times n\)</span> nonnegative matrix <span class="arithmatex">\(M\)</span> is the smallest integer <span class="arithmatex">\(k\)</span> such that there are real
+positive semidefinite <span class="arithmatex">\(k \times k\)</span> matrices <span class="arithmatex">\(A_1, \ldots, A_n\)</span> and <span class="arithmatex">\(B_1, \ldots, B_n\)</span> with</p>
+<div class="arithmatex">\[
+    M_{ij} = \operatorname{Tr}(A_i B_j)
+\]</div>
+<p>for all <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span> <sup><a id="cite-toqito-matrix_props-positive_semidefinite_rank-positive_semidefinite_rank-1" href="#ref-toqito-matrix_props-positive_semidefinite_rank-positive_semidefinite_rank-1">1</a></sup>. It is at most <span class="arithmatex">\(n\)</span>.</p>
+<p>This function starts from a lower bound and searches for such matrices for increasing values of <span class="arithmatex">\(k\)</span>, using
+nonlinear least squares from several starting points.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -11062,7 +11068,14 @@ Finds the PSD rank of an input matrix by checking feasibility for increasing ran
               <code><span title="int">int</span> | None</code>
           –
           <div class="doc-md-description">
-            <p>The positive semidefinite rank if found within <code>max_rank</code>, or <code>None</code> otherwise.</p>
+            <p>An upper bound on the PSD rank, or <code>None</code> if no factorization was found within <code>max_rank</code>. The search can miss</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="int">int</span> | None</code>
+          –
+          <div class="doc-md-description">
+            <p>a feasible smaller rank. The rank of the zero matrix is 0.</p>
           </div>
         </li>
     </ul>
@@ -11090,12 +11103,13 @@ Finds the PSD rank of an input matrix by checking feasibility for increasing ran
         1 &amp; 1 &amp; 0
     \end{pmatrix}
 \]</div>
-<p>is known to be <span class="arithmatex">\(\text{rank}_{\text{PSD}}(A) = 2\)</span>.</p>
+<p>is known to be <span class="arithmatex">\(2\)</span>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">toqito.matrix_props</span><span class="w"> </span><span class="kn">import</span> <span class="n">positive_semidefinite_rank</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">A</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">positive_semidefinite_rank</span><span class="p">(</span><span class="n">A</span><span class="p">))</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">A</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]])</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">positive_semidefinite_rank</span><span class="p">(</span><span class="n">A</span><span class="p">))</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>2
 </code></pre></div>
@@ -11170,63 +11184,123 @@ Finds the PSD rank of an input matrix by checking feasibility for increasing ran
 <span class="normal"><a href="#__codelineno-0-62">62</a></span>
 <span class="normal"><a href="#__codelineno-0-63">63</a></span>
 <span class="normal"><a href="#__codelineno-0-64">64</a></span>
-<span class="normal"><a href="#__codelineno-0-65">65</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">positive_semidefinite_rank</span><span class="p">(</span><span class="n">mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">max_rank</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal"><a href="#__codelineno-0-65">65</a></span>
+<span class="normal"><a href="#__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#__codelineno-0-70">70</a></span>
+<span class="normal"><a href="#__codelineno-0-71">71</a></span>
+<span class="normal"><a href="#__codelineno-0-72">72</a></span>
+<span class="normal"><a href="#__codelineno-0-73">73</a></span>
+<span class="normal"><a href="#__codelineno-0-74">74</a></span>
+<span class="normal"><a href="#__codelineno-0-75">75</a></span>
+<span class="normal"><a href="#__codelineno-0-76">76</a></span>
+<span class="normal"><a href="#__codelineno-0-77">77</a></span>
+<span class="normal"><a href="#__codelineno-0-78">78</a></span>
+<span class="normal"><a href="#__codelineno-0-79">79</a></span>
+<span class="normal"><a href="#__codelineno-0-80">80</a></span>
+<span class="normal"><a href="#__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#__codelineno-0-82">82</a></span>
+<span class="normal"><a href="#__codelineno-0-83">83</a></span>
+<span class="normal"><a href="#__codelineno-0-84">84</a></span>
+<span class="normal"><a href="#__codelineno-0-85">85</a></span>
+<span class="normal"><a href="#__codelineno-0-86">86</a></span>
+<span class="normal"><a href="#__codelineno-0-87">87</a></span>
+<span class="normal"><a href="#__codelineno-0-88">88</a></span>
+<span class="normal"><a href="#__codelineno-0-89">89</a></span>
+<span class="normal"><a href="#__codelineno-0-90">90</a></span>
+<span class="normal"><a href="#__codelineno-0-91">91</a></span>
+<span class="normal"><a href="#__codelineno-0-92">92</a></span>
+<span class="normal"><a href="#__codelineno-0-93">93</a></span>
+<span class="normal"><a href="#__codelineno-0-94">94</a></span>
+<span class="normal"><a href="#__codelineno-0-95">95</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">positive_semidefinite_rank</span><span class="p">(</span><span class="n">mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">max_rank</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Compute the positive semidefinite rank (PSD rank) of a nonnegative matrix.</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    The definition of PSD rank is defined in [@fawzi2015positive].</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    Finds the PSD rank of an input matrix by checking feasibility for increasing rank.</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    The PSD rank of an \(n \times n\) nonnegative matrix \(M\) is the smallest integer \(k\) such that there are real</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    positive semidefinite \(k \times k\) matrices \(A_1, \ldots, A_n\) and \(B_1, \ldots, B_n\) with</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">        mat: Matrix of interest.</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">        max_rank: The maximum rank to check (default is 10).</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    \[</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">        M_{ij} = \operatorname{Tr}(A_i B_j)</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    \]</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">        The positive semidefinite rank if found within `max_rank`, or `None` otherwise.</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        ValueError: If `mat` is not nonnegative, or is not square.</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        As an example (Equation 21 from [@heinosaari2024can]), the PSD rank of the following matrix</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    for all \(i\) and \(j\) [@fawzi2015positive]. It is at most \(n\).</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20"></a>
+<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    This function starts from a lower bound and searches for such matrices for increasing values of \(k\), using</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    nonlinear least squares from several starting points.</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23"></a>
+<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">        mat: Matrix of interest.</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        max_rank: The maximum rank to check (default is 10).</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        \[</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">            A = \frac{1}{2}</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">            \begin{pmatrix}</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">                0 &amp; 1 &amp; 1 \\</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">                1 &amp; 0 &amp; 1 \\</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">                1 &amp; 1 &amp; 0</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">            \end{pmatrix}</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        \]</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        is known to be \(\text{rank}_{\text{PSD}}(A) = 2\).</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        from toqito.matrix_props import positive_semidefinite_rank</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        A = 1/2 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        print(positive_semidefinite_rank(A))</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        An upper bound on the PSD rank, or `None` if no factorization was found within `max_rank`. The search can miss</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        a feasible smaller rank. The rank of the zero matrix is 0.</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    Raises:</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        ValueError: If `mat` is not nonnegative, or is not square.</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        As an example (Equation 21 from [@heinosaari2024can]), the PSD rank of the following matrix</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        \[</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">            A = \frac{1}{2}</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">            \begin{pmatrix}</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">                0 &amp; 1 &amp; 1 \\</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">                1 &amp; 0 &amp; 1 \\</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">                1 &amp; 1 &amp; 0</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">            \end{pmatrix}</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        \]</span>
 <a id="__codelineno-0-46" name="__codelineno-0-46"></a>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        The PSD rank of the identity matrix is the dimension of the matrix [@fawzi2015positive].</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        is known to be \(2\).</span>
 <a id="__codelineno-0-48" name="__codelineno-0-48"></a>
 <a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
 <a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">        import numpy as np</span>
 <a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        from toqito.matrix_props import positive_semidefinite_rank</span>
 <a id="__codelineno-0-52" name="__codelineno-0-52"></a>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        print(positive_semidefinite_rank(np.identity(3)))</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_nonnegative</span><span class="p">(</span><span class="n">mat</span><span class="p">):</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Matrix must be nonnegative.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_square</span><span class="p">(</span><span class="n">mat</span><span class="p">):</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Matrix must be square.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a>    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_rank</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a>        <span class="k">if</span> <span class="n">_check_psd_rank</span><span class="p">(</span><span class="n">mat</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a>            <span class="k">return</span> <span class="n">k</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a>    <span class="k">return</span> <span class="kc">None</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        A = 1/2 * np.array([[0, 1, 1], [1,0,1], [1,1,0]])</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">        print(positive_semidefinite_rank(A))</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        The PSD rank of the identity matrix is the dimension of the matrix [@fawzi2015positive].</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a>
+<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        from toqito.matrix_props import positive_semidefinite_rank</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        print(positive_semidefinite_rank(np.identity(3)))</span>
+<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">        ```</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a>
+<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_nonnegative</span><span class="p">(</span><span class="n">mat</span><span class="p">):</span>
+<a id="__codelineno-0-69" name="__codelineno-0-69"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Matrix must be nonnegative.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-70" name="__codelineno-0-70"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_square</span><span class="p">(</span><span class="n">mat</span><span class="p">):</span>
+<a id="__codelineno-0-71" name="__codelineno-0-71"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Matrix must be square.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-72" name="__codelineno-0-72"></a>
+<a id="__codelineno-0-73" name="__codelineno-0-73"></a>    <span class="n">mat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">mat</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74"></a>    <span class="c1"># Zero rows and columns do not change the rank.</span>
+<a id="__codelineno-0-75" name="__codelineno-0-75"></a>    <span class="n">mat</span> <span class="o">=</span> <span class="n">mat</span><span class="p">[</span><span class="n">mat</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)][:,</span> <span class="n">mat</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)]</span>
+<a id="__codelineno-0-76" name="__codelineno-0-76"></a>    <span class="k">if</span> <span class="n">mat</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a>        <span class="k">return</span> <span class="mi">0</span>
+<a id="__codelineno-0-78" name="__codelineno-0-78"></a>
+<a id="__codelineno-0-79" name="__codelineno-0-79"></a>    <span class="c1"># Scaling a row or a column by a positive number does not change the rank.</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80"></a>    <span class="n">mat</span> <span class="o">=</span> <span class="n">mat</span> <span class="o">/</span> <span class="n">mat</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-81" name="__codelineno-0-81"></a>    <span class="n">mat</span> <span class="o">=</span> <span class="n">mat</span> <span class="o">/</span> <span class="n">mat</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-82" name="__codelineno-0-82"></a>
+<a id="__codelineno-0-83" name="__codelineno-0-83"></a>    <span class="c1"># Symmetric k x k matrices form a space of dimension k(k + 1)/2, so the rank of `mat` is at most that.</span>
+<a id="__codelineno-0-84" name="__codelineno-0-84"></a>    <span class="n">dimension_bound</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_rank</span><span class="p">(</span><span class="n">mat</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+<a id="__codelineno-0-85" name="__codelineno-0-85"></a>    <span class="c1"># With unit column sums, mat[i, j] is the probability of outcome i for state j under some measurement in dimension</span>
+<a id="__codelineno-0-86" name="__codelineno-0-86"></a>    <span class="c1"># k. Its operators sum to the identity, which has trace k, so the largest entries of the rows add up to at most k.</span>
+<a id="__codelineno-0-87" name="__codelineno-0-87"></a>    <span class="n">measurement_bound</span> <span class="o">=</span> <span class="n">mat</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="n">lower_bound</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">dimension_bound</span><span class="p">,</span> <span class="n">measurement_bound</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">))</span>
+<a id="__codelineno-0-89" name="__codelineno-0-89"></a>
+<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="c1"># The matrices diag(mat[i]) and e_j e_j^T, or the same for the transpose, give a factorization of size `limit`.</span>
+<a id="__codelineno-0-91" name="__codelineno-0-91"></a>    <span class="n">limit</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">mat</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">lower_bound</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">max_rank</span><span class="p">,</span> <span class="n">limit</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<a id="__codelineno-0-93" name="__codelineno-0-93"></a>        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="n">limit</span> <span class="ow">or</span> <span class="n">_has_psd_factorization</span><span class="p">(</span><span class="n">mat</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+<a id="__codelineno-0-94" name="__codelineno-0-94"></a>            <span class="k">return</span> <span class="n">k</span>
+<a id="__codelineno-0-95" name="__codelineno-0-95"></a>    <span class="k">return</span> <span class="kc">None</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

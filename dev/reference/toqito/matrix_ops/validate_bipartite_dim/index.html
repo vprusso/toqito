@@ -11045,7 +11045,7 @@ the first subsystem dimension and must divide the dimension of <code>rho</code>.
               (<code><span title="numpy.ndarray">ndarray</span></code>)
           –
           <div class="doc-md-description">
-            <p>A square operator on the bipartite space.</p>
+            <p>A square operator or a column vector on the bipartite space.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -11170,7 +11170,7 @@ not positive, or do not multiply to the dimension of <code>rho</code>.</p>
 <a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    the first subsystem dimension and must divide the dimension of ``rho``.</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16"></a>
 <a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">        rho: A square operator on the bipartite space.</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">        rho: A square operator or a column vector on the bipartite space.</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">        dim: The subsystem dimensions. Either ``None`` (assume equal</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">            subsystems), a scalar (the first subsystem dimension), or a pair of</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">            dimensions whose product matches the dimension of ``rho``.</span>
@@ -11215,7 +11215,7 @@ not positive, or do not multiply to the dimension of <code>rho</code>.</p>
 <a id="__codelineno-0-60" name="__codelineno-0-60"></a>    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">dims</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">):</span>
 <a id="__codelineno-0-61" name="__codelineno-0-61"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Subsystem dimensions in `dim` must be positive.&quot;</span><span class="p">)</span>
 <a id="__codelineno-0-62" name="__codelineno-0-62"></a>    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">dims</span><span class="p">))</span> <span class="o">!=</span> <span class="n">n</span><span class="p">:</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The product of `dim` must match the dimension of `rho`.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The product of `dim` must match the matrix dimension.&quot;</span><span class="p">)</span>
 <a id="__codelineno-0-64" name="__codelineno-0-64"></a>    <span class="k">return</span> <span class="n">dims</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
