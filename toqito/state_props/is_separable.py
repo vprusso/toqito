@@ -19,7 +19,7 @@ from toqito.states.tile import tile
 
 def is_separable(
     state: np.ndarray,
-    dim: None | int | list[int] = None,
+    dim: None | int | list[int] | tuple[int, int] | np.ndarray = None,
     level: int = 2,
     tol: float = 1e-8,
     strength: int = 1,
@@ -452,7 +452,8 @@ def is_separable(
             raise ValueError("The parameter `dim` must evenly divide the length of the state.")
         else:
             dims_list = [int(dim), int(np.round(state_len / dim))]
-    elif isinstance(dim, list) and len(dim) == 2:
+    elif isinstance(dim, (list, tuple, np.ndarray)) and np.ndim(dim) == 1 and len(dim) == 2:
+        dim = list(dim)
         if not all(isinstance(d, (int, np.integer)) and d >= 0 for d in dim):
             raise ValueError("Dimensions in list must be non-negative integers.")
         if dim[0] * dim[1] != state_len:
@@ -461,7 +462,7 @@ def is_separable(
             raise ValueError("Product of list dimensions must equal state length.")
         dims_list = [int(d) for d in dim]
     else:
-        raise ValueError("`dim` must be None, an int, or a list of two non-negative integers.")
+        raise ValueError("`dim` must be None, an int, or a list, tuple, or array of two non-negative integers.")
 
     dA, dB = dims_list[0], dims_list[1]
     if state_len == 0:

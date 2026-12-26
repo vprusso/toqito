@@ -2195,6 +2195,19 @@ def test_numpy_integer_dim():
         is_separable(rho, np.int64(4))
 
 
+@pytest.mark.parametrize("dim", [(2, 3), np.array([2, 3])])
+def test_tuple_and_array_dim(dim):
+    """A tuple or 1-D array `dim` gives the same result as the list."""
+    rho = np.kron(np.diag([1.0, 0]), np.eye(3) / 3)
+    assert is_separable(rho, dim) == is_separable(rho, [2, 3])
+
+
+def test_tuple_dim_product_mismatch():
+    """A tuple `dim` goes through the same product check as a list."""
+    with pytest.raises(ValueError, match="Product of list dimensions"):
+        is_separable(np.eye(6) / 6, (2, 2))
+
+
 def test_pure_product_states_of_integer_vectors_are_separable():
     """Rounding error in the state vector does not raise its Schmidt rank."""
     for entries in itertools.product((1, 2, 3, 5, 7), repeat=4):
