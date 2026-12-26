@@ -5,6 +5,7 @@ from typing import Any
 
 import cvxpy
 import numpy as np
+import scipy.sparse
 
 _AFFINE_VARIABLE_USE_CONE = (
     "This function evaluates numerically only; for affine or variable CVXPY "
@@ -17,6 +18,14 @@ def _reject_nonconstant_cvxpy(*exprs: np.ndarray | cvxpy.Expression) -> None:
     for expr in exprs:
         if isinstance(expr, cvxpy.Expression) and not expr.is_constant():
             raise ValueError(_AFFINE_VARIABLE_USE_CONE)
+
+
+def _constant_value(mat: Any) -> np.ndarray | None:
+    """Return the value of a constant CVXPY expression as a dense array, or `None` for any other input."""
+    # A parameter also counts as constant, but its value can change before the problem is solved.
+    if not isinstance(mat, cvxpy.Expression) or not mat.is_constant() or mat.parameters():
+        return None
+    return mat.value.toarray() if scipy.sparse.issparse(mat.value) else np.asarray(mat.value)
 
 
 def _require_2d(mat: Any, name: str) -> None:

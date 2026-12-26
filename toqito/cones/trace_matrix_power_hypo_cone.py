@@ -6,7 +6,13 @@
 import cvxpy
 import numpy as np
 
-from toqito.cones._utils import _infer_hermitian, _is_psd_matrix, _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import (
+    _constant_value,
+    _infer_hermitian,
+    _is_psd_matrix,
+    _require_square_2d,
+    _symmetric_like_variable,
+)
 from toqito.cones.geometric_mean_hypo_cone import geometric_mean_hypo_cone
 
 
@@ -39,9 +45,9 @@ def trace_matrix_power_hypo_cone(
     using the restricted hypograph (`fullhyp=False`) [@fawzi2015matrixgeometric].
 
     If ``mat_c`` is omitted, it defaults to the identity. A constant ``mat_a`` is
-    evaluated directly, which keeps the constraint exact when ``mat_a`` is singular.
-    At ``power == 0`` the zeroth power is the projector onto the support of
-    ``mat_a``, matching ``trace_matrix_power``, so zero eigenvalues stay zero.
+    evaluated with ``trace_matrix_power``, because the constraints above are inexact
+    when it is singular. At ``power == 0`` this gives the projector onto the support
+    of ``mat_a``, while a variable ``mat_a`` gives the identity.
 
     Args:
         mat_a: A CVXPY expression for a positive semidefinite matrix.
@@ -51,7 +57,7 @@ def trace_matrix_power_hypo_cone(
         hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.
 
     Raises:
-        ValueError: If ``mat_a`` is not a square 2D expression.
+        ValueError: If ``mat_a`` is not a square 2D expression, or is a constant that is not positive semidefinite.
         ValueError: If ``mat_c`` is not a square PSD numpy array of matching shape.
         ValueError: If ``power`` is not in ``[0, 1]``.
 
@@ -90,11 +96,11 @@ def trace_matrix_power_hypo_cone(
         raise ValueError("mat_a and mat_c must have the same shape")
 
     hermitian = _infer_hermitian(hermitian, mat_a, mat_c)
-    if isinstance(mat_a, cvxpy.Expression) and mat_a.is_constant() and mat_a.value is not None:
+    value = _constant_value(mat_a)
+    if value is not None:
         from toqito.matrix_props import trace_matrix_power  # noqa: PLC0415
 
-        exact = trace_matrix_power(np.asarray(mat_a.value), power, mat_c)
-        return [t <= exact]
+        return [t <= trace_matrix_power(value, power, mat_c)]
     tau = _symmetric_like_variable(n, hermitian=hermitian)
     eye_n = cvxpy.Constant(np.eye(n))
     constraints = geometric_mean_hypo_cone(

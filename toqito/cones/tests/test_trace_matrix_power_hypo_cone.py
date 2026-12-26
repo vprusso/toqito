@@ -7,6 +7,7 @@ import cvxpy
 import numpy as np
 import pytest
 from scipy.linalg import fractional_matrix_power
+from scipy.sparse import csc_array
 
 from toqito.cones.trace_matrix_power_hypo_cone import trace_matrix_power_hypo_cone
 from toqito.matrix_props import is_positive_semidefinite
@@ -143,12 +144,24 @@ def test_trace_matrix_power_hypo_cone_shape_mismatch() -> None:
         trace_matrix_power_hypo_cone(mat_a, t, 0.5, mat_c=np.eye(3))
 
 
-def test_trace_matrix_power_hypo_cone_singular_constant():
-    """A singular constant matches ``trace_matrix_power``, including the zeroth power."""
+@pytest.mark.parametrize("to_constant", [cvxpy.Constant, lambda mat: cvxpy.Constant(csc_array(mat))])
+@pytest.mark.parametrize("power", [0.0, 0.01])
+def test_trace_matrix_power_hypo_cone_singular_constant(to_constant, power):
+    """A singular constant, dense or sparse, matches ``trace_matrix_power``, including the zeroth power."""
     mat_a = np.diag([0.6, 0.4, 0.0])
-    for power in (0.0, 0.01):
-        expected = trace_matrix_power(mat_a, power)
-        t = cvxpy.Variable()
-        cons = trace_matrix_power_hypo_cone(cvxpy.Constant(mat_a), t, power)
-        val = cvxpy.Problem(cvxpy.Maximize(t), cons).solve(solver=cvxpy.CLARABEL, verbose=False)
-        np.testing.assert_allclose(val, expected, rtol=1e-6, atol=1e-6)
+    t = cvxpy.Variable()
+    cons = trace_matrix_power_hypo_cone(to_constant(mat_a), t, power)
+    val = cvxpy.Problem(cvxpy.Maximize(t), cons).solve(solver=cvxpy.CLARABEL, verbose=False)
+    np.testing.assert_allclose(val, trace_matrix_power(mat_a, power), rtol=1e-6, atol=1e-6)
+
+
+def test_trace_matrix_power_hypo_cone_parameter():
+    """The constraint follows a parameter when its value changes."""
+    mat_a = cvxpy.Parameter((2, 2), PSD=True)
+    t = cvxpy.Variable()
+    mat_a.value = np.eye(2) / 2
+    problem = cvxpy.Problem(cvxpy.Maximize(t), trace_matrix_power_hypo_cone(mat_a, t, 0.5))
+    for value in (np.eye(2) / 2, np.diag([0.9, 0.2])):
+        mat_a.value = value
+        val = problem.solve(solver=cvxpy.CLARABEL, verbose=False)
+        np.testing.assert_allclose(val, trace_matrix_power(value, 0.5), rtol=1e-6)
