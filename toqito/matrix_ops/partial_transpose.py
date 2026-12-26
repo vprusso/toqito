@@ -167,6 +167,10 @@ def partial_transpose(
         perm = _vec_partial_transpose_perm([int(d) for d in dim[0, :]], [int(s) for s in sys])
         return cvxpy.reshape(cvxpy.vec(rho, order="C")[perm], rho.shape, order="C")
 
+    # Not every sparse class can be reshaped into the tensor below, but `coo_array` can.
+    if sparse.issparse(rho):
+        rho = sparse.coo_array(rho)
+
     # Fast path: square / equal-dimension subsystems with a numeric input. Here
     # the row and column subsystem dimensions coincide, so the partial
     # transpose is a pure index swap on a `(dim + dim)` tensor: reshape `rho`

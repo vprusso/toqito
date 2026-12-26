@@ -839,3 +839,13 @@ def test_partial_transpose_tuple_sys(shape, dim):
     """A tuple of subsystems gives the same matrix as a list, for square and non-square inputs."""
     rho = np.arange(np.prod(shape)).reshape(shape)
     np.testing.assert_array_equal(partial_transpose(rho, (0,), dim), partial_transpose(rho, [0], dim))
+
+
+@pytest.mark.parametrize(
+    "to_sparse", [sparse.csr_matrix, sparse.csc_matrix, sparse.coo_matrix, sparse.csr_array, sparse.lil_array]
+)
+def test_partial_transpose_square_sparse(to_sparse):
+    """A square sparse matrix of any class matches the dense result."""
+    mat = np.arange(16, dtype=float).reshape(4, 4)
+    res = partial_transpose(to_sparse(mat), [0], [2, 2])
+    np.testing.assert_allclose(res.toarray(), partial_transpose(mat, [0], [2, 2]))
