@@ -167,6 +167,10 @@ def partial_transpose(
         perm = _vec_partial_transpose_perm([int(d) for d in dim[0, :]], [int(s) for s in sys])
         return cvxpy.reshape(cvxpy.vec(rho, order="C")[perm], rho.shape, order="C")
 
+    # Not every sparse class can be reshaped into the tensor below, but `coo_array` can.
+    if sparse.issparse(rho):
+        rho = sparse.coo_array(rho)
+
     # Fast path: square / equal-dimension subsystems with a numeric input. Here
     # the row and column subsystem dimensions coincide, so the partial
     # transpose is a pure index swap on a `(dim + dim)` tensor: reshape `rho`
@@ -175,10 +179,6 @@ def partial_transpose(
     # the gathered full copy that `permute_systems` materializes. The genuine
     # non-square case (a 2-row `dim` with differing row/column dimensions) and
     # object inputs fall through to the `permute_systems` implementation below.
-    # SciPy's `*_matrix` classes are always 2-D, so they cannot be reshaped into the tensor below. A sparse array can,
-    # and gives the same `coo_array` result.
-    if isinstance(rho, sparse.spmatrix):
-        rho = sparse.coo_array(rho)
     if np.issubdtype(rho.dtype, np.number) and square_subsystems:
         sub_dims = dim[0, :].astype(int)
         axes = list(range(2 * num_sys))
