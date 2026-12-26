@@ -1,5 +1,6 @@
 """Test state_exclusion."""
 
+import cvxpy
 import numpy as np
 import pytest
 
@@ -115,6 +116,17 @@ def _random_complex_states(seed, num, dim):
     return [(vec / np.linalg.norm(vec)).reshape(-1, 1) for vec in vecs]
 
 
+def _random_product_states(seed, num):
+    """Return ``num`` normalized complex product state vectors on two qubits."""
+    rng = np.random.default_rng(seed)
+    states = []
+    for _ in range(num):
+        a = rng.normal(size=2) + 1j * rng.normal(size=2)
+        b = rng.normal(size=2) + 1j * rng.normal(size=2)
+        states.append(np.kron(a / np.linalg.norm(a), b / np.linalg.norm(b)).reshape(-1, 1))
+    return states
+
+
 @pytest.mark.parametrize("primal_dual", primal_duals)
 def test_state_exclusion_unambiguous_complex_states(primal_dual):
     """Complex states, whose density matrices are Hermitian only up to rounding, reach the optimal value."""
@@ -193,6 +205,51 @@ def test_state_exclusion_ppt_unambiguous_complex_states():
     primal, _ = state_exclusion(vectors=vectors, primal_dual="primal", abs_ipm_opt_tol=1e-5, **kwargs)
     dual, _ = state_exclusion(vectors=vectors, primal_dual="dual", abs_ipm_opt_tol=1e-5, **kwargs)
     assert abs(primal - dual) <= 1e-4
+
+
+def _least_ppt_expectation(mat, dimensions):
+    """Return the minimum of Tr(mat M) over the PPT operators M of trace one."""
+    meas = cvxpy.Variable(mat.shape, hermitian=True)
+    constraints = [meas >> 0, cvxpy.partial_transpose(meas, dimensions, 0) >> 0, cvxpy.trace(meas) == 1]
+    objective = cvxpy.Minimize(cvxpy.real(cvxpy.trace(mat @ meas)))
+    return cvxpy.Problem(objective, constraints).solve(solver=cvxpy.CLARABEL)
+
+
+def _check_ppt_unambiguous(states, dimensions, expected):
+    """Check the primal and dual values, and that the dual variables (Y, a) certify them."""
+    kwargs = {"strategy": "unambiguous", "measurement": "ppt", "subsystems": [0], "dimensions": dimensions}
+    primal, _ = state_exclusion(states, primal_dual="primal", **kwargs)
+    dual, dual_variables = state_exclusion(states, primal_dual="dual", **kwargs)
+    assert primal == pytest.approx(expected, abs=1e-5)
+    assert dual == pytest.approx(expected, abs=1e-5)
+
+    big_y, multipliers = dual_variables[0].np, np.ravel(dual_variables[1].np)
+    assert np.trace(big_y).real == pytest.approx(expected, abs=1e-5)
+    weighted = [to_density_matrix(state) / len(states) for state in states]
+    slacks = [multiplier * dm - big_y for multiplier, dm in zip(multipliers, weighted)] + [sum(weighted) - big_y]
+    for slack in slacks:
+        assert _least_ppt_expectation(slack / max(1, np.linalg.norm(slack)), dimensions) >= -1e-6
+
+
+def test_state_exclusion_ppt_unambiguous_product_states():
+    """Complex product states, where the partial transpose of each operator also has a kernel."""
+    # The optimum 0.117890 comes from an independent solve.
+    _check_ppt_unambiguous(_random_product_states(1, 3), [2, 2], 0.117890)
+
+
+def test_state_exclusion_ppt_unambiguous_entangled_and_product_state():
+    """An entangled state listed before a product state. The optimum is the overlap of the two."""
+    entangled = np.array([1, 1j, 2, 0, 1, 1]) / np.sqrt(8)
+    product = np.kron([1, 1j], [1, 0, 0]) / np.sqrt(2)
+    _check_ppt_unambiguous([entangled, product], [2, 3], 1 / 4)
+
+
+def test_state_exclusion_ppt_unambiguous_mixed_states():
+    """No PPT operator excludes a state when the state or its partial transpose has full rank."""
+    # The product vectors span three dimensions and their partial conjugates span four, so the state has rank 3 and its
+    # partial transpose has full rank.
+    vectors = np.array([[1, -1, 0, 0], [-1, 0, 1, 0], [0, -1j, 0, 1], [0, 0, 1, 1j]])
+    _check_ppt_unambiguous([np.eye(4) / 4, vectors.T @ vectors.conj() / 8], [2, 2], 1)
 
 
 @pytest.mark.parametrize(
