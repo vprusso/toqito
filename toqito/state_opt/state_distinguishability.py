@@ -127,7 +127,8 @@ def state_distinguishability(
 
     Returns:
         The optimal probability with which Bob can guess the state he was given from `states` along with the optimal
-        set of measurements.
+        set of measurements. For `strategy="unambiguous"` with `primal_dual="primal"`, the operator at index `i`
+        identifies `vectors[i]` and the inconclusive operator comes last, for both values of `measurement`.
 
     Raises:
         ValueError: If `measurement` is not 'positive' or 'ppt', `primal_dual` is not 'primal' or 'dual',
@@ -448,7 +449,7 @@ def _reconstruct_povm_pure(vectors: list[np.ndarray], q: np.ndarray, dim: int) -
         dim: Dimension of the Hilbert space.
 
     Returns:
-        List of POVM elements [M_inconclusive, M_1, ..., M_n].
+        List of POVM elements [M_1, ..., M_n, M_inconclusive].
 
     """
     n = len(vectors)
@@ -473,10 +474,10 @@ def _reconstruct_povm_pure(vectors: list[np.ndarray], q: np.ndarray, dim: int) -
         m_i = 0.5 * (m_i + m_i.conj().T)
         measurements.append(m_i)
 
-    # Inconclusive operator: M_0 = I - sum_i M_i
+    # Inconclusive operator: M_inconclusive = I - sum_i M_i
     m_inconclusive = np.eye(dim, dtype=np.complex128) - sum(measurements)
     m_inconclusive = 0.5 * (m_inconclusive + m_inconclusive.conj().T)
-    measurements.insert(0, m_inconclusive)
+    measurements.append(m_inconclusive)
 
     return measurements
 
@@ -512,7 +513,7 @@ def _unambiguous_mixed_primal(
 
     if not active:
         zeros = [np.zeros((dim, dim), dtype=np.complex128) for _ in range(n)]
-        return 0.0, [np.eye(dim, dtype=np.complex128), *zeros]
+        return 0.0, [*zeros, np.eye(dim, dtype=np.complex128)]
 
     problem = picos.Problem()
     x_vars = {i: picos.HermitianVariable(f"X[{i}]", (basis.shape[1], basis.shape[1])) for i, basis in active}
@@ -543,7 +544,7 @@ def _unambiguous_mixed_primal(
 
     m_inconclusive = np.eye(dim, dtype=np.complex128) - sum(measurements)
     m_inconclusive = 0.5 * (m_inconclusive + m_inconclusive.conj().T)
-    measurements.insert(0, m_inconclusive)
+    measurements.append(m_inconclusive)
 
     return value, measurements
 
