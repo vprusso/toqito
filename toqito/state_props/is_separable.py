@@ -1286,8 +1286,6 @@ def _positive_map_witness_criteria(
         for t_raw_ha in np.arange(0.1, 1.0, 0.1):
             for t_iter_ha in (t_raw_ha, 1 / t_raw_ha):
                 denom_ha = 1 - t_iter_ha + t_iter_ha**2
-                if abs(denom_ha) < np.finfo(float).eps:
-                    continue
 
                 a_hk = (1 - t_iter_ha) ** 2 / denom_ha
                 b_hk = t_iter_ha**2 / denom_ha
