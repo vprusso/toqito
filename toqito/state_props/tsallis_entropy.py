@@ -37,6 +37,9 @@ def tsallis_entropy(
     for composition in a parent SDP. For ``t == 0``, that cone delegates to
     ``ln_quantum_entropy_hypo_cone``.
 
+    At ``t == 1``, the zeroth power is the projector onto the support of
+    ``mat_x``, using the tolerance in ``psd_matrix_power``.
+
     Args:
         mat_x: A numpy array or constant CVXPY expression for a positive
             semidefinite matrix.

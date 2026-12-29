@@ -47,7 +47,10 @@ def trace_matrix_power_hypo_cone(
     If ``mat_c`` is omitted, it defaults to the identity. A constant ``mat_a`` is
     evaluated with ``trace_matrix_power``, because the constraints above are inexact
     when it is singular. At ``power == 0`` this gives the projector onto the support
-    of ``mat_a``, while a variable ``mat_a`` gives the identity.
+    of ``mat_a``, while a variable ``mat_a`` gives the identity. For a
+    parameter expression at power zero, the support is evaluated each time
+    the problem is solved. This support calculation does not propagate
+    derivatives through the parameter.
 
     Args:
         mat_a: A CVXPY expression for a positive semidefinite matrix.
@@ -101,6 +104,20 @@ def trace_matrix_power_hypo_cone(
         from toqito.matrix_props import trace_matrix_power  # noqa: PLC0415
 
         return [t <= trace_matrix_power(value, power, mat_c)]
+    if power == 0 and mat_a.is_constant() and mat_a.parameters():
+        from toqito.matrix_props import trace_matrix_power  # noqa: PLC0415
+
+        def evaluate_support_trace() -> float:
+            value = mat_a.value
+            if value is None:
+                raise ValueError("Set the values of the parameters in mat_a before solving.")
+            if hasattr(value, "toarray"):
+                value = value.toarray()
+            return trace_matrix_power(np.asarray(value), power, mat_c)
+
+        # Recompute the support when parameter values change between solves.
+        support_trace = cvxpy.CallbackParam(callback=evaluate_support_trace)
+        return [mat_a >> 0, t <= support_trace]
     tau = _symmetric_like_variable(n, hermitian=hermitian)
     eye_n = cvxpy.Constant(np.eye(n))
     constraints = geometric_mean_hypo_cone(
