@@ -311,7 +311,7 @@ def test_state_distinguishability_ppt_unambiguous():
     ids=["pure", "mixed", "full_rank"],
 )
 def test_unambiguous_inconclusive_operator_is_last(states, success_probability, measurement_kwargs):
-    """Operator `i` identifies state `i` and the inconclusive operator is last for every measurement type (#2171)."""
+    """Operator `i` identifies state `i` and the inconclusive operator is last for every measurement type."""
     _, measurements = state_distinguishability(
         states, strategy="unambiguous", primal_dual="primal", **measurement_kwargs
     )
