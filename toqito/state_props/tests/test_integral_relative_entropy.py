@@ -100,6 +100,20 @@ def test_evaluate_relative_entropy_integral_identical_inputs():
     assert evaluate_relative_entropy_integral(mat, mat, mean=False) == (0.0, 0.0)
 
 
+@pytest.mark.parametrize("epsilon", [0.0, -0.01, np.inf, np.nan])
+@pytest.mark.parametrize(
+    ("mat_x", "mat_y"),
+    [
+        (np.eye(2) / 2, np.eye(2) / 2),
+        (np.eye(2) / 2, np.eye(2) / 4),
+    ],
+)
+def test_evaluate_relative_entropy_integral_invalid_epsilon_early_return(mat_x, mat_y, epsilon):
+    """Invalid ``epsilon_dec`` must raise even on identical or proportional early-return paths."""
+    with pytest.raises(ValueError, match="epsilon_dec"):
+        evaluate_relative_entropy_integral(mat_x, mat_y, epsilon_dec=epsilon)
+
+
 @pytest.mark.parametrize(
     ("mat_x", "mat_y"),
     [
