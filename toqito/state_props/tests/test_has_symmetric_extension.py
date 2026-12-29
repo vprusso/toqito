@@ -93,3 +93,11 @@ def test_has_symmetric_extension_two_qubit_closed_form_rejects_non_psd():
 def test_has_symmetric_extension_scale_invariant(scale):
     """Rescaling an entangled state does not change the answer."""
     assert not has_symmetric_extension(scale * _rho_qutrit_ent)
+
+
+@pytest.mark.parametrize("dim, level", [(2, 3), (3, 2)])
+@pytest.mark.parametrize("offset", [-0.01, 0.01])
+def test_has_symmetric_extension_isotropic_threshold(dim, level, offset):
+    """Isotropic states have a `level`-copy extension exactly when alpha <= (level + dim) / (level * (dim + 1))."""
+    alpha = (level + dim) / (level * (dim + 1)) + offset
+    assert has_symmetric_extension(isotropic(dim, alpha), level=level, dim=dim, ppt=False) == (offset < 0)

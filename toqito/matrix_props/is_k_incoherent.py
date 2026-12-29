@@ -108,7 +108,9 @@ def is_k_incoherent(mat: np.ndarray, k: int, rtol: float = 1e-05, atol: float = 
         constraints.append(A_j >> 0)
         P_expr = P_expr + proj.T @ A_j @ proj
     constraints.append(mat == P_expr)
-    prob = cp.Problem(cp.Minimize(1), constraints)
+    # The constraints fix the trace, so this only asks whether they can be met. With a constant objective, SCS's scale
+    # can run to its limit near the boundary, and then the result is "optimal_inaccurate" whether or not they can.
+    prob = cp.Problem(cp.Minimize(cp.real(cp.trace(P_expr))), constraints)
     prob.solve(solver=cp.SCS, verbose=False)
 
     # A feasible point is a decomposition of `mat` into PSD operators supported on k-element subsets, so `mat` is

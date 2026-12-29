@@ -620,6 +620,15 @@ def test_symm_ext_catches_hard_entangled_state():
     assert not is_separable(rho_ent_symm, dim=[3, 3], level=2)[0]
 
 
+def test_diluted_tile_state_is_not_certified_separable(tiles_state_3x3_ppt_entangled):
+    """The tile state with weight 0.02 beside |0><0| (x) I / 3 is entangled, since a local projection recovers it."""
+    rho = np.zeros((12, 12))
+    rho[:3, :3] = 0.98 * np.eye(3) / 3
+    rho[3:, 3:] = 0.02 * tiles_state_3x3_ppt_entangled
+    assert is_ppt(rho, 2, [4, 3])
+    assert not is_separable(rho, dim=[4, 3])[0]
+
+
 def test_symmetric_inner_extension_branch_surfaces_separable_reason():
     """DPS stage returns separable only when the inner-extension cone succeeds."""
     rho = (

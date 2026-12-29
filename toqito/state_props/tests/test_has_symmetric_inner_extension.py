@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from toqito.state_props import has_symmetric_inner_extension
+from toqito.state_props import has_symmetric_inner_extension, is_ppt
 from toqito.state_props.has_symmetric_inner_extension import _ppt_inner_eta
 from toqito.states import max_entangled, max_mixed
 
@@ -118,3 +118,12 @@ def test_has_symmetric_inner_extension_scale_invariant(scale):
     psi = max_entangled(3)
 
     assert not has_symmetric_inner_extension(scale * psi @ psi.conj().T)
+
+
+@pytest.mark.parametrize("level, ppt, weight", [(3, False, 0.05), (2, True, 0.02)])
+def test_has_symmetric_inner_extension_rejects_entangled_state_near_boundary(level, ppt, weight):
+    """An entangled two-qubit state near |0><0| (x) I / 2, a boundary point of the cone, is not certified."""
+    psi = max_entangled(2)
+    rho = (1 - weight) * np.kron(np.diag([1, 0]), np.eye(2) / 2) + weight * psi @ psi.conj().T
+    assert not is_ppt(rho, 2, [2, 2])
+    assert not has_symmetric_inner_extension(rho, level=level, dim=[2, 2], ppt=ppt)
