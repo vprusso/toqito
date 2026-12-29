@@ -17,4 +17,8 @@ def test_small_dyadic_weights():
     """Large quadrature depths must not round a positive exponent to zero."""
     for k in (19, 20, 21, 40):
         assert _reduced_fraction_pq(2.0**-k) == (1, 2**k)
+    assert _reduced_fraction_pq(3 * 2.0**-21) == (3, 2**21)
+    assert _reduced_fraction_pq(1 - 2.0**-21) == (2**21 - 1, 2**21)
+    assert _reduced_fraction_pq(3 * 2.0**-40) == (3, 2**40)
     assert _reduced_fraction_pq(1 / 3) == (1, 3)
+    assert _reduced_fraction_pq(0.3) == (3, 10)

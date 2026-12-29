@@ -81,11 +81,11 @@ def _reduced_fraction_pq(t: float) -> tuple[int, int]:
         Numerator ``p`` and denominator ``q`` of the reduced approximation to ``t``.
 
     """
-    # Preserve the exact dyadic weights used by repeated square roots.
-    # Keep the existing rational approximation for general decimal inputs.
+    # Repeated square roots give dyadic weights, which stay exact. The denominator of a float is always a power of two,
+    # and a decimal such as 0.3 has one far above 2**40, so it gets a short fraction instead.
     exact = Fraction(t)
-    if exact.numerator == 1 and _is_power_of_two(exact.denominator):
-        return 1, exact.denominator
+    if exact.numerator == 1 or exact.denominator <= 2**40:
+        return exact.numerator, exact.denominator
     r = exact.limit_denominator()
     return r.numerator, r.denominator
 
