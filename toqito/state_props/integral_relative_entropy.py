@@ -75,6 +75,7 @@ def evaluate_relative_entropy_integral(
             degenerate.
         ValueError: If the support of \(X\) is not contained in the support of
             \(Y\), in which case the relative entropy is infinite.
+        ValueError: If `epsilon_dec` is not finite and strictly positive.
         RuntimeError: If a bound SDP fails to solve.
 
     Examples:
