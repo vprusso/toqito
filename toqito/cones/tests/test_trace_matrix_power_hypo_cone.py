@@ -165,3 +165,16 @@ def test_trace_matrix_power_hypo_cone_parameter():
         mat_a.value = value
         val = problem.solve(solver=cvxpy.CLARABEL, verbose=False)
         np.testing.assert_allclose(val, trace_matrix_power(value, 0.5), rtol=1e-6)
+
+
+def test_trace_matrix_power_hypo_cone_parameter_zeroth_power():
+    """The support at power zero follows changes in rank and direction."""
+    mat_a = cvxpy.Parameter((2, 2), PSD=True)
+    mat_c = np.diag([2.0, 1.0])
+    t = cvxpy.Variable()
+    problem = cvxpy.Problem(cvxpy.Maximize(t), trace_matrix_power_hypo_cone(mat_a, t, 0, mat_c))
+    assert mat_a in problem.parameters()
+    for value in (np.diag([1.0, 0.0]), np.array([[1.0, 1.0], [1.0, 1.0]]), np.eye(2), np.zeros((2, 2))):
+        mat_a.value = value
+        val = problem.solve(solver=cvxpy.CLARABEL, verbose=False)
+        np.testing.assert_allclose(val, trace_matrix_power(value, 0, mat_c), atol=1e-6)

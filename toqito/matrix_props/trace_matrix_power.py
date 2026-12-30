@@ -28,6 +28,10 @@ def trace_matrix_power(mat_a: np.ndarray | cvxpy.Expression, t: float, mat_c: np
     ``trace_matrix_power_epi_cone`` (for ``t`` in ``[-1, 0]`` or ``[1, 2]``)
     for composition in a parent SDP.
 
+    At \(t = 0\), the power is the projector onto the support of
+    ``mat_a``. Eigenvalues at or below the relative tolerance used by
+    ``psd_matrix_power`` are treated as zero.
+
     Args:
         mat_a: A numpy array or constant CVXPY expression representing a positive
             semidefinite matrix.

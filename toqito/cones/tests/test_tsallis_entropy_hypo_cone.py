@@ -126,3 +126,14 @@ def test_tsallis_entropy_hypo_cone_singular_order_one():
     cons = tsallis_entropy_hypo_cone(cvxpy.Constant(mat_x), t, 1.0)
     val = cvxpy.Problem(cvxpy.Maximize(t), cons).solve(solver=cvxpy.CLARABEL, verbose=False)
     np.testing.assert_allclose(val, expected, rtol=1e-6, atol=1e-6)
+
+
+def test_tsallis_entropy_hypo_cone_parameter_order_one():
+    """The order one entropy follows changes in the rank of a parameter."""
+    mat_x = cvxpy.Parameter((2, 2), PSD=True)
+    t = cvxpy.Variable()
+    problem = cvxpy.Problem(cvxpy.Maximize(t), tsallis_entropy_hypo_cone(mat_x, t, 1.0))
+    for value in (np.diag([1.0, 0.0]), np.diag([0.5, 0.5])):
+        mat_x.value = value
+        val = problem.solve(solver=cvxpy.CLARABEL, verbose=False)
+        np.testing.assert_allclose(val, tsallis_entropy(value, 1.0), atol=1e-6)
