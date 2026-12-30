@@ -567,7 +567,7 @@ def test_swap_with_invalid_dim_type():
     """Test swap raises TypeError when dim is of unsupported type."""
     X = np.arange(1, 17).reshape(4, 4)
 
-    with pytest.raises(TypeError, match="dim must be None, int, list, or np.ndarray."):
+    with pytest.raises(TypeError, match="dim must be None, int, list, tuple, or np.ndarray."):
         swap(X, sys=[1, 2], dim={})
 
     with pytest.raises(TypeError, match="dim entries must be int or float values."):
@@ -578,3 +578,17 @@ def test_swap_numpy_integer_dim():
     """A NumPy integer `dim` gives the same result as a Python integer."""
     mat = np.arange(36).reshape(6, 6)
     np.testing.assert_array_equal(swap(mat, [1, 2], np.int64(2)), swap(mat, [1, 2], 2))
+
+
+@pytest.mark.parametrize("dim", [(2, 2), ((2, 2), (2, 2))])
+def test_swap_tuple_dim(dim):
+    """A tuple `dim` gives the same result as the list."""
+    mat = np.arange(1, 17).reshape(4, 4)
+    np.testing.assert_array_equal(swap(mat, [1, 2], dim), swap(mat, [1, 2], np.array(dim).tolist()))
+
+
+@pytest.mark.parametrize("dim", [0, -2])
+def test_swap_nonpositive_int_dim(dim):
+    """An integer `dim` below 1 raises a clear error instead of a ZeroDivisionError or a reshape error."""
+    with pytest.raises(ValueError, match="positive integer"):
+        swap(np.arange(1, 17).reshape(4, 4), [1, 2], dim)

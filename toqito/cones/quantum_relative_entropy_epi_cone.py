@@ -5,9 +5,8 @@
 
 import cvxpy
 import numpy as np
-import scipy.sparse
 
-from toqito.cones._utils import _infer_hermitian, _require_square_2d, _symmetric_like_variable
+from toqito.cones._utils import _constant_value, _infer_hermitian, _require_square_2d, _symmetric_like_variable
 from toqito.cones.operator_relative_entropy_epi_cone import (
     operator_relative_entropy_epi_cone,
 )
@@ -135,10 +134,9 @@ def quantum_relative_entropy_epi_cone(
 
 def _constant_matrix_log(mat: cvxpy.Expression) -> np.ndarray | None:
     """Return the logarithm of a constant positive definite matrix, or `None` for any other expression."""
-    # A parameter also counts as constant, but its value can change before the problem is solved.
-    if not mat.is_constant() or mat.parameters():
+    value = _constant_value(mat)
+    if value is None:
         return None
-    value = mat.value.toarray() if scipy.sparse.issparse(mat.value) else np.asarray(mat.value)
     eigvals, eigvecs = np.linalg.eigh(value)
     if eigvals[0] <= 1e-10 * eigvals[-1]:
         return None

@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from toqito.matrix_ops.validate_bipartite_dim import validate_bipartite_dim
 from toqito.state_ops import schmidt_decomposition
 
 
@@ -24,11 +25,15 @@ def sk_vector_norm(rho: np.ndarray, k: int = 1, dim: int | list[int] | None = No
 
     Args:
         rho: A vector (1-D, row or column).
-        k: An int.
+        k: A positive integer.
         dim: The dimension of the two sub-systems. By default it's assumed to be equal.
 
     Returns:
         The S(k)-norm of `rho`.
+
+    Raises:
+        ValueError: If `k` is not a positive integer.
+        ValueError: If `dim` does not split `rho` into two subsystems.
 
     Examples:
         The smallest possible value of the \(S(k)\)-norm of a pure state is
@@ -45,32 +50,24 @@ def sk_vector_norm(rho: np.ndarray, k: int = 1, dim: int | list[int] | None = No
         ```
 
     """
+    if k < 1:
+        raise ValueError(f"`k` must be a positive integer; got {k}.")
+
     # Work with a column vector so that 1-D and row vectors are handled the same way; the length of a
     # row vector is not `rho.shape[0]`.
     rho = np.reshape(rho, (-1, 1))
-    dim_xy = rho.shape[0]
 
-    # Set default dimension if none was provided.
+    # Without `dim`, use the split closest to two equal dimensions.
     if dim is None:
-        dim_val = int(np.round(np.sqrt(dim_xy)))
-    elif isinstance(dim, (int, np.integer)):
-        dim_val = dim
-    else:
-        dim_val = None
-
-    # Allow the user to enter in a single integer for dimension.
-    if dim_val is not None:
-        dim_arr = np.array([dim_val, dim_xy / dim_val])
-        dim_arr[1] = int(np.round(dim_arr[1]))
-    else:
-        dim_arr = np.array(dim)
+        dim = int(np.round(np.sqrt(rho.shape[0])))
+    dims = validate_bipartite_dim(rho, dim)
 
     # It's faster to just compute the norm of `rho` directly if that will give
     # the correct answer.
-    if k >= min(dim_arr):
+    if k >= min(dims):
         nrm = np.linalg.norm(rho, 2)
     else:
-        coef, _, _ = schmidt_decomposition(rho, dim_arr, k)
+        coef, _, _ = schmidt_decomposition(rho, dims, k)
         nrm = np.linalg.norm(coef)
 
     return nrm

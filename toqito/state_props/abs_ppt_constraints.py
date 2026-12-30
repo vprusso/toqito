@@ -57,6 +57,8 @@ def abs_ppt_constraints(
 
     Raises:
         TypeError: If `eigs` is not a `numpy` ndarray or a `cvxpy` Variable.
+        ValueError: If `p` is less than 1, or `p * p` is larger than the number of eigenvalues (so `p` cannot be
+            the smaller subsystem dimension).
 
     Examples:
         We can compute the constraint matrices for a random density matrix:
@@ -75,6 +77,11 @@ def abs_ppt_constraints(
         ```
 
     """
+    num_eigs = int(np.size(eigs)) if isinstance(eigs, (np.ndarray, cp.Variable)) else None
+    if p < 1:
+        raise ValueError(f"`p` must be a positive integer; got {p}.")
+    if num_eigs is not None and p * p > num_eigs:
+        raise ValueError(f"`p` is the smaller subsystem dimension, so `p * p` must be at most {num_eigs}; got p = {p}.")
     return list(islice(_iter_abs_ppt_constraints(eigs, p, use_check), max_constraints))
 
 

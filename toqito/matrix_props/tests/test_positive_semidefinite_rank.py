@@ -5,21 +5,35 @@ import pytest
 
 from toqito.matrix_props import positive_semidefinite_rank
 
+# Heinosaari matrix: PSD rank known to be 2 [@heinosaari2024can, Eq. 21].
+_HEINOSAARI = 0.5 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])
+
 
 @pytest.mark.parametrize(
-    "mat, max_rank, expected_psd_rank",
+    "mat, expected",
     [
         # The PSD rank of the identity matrix is the dimension of the matrix.
-        (np.identity(3), 10, 3),
-        # If the max_rank is lower than the actual rank, the function returns None.
-        (np.identity(3), 2, None),
-        # The PSD rank of this matrix is known to be 2 :footcite:`Heinosaari_2024_Can` (Equation 21).
-        (1 / 2 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]]), 10, 2),
+        (np.eye(3), 3),
+        (np.eye(5), 5),
+        # Scaling invariance: multiplying by a positive constant does not change PSD rank.
+        (2 * np.eye(3), 3),
+        (0.1 * np.eye(3), 3),
+        # Rank-1 nonnegative matrix: J_3 = 1 * 1^T has PSD rank 1.
+        (np.ones((3, 3)), 1),
+        # Permutation invariance: reordering rows does not change PSD rank.
+        (np.eye(3)[[1, 2, 0]], 3),
+        # Heinosaari matrix: known PSD rank 2.
+        (_HEINOSAARI, 2),
+        (10 * _HEINOSAARI, 2),
+        # The slack matrix of a square has PSD rank 3, one more than the lower bound that the search starts from.
+        (np.array([[0, 0, 1, 1], [1, 0, 0, 1], [1, 1, 0, 0], [0, 1, 1, 0]]), 3),
+        # A zero row and column do not change the PSD rank.
+        (np.diag([1, 1, 0]), 2),
     ],
 )
-def test_positive_semidefinite_rank(mat, max_rank, expected_psd_rank):
+def test_positive_semidefinite_rank(mat, expected):
     """Checks the PSD rank of known cases."""
-    np.testing.assert_equal(positive_semidefinite_rank(mat, max_rank), expected_psd_rank)
+    assert positive_semidefinite_rank(mat) == expected
 
 
 @pytest.mark.parametrize(
@@ -41,3 +55,13 @@ def test_positive_semidefinite_rank_raises_error(mat, expected_msg):
     """Ensure PSD rank catches non-compliant input matrices."""
     with pytest.raises(ValueError, match=expected_msg):
         positive_semidefinite_rank(mat)
+
+
+def test_positive_semidefinite_rank_zero_matrix():
+    """Zero matrix has PSD rank 0 by convention."""
+    assert positive_semidefinite_rank(np.zeros((3, 3))) == 0
+
+
+def test_positive_semidefinite_rank_insufficient_max_rank():
+    """When max_rank is below the true PSD rank, return None."""
+    assert positive_semidefinite_rank(np.eye(3), max_rank=2) is None

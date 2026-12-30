@@ -116,3 +116,13 @@ def test_tsallis_entropy_hypo_cone_order_invalid() -> None:
         tsallis_entropy_hypo_cone(mat_x, t, 1.5)
     with pytest.raises(ValueError, match=re.escape("order must be in the range [0, 1]")):
         tsallis_entropy_hypo_cone(mat_x, t, -0.1)
+
+
+def test_tsallis_entropy_hypo_cone_singular_order_one():
+    """A singular constant at order one matches ``tsallis_entropy``."""
+    mat_x = np.diag([0.6, 0.4, 0.0])
+    expected = tsallis_entropy(mat_x, 1.0)
+    t = cvxpy.Variable()
+    cons = tsallis_entropy_hypo_cone(cvxpy.Constant(mat_x), t, 1.0)
+    val = cvxpy.Problem(cvxpy.Maximize(t), cons).solve(solver=cvxpy.CLARABEL, verbose=False)
+    np.testing.assert_allclose(val, expected, rtol=1e-6, atol=1e-6)

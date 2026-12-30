@@ -120,3 +120,17 @@ def test_channel_dim_numpy_integer_dim():
     choi = depolarizing(2)
     for actual, expected in zip(channel_dim(choi, dim=np.int64(2)), channel_dim(choi, dim=2)):
         np.testing.assert_array_equal(actual, expected)
+
+
+@pytest.mark.parametrize("dim", [np.array(2), [2], np.array([2]), np.int64(2)])
+def test_channel_dim_scalar_like_dim(dim):
+    """A 0-d array or one-entry list is read as a scalar, like an int."""
+    dim_in, dim_out, _ = channel_dim(depolarizing(2), dim=dim, compute_env_dim=False)
+    assert np.array_equal(dim_in, [2, 2]) and np.array_equal(dim_out, [2, 2])
+
+
+@pytest.mark.parametrize("dim", [0, -2, [-2, -2], [[2, -2], [2, -2]]])
+def test_channel_dim_nonpositive_dim(dim):
+    """Dimensions below 1 raise a clear error."""
+    with pytest.raises(ValueError, match="must be positive"):
+        channel_dim(depolarizing(2), dim=dim)

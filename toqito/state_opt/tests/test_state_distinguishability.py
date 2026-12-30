@@ -204,7 +204,7 @@ def test_unambiguous_density_matrices_match_kets():
     np.testing.assert_allclose(dual_val, expected, atol=1e-6)
     np.testing.assert_allclose(sum(measurements), np.eye(2), atol=1e-6)
     for i, dm in enumerate(dms):
-        for j, m_j in enumerate(measurements[1:]):
+        for j, m_j in enumerate(measurements[:-1]):
             if i != j:
                 np.testing.assert_allclose(np.trace(m_j @ dm), 0.0, atol=1e-6)
 
@@ -225,8 +225,8 @@ def test_unambiguous_rank_deficient_mixed_states():
     np.testing.assert_allclose(sum(measurements), np.eye(3), atol=1e-6)
     for m in measurements:
         assert np.all(np.linalg.eigvalsh(m) >= -1e-7)
-    np.testing.assert_allclose(np.trace(measurements[1] @ rho1), 0.0, atol=1e-6)
-    np.testing.assert_allclose(np.trace(measurements[2] @ rho0), 0.0, atol=1e-6)
+    np.testing.assert_allclose(np.trace(measurements[0] @ rho1), 0.0, atol=1e-6)
+    np.testing.assert_allclose(np.trace(measurements[1] @ rho0), 0.0, atol=1e-6)
 
 
 # |00> and |01> differ only on the second qubit, so measuring it distinguishes them
@@ -287,6 +287,42 @@ def test_state_distinguishability_ppt_unambiguous():
     assert len(measurements) == len(_PPT_STATES) + 1
 
 
+@pytest.mark.parametrize(
+    "measurement_kwargs",
+    [
+        {"measurement": "positive"},
+        {"measurement": "ppt", "subsystems": [0], "dimensions": [2, 2], "max_iterations": _PPT_MAX_ITERATIONS},
+    ],
+    ids=["positive", "ppt"],
+)
+@pytest.mark.parametrize(
+    "states, success_probability",
+    [
+        # |00> and |0+>.
+        ([np.kron(e_0, e_0), np.kron(e_0, (e_0 + e_1) / np.sqrt(2))], 1 - 1 / np.sqrt(2)),
+        # The same second qubits, with a maximally mixed first qubit.
+        (
+            [np.kron(np.eye(2) / 2, to_density_matrix(ket)) for ket in (e_0, (e_0 + e_1) / np.sqrt(2))],
+            1 - 1 / np.sqrt(2),
+        ),
+        # Full-rank states can only give the inconclusive outcome.
+        ([np.eye(4) / 4, np.diag([0.4, 0.3, 0.2, 0.1])], 0),
+    ],
+    ids=["pure", "mixed", "full_rank"],
+)
+def test_unambiguous_inconclusive_operator_is_last(states, success_probability, measurement_kwargs):
+    """Operator `i` identifies state `i` and the inconclusive operator is last for every measurement type."""
+    _, measurements = state_distinguishability(
+        states, strategy="unambiguous", primal_dual="primal", **measurement_kwargs
+    )
+    measurements = [np.array(getattr(meas, "value", meas)) for meas in measurements]
+    outcomes = [[np.trace(meas @ to_density_matrix(state)).real for state in states] for meas in measurements]
+
+    np.testing.assert_allclose(outcomes[:-1], success_probability * np.eye(2), atol=1e-4)
+    np.testing.assert_allclose(outcomes[-1], [1 - success_probability] * 2, atol=1e-4)
+    np.testing.assert_allclose(sum(measurements), np.eye(4), atol=1e-6)
+
+
 def test_state_distinguishability_ppt_dual_rejects_unambiguous():
     """The PPT dual only implements the min-error problem and must say so."""
     with pytest.raises(ValueError, match="Only min_error strategy is supported for PPT dual."):
@@ -337,7 +373,7 @@ def test_unambiguous_density_matrices_single_and_partial_kernel():
     val_single_d, _ = state_distinguishability([rho_0], strategy="unambiguous", primal_dual="dual")
     np.testing.assert_allclose(val_single_p, 1.0, atol=1e-6)
     np.testing.assert_allclose(val_single_d, 1.0, atol=1e-6)
-    np.testing.assert_allclose(np.trace(meas_single[1] @ rho_0), 1.0, atol=1e-6)
+    np.testing.assert_allclose(np.trace(meas_single[0] @ rho_0), 1.0, atol=1e-6)
     np.testing.assert_allclose(sum(meas_single), np.eye(2), atol=1e-6)
 
     # State 0 has trivial common kernel (ker(I/2) = {0}), while state 1 has ker(|0><0|) = span(|1>).
@@ -346,7 +382,7 @@ def test_unambiguous_density_matrices_single_and_partial_kernel():
     val_d, _ = state_distinguishability(dms, strategy="unambiguous", primal_dual="dual")
     np.testing.assert_allclose(val_p, 0.25, atol=1e-6)
     np.testing.assert_allclose(val_d, 0.25, atol=1e-6)
-    np.testing.assert_allclose(meas_p[1], np.zeros((2, 2)), atol=1e-6)
+    np.testing.assert_allclose(meas_p[0], np.zeros((2, 2)), atol=1e-6)
     np.testing.assert_allclose(sum(meas_p), np.eye(2), atol=1e-6)
 
 

@@ -104,3 +104,11 @@ def test_first_failed_constraint_stops_enumeration(monkeypatch):
 
     monkeypatch.setitem(is_abs_ppt.__globals__, "_iter_abs_ppt_constraints", constraints)
     assert not is_abs_ppt(np.diag([1.0] + [0.0] * 8), 3)
+
+
+@pytest.mark.parametrize("dim", [0, -1, -2, -4])
+def test_is_abs_ppt_nonpositive_dim(dim):
+    """A dim below 1 raises instead of returning True for an entangled state or failing later."""
+    bell_00 = np.array([[1, 0, 0, 1], [0, 0, 0, 0], [0, 0, 0, 0], [1, 0, 0, 1]]) / 2
+    with pytest.raises(ValueError, match="`dim` must be a positive integer"):
+        is_abs_ppt(bell_00, dim)

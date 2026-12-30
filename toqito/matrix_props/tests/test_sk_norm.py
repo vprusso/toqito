@@ -144,7 +144,7 @@ def test_sk_norm_non_hermitian_matrix():
 
 def test_sk_operator_norm_scalar_dim_must_divide():
     """A scalar `dim` that does not evenly divide the matrix size is rejected."""
-    with pytest.raises(ValueError, match="evenly divide"):
+    with pytest.raises(ValueError, match="positive divisor"):
         sk_operator_norm(np.eye(6), k=1, dim=4)
 
 
@@ -243,3 +243,11 @@ def test_sk_operator_norm_nonpositive_k(k):
     """A k below 1 raises a clear error instead of ZeroDivisionError or IndexError."""
     with pytest.raises(ValueError, match="positive integer"):
         sk_operator_norm(np.identity(4) / 4, k)
+
+
+@pytest.mark.parametrize("dim", [-2, 0, [-2, -2], [3, 3]])
+def test_sk_operator_norm_invalid_dim(dim):
+    """A dim that does not split the matrix raises instead of giving a wrong norm or failing later."""
+    rho = max_entangled(2) @ max_entangled(2).conj().T
+    with pytest.raises(ValueError, match="dim"):
+        sk_operator_norm(rho, 1, dim)

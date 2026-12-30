@@ -75,6 +75,7 @@ def evaluate_relative_entropy_integral(
             degenerate.
         ValueError: If the support of \(X\) is not contained in the support of
             \(Y\), in which case the relative entropy is infinite.
+        ValueError: If `epsilon_dec` is not finite and strictly positive.
         RuntimeError: If a bound SDP fails to solve.
 
     Examples:
@@ -108,6 +109,8 @@ def evaluate_relative_entropy_integral(
     if not is_positive_semidefinite(mat_y_eval):
         raise ValueError("mat_y must be a positive semidefinite matrix.")
     _reject_nonconstant_cvxpy(mat_x, mat_y)
+    if not np.isfinite(epsilon_dec) or epsilon_dec <= 0:
+        raise ValueError("epsilon_dec must be finite and strictly positive.")
     if np.allclose(mat_x_eval, mat_y_eval):
         if mean:
             return 0.0

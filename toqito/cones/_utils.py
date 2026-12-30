@@ -5,6 +5,7 @@ from typing import Any
 
 import cvxpy
 import numpy as np
+import scipy.sparse
 
 _AFFINE_VARIABLE_USE_CONE = (
     "This function evaluates numerically only; for affine or variable CVXPY "
@@ -17,6 +18,14 @@ def _reject_nonconstant_cvxpy(*exprs: np.ndarray | cvxpy.Expression) -> None:
     for expr in exprs:
         if isinstance(expr, cvxpy.Expression) and not expr.is_constant():
             raise ValueError(_AFFINE_VARIABLE_USE_CONE)
+
+
+def _constant_value(mat: Any) -> np.ndarray | None:
+    """Return the value of a constant CVXPY expression as a dense array, or `None` for any other input."""
+    # A parameter also counts as constant, but its value can change before the problem is solved.
+    if not isinstance(mat, cvxpy.Expression) or not mat.is_constant() or mat.parameters():
+        return None
+    return mat.value.toarray() if scipy.sparse.issparse(mat.value) else np.asarray(mat.value)
 
 
 def _require_2d(mat: Any, name: str) -> None:
@@ -72,11 +81,11 @@ def _reduced_fraction_pq(t: float) -> tuple[int, int]:
         Numerator ``p`` and denominator ``q`` of the reduced approximation to ``t``.
 
     """
-    # Preserve the exact dyadic weights used by repeated square roots.
-    # Keep the existing rational approximation for general decimal inputs.
+    # Repeated square roots give dyadic weights, which stay exact. The denominator of a float is always a power of two,
+    # and a decimal such as 0.3 has one far above 2**40, so it gets a short fraction instead.
     exact = Fraction(t)
-    if exact.numerator == 1 and _is_power_of_two(exact.denominator):
-        return 1, exact.denominator
+    if exact.numerator == 1 or exact.denominator <= 2**40:
+        return exact.numerator, exact.denominator
     r = exact.limit_denominator()
     return r.numerator, r.denominator
 

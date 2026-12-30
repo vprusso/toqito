@@ -138,3 +138,24 @@ def test_is_block_positive_nonpositive_k(k):
     """A k below 1 raises a clear error, also for PSD inputs that used to return True."""
     with pytest.raises(ValueError, match="positive integer"):
         is_block_positive(np.identity(4) / 4, k)
+
+
+@pytest.mark.parametrize("dim", [3, 5, -2, 0, [3, 3], [2, 3], [-2, -2]])
+def test_is_block_positive_invalid_dim(dim):
+    """A dim that does not split the matrix raises instead of silently returning False or failing later."""
+    witness = np.identity(4) - 2 * bell(0) @ bell(0).conj().T
+    with pytest.raises(ValueError, match="dim"):
+        is_block_positive(witness, dim=dim)
+
+
+def test_is_block_positive_witness_with_valid_dim():
+    """The same witness is block positive when the dimensions are right."""
+    witness = np.identity(4) - 2 * bell(0) @ bell(0).conj().T
+    assert is_block_positive(witness, dim=2)
+    assert is_block_positive(witness, dim=[2, 2])
+
+
+def test_is_block_positive_size_without_default_split():
+    """A size of 8 has no split into nearly equal dimensions, so `dim` is needed."""
+    with pytest.raises(ValueError, match="dim"):
+        is_block_positive(-np.identity(8))

@@ -45,8 +45,8 @@ def channel_dim(
     Raises:
         ValueError: If rectangular spaces are disallowed but the channel is
             rectangular, the supplied dimensions do not match the channel,
-            Kraus operators have inconsistent sizes, or ``dim`` is not a
-            scalar, length-two vector, or \(2 \times 2\) matrix.
+            Kraus operators have inconsistent sizes, ``dim`` is not a
+            scalar, length-two vector, or \(2 \times 2\) matrix, or ``dim`` has an entry below 1.
 
     Examples:
         The dimensions of a channel can be computed from a list of Kraus operators.
@@ -141,11 +141,13 @@ def channel_dim(
 
 
 def _expand_dim(dim: int | list | np.ndarray) -> np.ndarray:
-    # user just entered a single number for DIM
-    if isinstance(dim, (int, np.integer)):
-        return np.array([[dim, dim], [dim, dim]])
-
     dim = np.array(dim)
+    if np.any(dim < 1):
+        raise ValueError(f"The dimensions in `dim` must be positive; got {dim.tolist()}.")
+    # user just entered a single number for DIM (an int, a 0-d array or a one-entry list)
+    if dim.size == 1:
+        return np.full((2, 2), dim.item())
+
     # user entered a full 2-by-2 matrix for DIM
     if dim.shape == (2, 2):
         return dim
