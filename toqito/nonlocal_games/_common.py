@@ -322,11 +322,25 @@ class Assemblage:
     shape ``(num_alice_out, num_bob_out)``.
     """
 
-    def __init__(self, referee_dim: int, alice_out: int, bob_out: int, alice_in: int, bob_in: int) -> None:
-        """Create the variables and the block matrices of the assemblage."""
+    def __init__(
+        self,
+        referee_dim: int,
+        alice_out: int,
+        bob_out: int,
+        alice_in: int,
+        bob_in: int,
+        real_only: bool = False,
+    ) -> None:
+        """Create the variables and the block matrices of the assemblage.
+
+        With ``real_only``, the blocks are real symmetric instead of complex Hermitian. This keeps the optimal value
+        of an SDP with real coefficients: the average of a solution and its complex conjugate is a real solution with
+        the same value.
+        """
         self.shape = (referee_dim, referee_dim, alice_out, bob_out, alice_in, bob_in)
         dim = referee_dim
         self.exprs: dict[tuple[int, int], cvxpy.Expression] = {}
+        self._real_only = real_only
         if dim == 1:
             for x in range(alice_in):
                 for y in range(bob_in):
@@ -346,7 +360,7 @@ class Assemblage:
                         real_entries += [upper, lower] if r != s else [upper]
                         real_cols += [num_real, num_real] if r != s else [num_real]
                         num_real += 1
-                        if r != s:
+                        if r != s and not real_only:
                             imag_entries += [upper, lower]
                             imag_cols += [num_imag, num_imag]
                             imag_signs += [1.0, -1.0]
@@ -354,14 +368,15 @@ class Assemblage:
         self._real_map = scipy.sparse.csc_matrix(
             (np.ones(len(real_entries)), (real_entries, real_cols)), shape=(size, num_real)
         )
-        self._imag_map = scipy.sparse.csc_matrix((imag_signs, (imag_entries, imag_cols)), shape=(size, num_imag))
         self._real = {(x, y): cvxpy.Variable(num_real) for x in range(alice_in) for y in range(bob_in)}
-        self._imag = {(x, y): cvxpy.Variable(num_imag) for x in range(alice_in) for y in range(bob_in)}
+        if not real_only:
+            self._imag_map = scipy.sparse.csc_matrix((imag_signs, (imag_entries, imag_cols)), shape=(size, num_imag))
+            self._imag = {(x, y): cvxpy.Variable(num_imag) for x in range(alice_in) for y in range(bob_in)}
         matrix_shape = (alice_out * dim, bob_out * dim)
         for key in self._real:
-            self.exprs[key] = cvxpy.reshape(self._real_map @ self._real[key], matrix_shape, order="C") + 1j * (
-                cvxpy.reshape(self._imag_map @ self._imag[key], matrix_shape, order="C")
-            )
+            self.exprs[key] = cvxpy.reshape(self._real_map @ self._real[key], matrix_shape, order="C")
+            if not real_only:
+                self.exprs[key] += 1j * cvxpy.reshape(self._imag_map @ self._imag[key], matrix_shape, order="C")
 
     def linear_functional(self, weights: np.ndarray, prob_mat: np.ndarray) -> cvxpy.Expression:
         r"""Return \(\sum_{x,y} \pi(x,y) \sum_{a,b} \langle W(a,b \mid x,y), K(a,b \mid x,y) \rangle\).
@@ -382,8 +397,10 @@ class Assemblage:
             )
             # <W, K> = sum conj(W) K, whose real part pairs Re(W) with the real parts and Im(W) with the imaginary.
             real_coeffs = self._real_map.T @ block_matrix.real.ravel()
-            imag_coeffs = self._imag_map.T @ block_matrix.imag.ravel()
-            total = total + real_coeffs @ real_var + imag_coeffs @ self._imag[x, y]
+            total = total + real_coeffs @ real_var
+            if not self._real_only:
+                imag_coeffs = self._imag_map.T @ block_matrix.imag.ravel()
+                total = total + imag_coeffs @ self._imag[x, y]
         return total
 
     def value(self) -> np.ndarray:

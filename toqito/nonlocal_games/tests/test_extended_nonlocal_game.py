@@ -9,6 +9,7 @@ import pytest
 
 from toqito.matrix_props import is_density
 from toqito.measurement_props import is_povm
+from toqito.nonlocal_games._common import Assemblage
 from toqito.nonlocal_games.extended_nonlocal_game import ExtendedNonlocalGame
 from toqito.nonlocal_games.nonlocal_game import QuantumStrategy
 from toqito.nonlocal_games.tests._constrained_games_fixtures import (
@@ -701,3 +702,16 @@ def test_assemblage_value_wrong_shape(shape):
     game = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
     with pytest.raises(ValueError, match="assemblage has shape"):
         game.assemblage_value(np.full(shape, 0.1))
+
+
+@pytest.mark.parametrize("imag, real_only", [(0, True), (1e-14, False)])
+def test_nonsignaling_value_real_assemblage(imag, real_only):
+    """Only a game without imaginary parts is solved over real symmetric blocks."""
+    prob_mat, pred_mat = bb84_extended_nonlocal_game()
+    pred_mat = pred_mat.astype(complex)
+    pred_mat[0, 0, 0, 0, 0, 0] += 1j * imag
+    game = ExtendedNonlocalGame(prob_mat, pred_mat)
+    with mock.patch("toqito.nonlocal_games.extended_nonlocal_game.Assemblage", wraps=Assemblage) as assemblage:
+        value = game.nonsignaling_value()
+    assert assemblage.call_args.kwargs["real_only"] is real_only
+    np.testing.assert_allclose(value, np.cos(np.pi / 8) ** 2, atol=1e-4)

@@ -256,7 +256,8 @@ class ExtendedNonlocalGame:
         dim = self.referee_dim
         alice_out, bob_out, alice_in, bob_in = self.num_alice_out, self.num_bob_out, self.num_alice_in, self.num_bob_in
 
-        assemblage = Assemblage(dim, alice_out, bob_out, alice_in, bob_in)
+        real_only = not np.any(np.imag(self.pred_mat)) and not np.any(np.imag(self.prob_mat))
+        assemblage = Assemblage(dim, alice_out, bob_out, alice_in, bob_in, real_only=real_only)
         k_mat = assemblage.exprs
         p_win = assemblage.linear_functional(self.pred_mat, self.prob_mat)
 
