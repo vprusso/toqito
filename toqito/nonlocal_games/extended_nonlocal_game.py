@@ -256,7 +256,15 @@ class ExtendedNonlocalGame:
         dim = self.referee_dim
         alice_out, bob_out, alice_in, bob_in = self.num_alice_out, self.num_bob_out, self.num_alice_in, self.num_bob_in
 
-        assemblage = Assemblage(dim, alice_out, bob_out, alice_in, bob_in)
+        # The whole nonsignaling-value SDP is invariant under complex conjugation when
+        # every coefficient is real. In that case an optimal real-symmetric assemblage
+        # exists whenever an optimal complex Hermitian one does, so we can eliminate the
+        # imaginary parts and use smaller real symmetric PSD cones. For genuinely complex
+        # game data (e.g. 4-MUB) we keep the original complex formulation.
+        pred_mat = np.asarray(self.pred_mat)
+        prob_mat = np.asarray(self.prob_mat)
+        real_only = np.all(np.imag(pred_mat) == 0) and np.all(np.imag(prob_mat) == 0)
+        assemblage = Assemblage(dim, alice_out, bob_out, alice_in, bob_in, real_only=real_only)
         k_mat = assemblage.exprs
         p_win = assemblage.linear_functional(self.pred_mat, self.prob_mat)
 
