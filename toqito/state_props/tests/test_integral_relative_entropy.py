@@ -219,6 +219,18 @@ def test_evaluate_relative_entropy_integral_singular_mat_x_converges():
     assert errors[0] > errors[1] > errors[2]
 
 
+@pytest.mark.parametrize("epsilon_dec", [1e-1, 1e-2])
+def test_evaluate_relative_entropy_integral_singular_mat_x_encloses_exact_value(epsilon_dec):
+    """The bounds hold for a singular ``mat_x``, where the grid starts above the smallest eigenvalue."""
+    diag_x, diag_y = [0.5, 0.0], [0.1, 0.9]
+    expected = _commuting_relative_entropy(diag_x, diag_y)
+    lower, upper = evaluate_relative_entropy_integral(
+        np.diag(diag_x), np.diag(diag_y), epsilon_dec=epsilon_dec, mean=False
+    )
+    assert lower - 1e-6 <= expected <= upper + 1e-6
+    assert upper - lower <= 2 * epsilon_dec
+
+
 def test_evaluate_relative_entropy_integral_lower_sdp_failure(monkeypatch):
     """A failed lower-bound solve should raise ``RuntimeError``."""
 
