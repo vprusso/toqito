@@ -72,6 +72,7 @@ def validate_lower_bound():
 
 
 def run_case(name, mat, expected):
+    """Validate PSD-rank methods for one matrix."""
     print(f"=== {name}  (expected PSD rank = {expected}) ===", flush=True)
     lb = _psd_rank_lower_bound(mat)
     print(f"  theoretical PSD-rank lower bound: {lb}", flush=True)
@@ -92,8 +93,7 @@ def run_case(name, mat, expected):
             )
             dt = time.time() - t0
             ok = A is not None and err < TOL
-            if err < best_err:
-                best_err = err
+            best_err = min(best_err, err)
             status = "OK " if ok else "FAIL"
             print(
                 f"  {method:4s} k={k}: err={err:8.2e} {status} "
@@ -109,6 +109,7 @@ def run_case(name, mat, expected):
 
 
 def main():
+    """Validate the PSD-rank prototype against known cases."""
     validate_lower_bound()
     print()
     for name, mat, expected in TESTS:

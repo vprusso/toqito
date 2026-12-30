@@ -30,6 +30,7 @@ CASES = [
 
 
 def main():
+    """Run the PSD-rank benchmark cases."""
     print(f"{'Case':<28} {'Expected':<10} {'Got':<8} {'Correct':<9} {'Time(s)':<9}", flush=True)
     print("-" * 72, flush=True)
 
