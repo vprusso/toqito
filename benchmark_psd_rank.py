@@ -44,10 +44,7 @@ def main():
         total_time += dt
         correct = result == expected
         all_correct = all_correct and correct
-        print(
-            f"{name:<28} {expected:<10} {str(result):<8} "
-            f"{str(correct):<9} {dt:<9.2f}", flush=True
-        )
+        print(f"{name:<28} {expected:<10} {str(result):<8} {str(correct):<9} {dt:<9.2f}", flush=True)
 
     print("-" * 72, flush=True)
     print(f"All correct: {all_correct}", flush=True)

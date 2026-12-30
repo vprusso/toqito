@@ -80,31 +80,30 @@ def run_case(name, mat, expected):
     for method in METHODS:
         best_k = None
         best_err = np.inf
-        extra = (
-            {"max_iter": 800} if method == "pg" else {"max_nfev": 3000}
-        )
+        extra = {"max_iter": 800} if method == "pg" else {"max_nfev": 3000}
         # Start the search at the corrected lower bound (never below 1).
         start_k = max(1, lb)
         for k in range(start_k, 5):
             t0 = time.time()
             A, B, err = find_psd_factorization(
-                mat, k, method=method, tol=TOL, n_restarts=N_RESTARTS,
-                seed=SEED, **extra,
+                mat,
+                k,
+                method=method,
+                tol=TOL,
+                n_restarts=N_RESTARTS,
+                seed=SEED,
+                **extra,
             )
             dt = time.time() - t0
             ok = A is not None and err < TOL
             best_err = min(best_err, err)
             status = "OK " if ok else "FAIL"
-            print(
-                f"  {method:4s} k={k}: err={err:8.2e} {status} "
-                f"({dt:5.2f}s)", flush=True
-            )
+            print(f"  {method:4s} k={k}: err={err:8.2e} {status} ({dt:5.2f}s)", flush=True)
             if ok:
                 best_k = k
                 break
         found_at[method] = best_k
-    print(f"  -> smallest k with err < {TOL}: {found_at}  (expected {expected})",
-          flush=True)
+    print(f"  -> smallest k with err < {TOL}: {found_at}  (expected {expected})", flush=True)
     print(flush=True)
 
 
