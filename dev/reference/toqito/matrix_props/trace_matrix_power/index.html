@@ -11042,6 +11042,9 @@ variable CVXPY inputs are not supported; use
 <code>trace_matrix_power_hypo_cone</code> (for <code>t</code> in <code>[0, 1]</code>) or
 <code>trace_matrix_power_epi_cone</code> (for <code>t</code> in <code>[-1, 0]</code> or <code>[1, 2]</code>)
 for composition in a parent SDP.</p>
+<p>At <span class="arithmatex">\(t = 0\)</span>, the power is the projector onto the support of
+<code>mat_a</code>. Eigenvalues at or below the relative tolerance used by
+<code>psd_matrix_power</code> are treated as zero.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -11294,7 +11297,11 @@ semidefinite matrix.</p>
 <span class="normal"><a href="#__codelineno-0-110">110</a></span>
 <span class="normal"><a href="#__codelineno-0-111">111</a></span>
 <span class="normal"><a href="#__codelineno-0-112">112</a></span>
-<span class="normal"><a href="#__codelineno-0-113">113</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="k">def</span><span class="w"> </span><span class="nf">trace_matrix_power</span><span class="p">(</span><span class="n">mat_a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">mat_c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="normal"><a href="#__codelineno-0-113">113</a></span>
+<span class="normal"><a href="#__codelineno-0-114">114</a></span>
+<span class="normal"><a href="#__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#__codelineno-0-117">117</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="k">def</span><span class="w"> </span><span class="nf">trace_matrix_power</span><span class="p">(</span><span class="n">mat_a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">mat_c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return \(\operatorname{tr}\!\bigl(C A^{t}\bigr)\) for PSD matrices ``mat_a`` and ``mat_c``.</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16"></a>
 <a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    Here \(A=\) ``mat_a`` and \(C=\) ``mat_c`` [@fawzi2015matrixgeometric].</span>
@@ -11311,89 +11318,93 @@ semidefinite matrix.</p>
 <a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    ``trace_matrix_power_epi_cone`` (for ``t`` in ``[-1, 0]`` or ``[1, 2]``)</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    for composition in a parent SDP.</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30"></a>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        mat_a: A numpy array or constant CVXPY expression representing a positive</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">            semidefinite matrix.</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        t: The power to raise the matrix to.</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        mat_c: A numpy array representing a positive semidefinite weight matrix.</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        \(\operatorname{tr}\!\bigl(C A^{t}\bigr)\) with \(A=\) ``mat_a`` and \(C=\) ``mat_c``.</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        When ``mat_c`` is omitted, \(C = I\).</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    At \(t = 0\), the power is the projector onto the support of</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    ``mat_a``. Eigenvalues at or below the relative tolerance used by</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">    ``psd_matrix_power`` are treated as zero.</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        mat_a: A numpy array or constant CVXPY expression representing a positive</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">            semidefinite matrix.</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        t: The power to raise the matrix to.</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        mat_c: A numpy array representing a positive semidefinite weight matrix.</span>
 <a id="__codelineno-0-40" name="__codelineno-0-40"></a>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        TypeError: If `mat_a` is not a numpy.ndarray or a cvxpy expression.</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        ValueError: If `mat_a` is not 2D or not square.</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        TypeError: If `mat_c` is not a numpy.ndarray or None.</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        ValueError: If `mat_c` is not 2D or not square (unless it is None).</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">        ValueError: If `mat_c` is not positive semidefinite (unless it is None).</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        ValueError: If `mat_a` is not positive semidefinite.</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        ValueError: If `mat_c` is not the same size as `mat_a` (unless it is None).</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">        ValueError: If a constant CVXPY expression has no numeric ``.value``.</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">        ValueError: If affine or variable CVXPY inputs are passed.</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        With \(C = I\) the result is the sum of the eigenvalues of \(A\) raised to</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        \(t\). For \(A\) with eigenvalues \(1\) and \(3\) and \(t = 1/2\), that is</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">        \(1 + \sqrt{3}\).</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        from toqito.matrix_props import trace_matrix_power</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        \(\operatorname{tr}\!\bigl(C A^{t}\bigr)\) with \(A=\) ``mat_a`` and \(C=\) ``mat_c``.</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        When ``mat_c`` is omitted, \(C = I\).</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">    Raises:</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">        TypeError: If `mat_a` is not a numpy.ndarray or a cvxpy expression.</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        ValueError: If `mat_a` is not 2D or not square.</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        TypeError: If `mat_c` is not a numpy.ndarray or None.</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">        ValueError: If `mat_c` is not 2D or not square (unless it is None).</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">        ValueError: If `mat_c` is not positive semidefinite (unless it is None).</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        ValueError: If `mat_a` is not positive semidefinite.</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">        ValueError: If `mat_c` is not the same size as `mat_a` (unless it is None).</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">        ValueError: If a constant CVXPY expression has no numeric ``.value``.</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        ValueError: If affine or variable CVXPY inputs are passed.</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">    Examples:</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        With \(C = I\) the result is the sum of the eigenvalues of \(A\) raised to</span>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        \(t\). For \(A\) with eigenvalues \(1\) and \(3\) and \(t = 1/2\), that is</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        \(1 + \sqrt{3}\).</span>
 <a id="__codelineno-0-60" name="__codelineno-0-60"></a>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">        mat_a = np.array([[2.0, 1.0], [1.0, 2.0]])</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        print(trace_matrix_power(mat_a, 0.5))</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">        A weight matrix \(C\) selects part of that sum. Taking</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        \(C = \operatorname{diag}(1, 0)\) keeps only the first diagonal entry of</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a><span class="sd">        \(A^{1/2}\).</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        from toqito.matrix_props import trace_matrix_power</span>
+<a id="__codelineno-0-64" name="__codelineno-0-64"></a>
+<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">        mat_a = np.array([[2.0, 1.0], [1.0, 2.0]])</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66"></a>
+<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        print(trace_matrix_power(mat_a, 0.5))</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68"></a><span class="sd">        ```</span>
 <a id="__codelineno-0-69" name="__codelineno-0-69"></a>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a><span class="sd">        from toqito.matrix_props import trace_matrix_power</span>
+<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">        A weight matrix \(C\) selects part of that sum. Taking</span>
+<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        \(C = \operatorname{diag}(1, 0)\) keeps only the first diagonal entry of</span>
+<a id="__codelineno-0-72" name="__codelineno-0-72"></a><span class="sd">        \(A^{1/2}\).</span>
 <a id="__codelineno-0-73" name="__codelineno-0-73"></a>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a><span class="sd">        mat_a = np.array([[2.0, 1.0], [1.0, 2.0]])</span>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="sd">        mat_c = np.diag([1.0, 0.0])</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a><span class="sd">        print(trace_matrix_power(mat_a, 0.5, mat_c))</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)):</span>
-<a id="__codelineno-0-82" name="__codelineno-0-82"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;mat_a must be a numpy.ndarray or a cvxpy expression.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
+<a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="sd">        import numpy as np</span>
+<a id="__codelineno-0-76" name="__codelineno-0-76"></a><span class="sd">        from toqito.matrix_props import trace_matrix_power</span>
+<a id="__codelineno-0-77" name="__codelineno-0-77"></a>
+<a id="__codelineno-0-78" name="__codelineno-0-78"></a><span class="sd">        mat_a = np.array([[2.0, 1.0], [1.0, 2.0]])</span>
+<a id="__codelineno-0-79" name="__codelineno-0-79"></a><span class="sd">        mat_c = np.diag([1.0, 0.0])</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80"></a>
+<a id="__codelineno-0-81" name="__codelineno-0-81"></a><span class="sd">        print(trace_matrix_power(mat_a, 0.5, mat_c))</span>
+<a id="__codelineno-0-82" name="__codelineno-0-82"></a><span class="sd">        ```</span>
 <a id="__codelineno-0-83" name="__codelineno-0-83"></a>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="s2">&quot;mat_a&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-85" name="__codelineno-0-85"></a>
-<a id="__codelineno-0-86" name="__codelineno-0-86"></a>    <span class="k">if</span> <span class="n">mat_c</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_c</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-<a id="__codelineno-0-87" name="__codelineno-0-87"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;mat_c must be a numpy.ndarray or None.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>    <span class="k">if</span> <span class="n">mat_c</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>        <span class="n">mat_c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">mat_a</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-0-91" name="__codelineno-0-91"></a>
-<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_c</span><span class="p">,</span> <span class="s2">&quot;mat_c&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-93" name="__codelineno-0-93"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_positive_semidefinite</span><span class="p">(</span><span class="n">mat_c</span><span class="p">):</span>
-<a id="__codelineno-0-94" name="__codelineno-0-94"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The matrix mat_c must be positive semidefinite.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-84" name="__codelineno-0-84"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-85" name="__codelineno-0-85"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)):</span>
+<a id="__codelineno-0-86" name="__codelineno-0-86"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;mat_a must be a numpy.ndarray or a cvxpy expression.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-87" name="__codelineno-0-87"></a>
+<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="s2">&quot;mat_a&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-89" name="__codelineno-0-89"></a>
+<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="k">if</span> <span class="n">mat_c</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_c</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+<a id="__codelineno-0-91" name="__codelineno-0-91"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;mat_c must be a numpy.ndarray or None.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-92" name="__codelineno-0-92"></a>
+<a id="__codelineno-0-93" name="__codelineno-0-93"></a>    <span class="k">if</span> <span class="n">mat_c</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-0-94" name="__codelineno-0-94"></a>        <span class="n">mat_c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">mat_a</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-0-95" name="__codelineno-0-95"></a>
-<a id="__codelineno-0-96" name="__codelineno-0-96"></a>    <span class="k">if</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">mat_c</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
-<a id="__codelineno-0-97" name="__codelineno-0-97"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The matrices must be the same size.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-98" name="__codelineno-0-98"></a>
-<a id="__codelineno-0-99" name="__codelineno-0-99"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-<a id="__codelineno-0-100" name="__codelineno-0-100"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_positive_semidefinite</span><span class="p">(</span><span class="n">mat_a</span><span class="p">):</span>
-<a id="__codelineno-0-101" name="__codelineno-0-101"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The matrix mat_a must be positive semidefinite.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-102" name="__codelineno-0-102"></a>        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">mat_c</span> <span class="o">@</span> <span class="n">psd_matrix_power</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="n">t</span><span class="p">))))</span>
-<a id="__codelineno-0-103" name="__codelineno-0-103"></a>
-<a id="__codelineno-0-104" name="__codelineno-0-104"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)</span> <span class="ow">and</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">is_constant</span><span class="p">():</span>
-<a id="__codelineno-0-105" name="__codelineno-0-105"></a>        <span class="n">a_val</span> <span class="o">=</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">value</span>
-<a id="__codelineno-0-106" name="__codelineno-0-106"></a>        <span class="k">if</span> <span class="n">a_val</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-107" name="__codelineno-0-107"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-<a id="__codelineno-0-108" name="__codelineno-0-108"></a>                <span class="s2">&quot;Constant CVXPY expression has no numeric value; set parameter `.value` &quot;</span>
-<a id="__codelineno-0-109" name="__codelineno-0-109"></a>                <span class="s2">&quot;or pass mat_a as a numpy.ndarray.&quot;</span>
-<a id="__codelineno-0-110" name="__codelineno-0-110"></a>            <span class="p">)</span>
-<a id="__codelineno-0-111" name="__codelineno-0-111"></a>        <span class="k">return</span> <span class="n">trace_matrix_power</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a_val</span><span class="p">),</span> <span class="n">t</span><span class="p">,</span> <span class="n">mat_c</span><span class="p">)</span>
-<a id="__codelineno-0-112" name="__codelineno-0-112"></a>
-<a id="__codelineno-0-113" name="__codelineno-0-113"></a>    <span class="n">_reject_nonconstant_cvxpy</span><span class="p">(</span><span class="n">mat_a</span><span class="p">)</span>
+<a id="__codelineno-0-96" name="__codelineno-0-96"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_c</span><span class="p">,</span> <span class="s2">&quot;mat_c&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-97" name="__codelineno-0-97"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_positive_semidefinite</span><span class="p">(</span><span class="n">mat_c</span><span class="p">):</span>
+<a id="__codelineno-0-98" name="__codelineno-0-98"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The matrix mat_c must be positive semidefinite.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-99" name="__codelineno-0-99"></a>
+<a id="__codelineno-0-100" name="__codelineno-0-100"></a>    <span class="k">if</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">mat_c</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
+<a id="__codelineno-0-101" name="__codelineno-0-101"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The matrices must be the same size.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-102" name="__codelineno-0-102"></a>
+<a id="__codelineno-0-103" name="__codelineno-0-103"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+<a id="__codelineno-0-104" name="__codelineno-0-104"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_positive_semidefinite</span><span class="p">(</span><span class="n">mat_a</span><span class="p">):</span>
+<a id="__codelineno-0-105" name="__codelineno-0-105"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The matrix mat_a must be positive semidefinite.&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-106" name="__codelineno-0-106"></a>        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">mat_c</span> <span class="o">@</span> <span class="n">psd_matrix_power</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="n">t</span><span class="p">))))</span>
+<a id="__codelineno-0-107" name="__codelineno-0-107"></a>
+<a id="__codelineno-0-108" name="__codelineno-0-108"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)</span> <span class="ow">and</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">is_constant</span><span class="p">():</span>
+<a id="__codelineno-0-109" name="__codelineno-0-109"></a>        <span class="n">a_val</span> <span class="o">=</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">value</span>
+<a id="__codelineno-0-110" name="__codelineno-0-110"></a>        <span class="k">if</span> <span class="n">a_val</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-0-111" name="__codelineno-0-111"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<a id="__codelineno-0-112" name="__codelineno-0-112"></a>                <span class="s2">&quot;Constant CVXPY expression has no numeric value; set parameter `.value` &quot;</span>
+<a id="__codelineno-0-113" name="__codelineno-0-113"></a>                <span class="s2">&quot;or pass mat_a as a numpy.ndarray.&quot;</span>
+<a id="__codelineno-0-114" name="__codelineno-0-114"></a>            <span class="p">)</span>
+<a id="__codelineno-0-115" name="__codelineno-0-115"></a>        <span class="k">return</span> <span class="n">trace_matrix_power</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a_val</span><span class="p">),</span> <span class="n">t</span><span class="p">,</span> <span class="n">mat_c</span><span class="p">)</span>
+<a id="__codelineno-0-116" name="__codelineno-0-116"></a>
+<a id="__codelineno-0-117" name="__codelineno-0-117"></a>    <span class="n">_reject_nonconstant_cvxpy</span><span class="p">(</span><span class="n">mat_a</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
