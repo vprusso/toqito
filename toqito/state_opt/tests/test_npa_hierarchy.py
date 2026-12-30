@@ -686,6 +686,7 @@ def test_moment_matrix_hermitian_with_referee_blocks():
         ((Symbol("Alice", 1, 0),), [2, 2, 2, 2], 2),
         ((Symbol("Bob", 0, 0),), [2, 2, 2, 2], 3),
         ((Symbol("Bob", 1, 0),), [2, 2, 2, 2], 6),
+        ((Symbol(),), [2, 2, 2, 2], None),
         ((Symbol("Alice", 0, 0), Symbol("Bob", 0, 0)), [2, 2, 2, 2], 4),
         ((Symbol("Alice", 1, 0), Symbol("Bob", 1, 0)), [2, 2, 2, 2], 8),
         ((Symbol("Alice", 0, 0), Symbol("Alice", 1, 0)), [2, 2, 2, 2], None),
