@@ -157,7 +157,9 @@ def has_symmetric_extension(
     marginal, constraints = symmetric_extension_sdp(dim_x, dim_y, level, ppt)
     constraints.append(marginal == rho)
 
-    problem = cvxpy.Problem(cvxpy.Minimize(0), constraints)
+    # The constraints fix the trace, so this only asks whether they can be met. With a constant objective, SCS's scale
+    # can run to its limit near the boundary, and then the result is "optimal_inaccurate" whether or not they can.
+    problem = cvxpy.Problem(cvxpy.Minimize(cvxpy.real(cvxpy.trace(marginal))), constraints)
     problem.solve()
 
     return problem.status in {"optimal", "optimal_inaccurate"}

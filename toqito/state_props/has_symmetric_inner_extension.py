@@ -113,11 +113,14 @@ def has_symmetric_inner_extension(
     else:
         image_map = (level * traced_ab + traced_a_times_identity) / (level + dim_y)
 
-    constraints = [extension.variable >> 0, _apply_vec_map(image_map, extension.variable, dim_x * dim_y) == rho]
+    image = _apply_vec_map(image_map, extension.variable, dim_x * dim_y)
+    constraints = [extension.variable >> 0, image == rho]
     if ppt:
         constraints.append(extension.partial_transpose(list(range(math.ceil(level / 2) + 1))) >> 0)
 
-    problem = cvxpy.Problem(cvxpy.Minimize(0), constraints)
+    # The constraints fix the trace, so this only asks whether they can be met. With a constant objective, SCS's scale
+    # can run to its limit near the boundary, and then the result is "optimal_inaccurate" whether or not they can.
+    problem = cvxpy.Problem(cvxpy.Minimize(cvxpy.real(cvxpy.trace(image))), constraints)
     problem.solve(solver=cvxpy.SCS, eps_abs=tol, eps_rel=tol, max_iters=100_000, verbose=False)
 
     return problem.status in {"optimal", "optimal_inaccurate"}

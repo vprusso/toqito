@@ -537,3 +537,10 @@ def test_factor_width_infeasible_at_any_scale(scale):
     """Scaling a matrix does not change its factor width."""
     mat = 0.1 * np.eye(4) / 4 + 0.9 * np.full((4, 4), 0.25)
     assert factor_width(scale * mat, k=3)["feasible"] is False
+
+
+@pytest.mark.parametrize("offset", [-0.01, 0.01])
+def test_factor_width_threshold(offset):
+    """The matrix p |+><+| + (1 - p) I / d has factor width at most k exactly when p <= (k - 1) / (d - 1)."""
+    p_val = 2 / 3 + offset
+    assert factor_width(p_val * np.ones((4, 4)) / 4 + (1 - p_val) * np.eye(4) / 4, 3)["feasible"] == (offset < 0)

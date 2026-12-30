@@ -143,7 +143,9 @@ def factor_width(
     for comp in components[1:]:
         total += comp
     constraints.append(total == mat_block)
-    problem = cp.Problem(cp.Minimize(cp.Constant(0)), constraints)
+    # The constraints fix the trace, so this only asks whether they can be met. With a constant objective, SCS's scale
+    # can run to its limit near the boundary, and then the result is "optimal_inaccurate" whether or not they can.
+    problem = cp.Problem(cp.Minimize(cp.trace(total)), constraints)
 
     status = _solve_problem(problem, solver, solver_kwargs)
 

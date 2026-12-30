@@ -230,3 +230,10 @@ def test_large_trace_roundoff():
     mat = np.array([[500.0, 100.0, 0.0], [100.0, 300.0, 0.0], [0.0, 0.0, 200.0]])
     mat[0, 2] = np.spacing(mat[0, 0])
     assert is_k_incoherent(mat, 2)
+
+
+@pytest.mark.parametrize("offset", [-0.01, 0.01])
+def test_is_k_incoherent_threshold(offset):
+    """The state p |+><+| + (1 - p) I / d is k-incoherent exactly when p <= (k - 1) / (d - 1)."""
+    p_val = 2 / 3 + offset
+    assert is_k_incoherent(p_val * np.ones((4, 4)) / 4 + (1 - p_val) * np.eye(4) / 4, 3) == (offset < 0)
