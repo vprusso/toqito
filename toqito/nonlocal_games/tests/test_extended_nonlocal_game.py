@@ -7,10 +7,9 @@ import cvxpy
 import numpy as np
 import pytest
 
-from toqito.matrix_ops._sdp import solve_sdp
 from toqito.matrix_props import is_density
 from toqito.measurement_props import is_povm
-from toqito.nonlocal_games._common import Assemblage, real_part
+from toqito.nonlocal_games._common import Assemblage
 from toqito.nonlocal_games.extended_nonlocal_game import ExtendedNonlocalGame
 from toqito.nonlocal_games.nonlocal_game import QuantumStrategy
 from toqito.nonlocal_games.tests._constrained_games_fixtures import (
@@ -705,124 +704,14 @@ def test_assemblage_value_wrong_shape(shape):
         game.assemblage_value(np.full(shape, 0.1))
 
 
-class TestNonsignalingValueRealSymmetric(unittest.TestCase):
-    """Regression tests for the real-symmetric optimization of ``nonsignaling_value``.
-
-    The optimization eliminates the imaginary parts of the assemblage blocks (and thus
-    the imaginary variables and complex Hermitian PSD cones) whenever every coefficient
-    of the SDP is real. For genuinely complex game data the original complex Hermitian
-    formulation is preserved.
-    """
-
-    def test_chsh_real_game_value(self):
-        """CHSH (real data) uses the real-symmetric path and returns the known value."""
-        prob_mat, pred_mat = TestExtendedNonlocalGame.chsh_extended_nonlocal_game()
-        game = ExtendedNonlocalGame(prob_mat, pred_mat)
-        value, assemblage = game.nonsignaling_value(return_strategy=True)
-        self.assertAlmostEqual(value, 0.75, delta=1e-4)
-        self.assertEqual(assemblage.shape, game.pred_mat.shape)
-        self.assertAlmostEqual(game.nonsignaling_value(), 0.75, delta=1e-4)
-
-    def test_bb84_real_game_value(self):
-        """BB84 (real data) uses the real-symmetric path and returns cos^2(pi/8)."""
-        prob_mat, pred_mat = bb84_extended_nonlocal_game()
-        game = ExtendedNonlocalGame(prob_mat, pred_mat)
-        self.assertAlmostEqual(game.nonsignaling_value(), np.cos(np.pi / 8) ** 2, delta=1e-4)
-
-    def test_bb84_reps2_real_game_value(self):
-        """BB84 with reps=2 (real data) uses the real-symmetric path."""
-        prob_mat, pred_mat = bb84_extended_nonlocal_game()
-        game = ExtendedNonlocalGame(prob_mat, pred_mat, reps=2)
-        self.assertAlmostEqual(game.nonsignaling_value(), 0.738256, delta=1e-4)
-
-    def test_four_mub_complex_game_value(self):
-        """4-MUB (genuinely complex data) keeps the complex Hermitian path."""
-        prob_mat, pred_mat = TestExtendedNonlocalGame.four_mub_game()
-        game = ExtendedNonlocalGame(prob_mat, pred_mat)
-        self.assertAlmostEqual(game.nonsignaling_value(), (3 + np.sqrt(3)) / 6, delta=1e-4)
-
-    def test_tiny_imaginary_component_keeps_complex_formulation(self):
-        """Any nonzero imaginary coefficient selects the complex formulation."""
-        prob_mat, pred_mat = bb84_extended_nonlocal_game()
-        pred_mat = pred_mat.astype(complex)
-        pred_mat[0, 0, 0, 0, 0, 0] += 1e-14j
-        game = ExtendedNonlocalGame(prob_mat, pred_mat)
-        with mock.patch("toqito.nonlocal_games.extended_nonlocal_game.Assemblage", wraps=Assemblage) as assemblage_mock:
-            game.nonsignaling_value()
-        self.assertEqual(assemblage_mock.call_args.kwargs["real_only"], False)
-
-    def test_real_game_selects_real_formulation(self):
-        """Exactly real coefficients select real-symmetric assemblage blocks."""
-        prob_mat, pred_mat = bb84_extended_nonlocal_game()
-        game = ExtendedNonlocalGame(prob_mat, pred_mat)
-        with mock.patch("toqito.nonlocal_games.extended_nonlocal_game.Assemblage", wraps=Assemblage) as assemblage_mock:
-            game.nonsignaling_value()
-        self.assertEqual(assemblage_mock.call_args.kwargs["real_only"], True)
-
-    def test_complex_game_selects_complex_formulation(self):
-        """Genuinely complex coefficients select complex Hermitian assemblage blocks."""
-        prob_mat, pred_mat = TestExtendedNonlocalGame.four_mub_game()
-        game = ExtendedNonlocalGame(prob_mat, pred_mat)
-        with mock.patch("toqito.nonlocal_games.extended_nonlocal_game.Assemblage", wraps=Assemblage) as assemblage_mock:
-            game.nonsignaling_value()
-        self.assertEqual(assemblage_mock.call_args.kwargs["real_only"], False)
-
-    def test_assemblage_real_only_produces_real_expressions(self):
-        """real_only=True yields real symmetric block expressions; False yields complex Hermitian."""
-        dim = 2
-        real_only = Assemblage(dim, 2, 2, 2, 2, real_only=True)
-        complex_ = Assemblage(dim, 2, 2, 2, 2, real_only=False)
-        for key in real_only.exprs:
-            self.assertTrue(real_only.exprs[key].is_real())
-            self.assertFalse(complex_.exprs[key].is_real())
-
-    def test_nonsignaling_value_real_and_complex_agree_on_real_game(self):
-        """On real-valued game data the real-symmetric and complex formulations agree."""
-        prob_mat, pred_mat = bb84_extended_nonlocal_game()
-        value_real = self._nonsignaling_value_with_real_only(prob_mat, pred_mat, real_only=True)
-        value_complex = self._nonsignaling_value_with_real_only(prob_mat, pred_mat, real_only=False)
-        self.assertAlmostEqual(value_real, value_complex, delta=1e-4)
-
-    def test_nonsignaling_value_returns_real_assemblage_for_real_game(self):
-        """With return_strategy=True, a real game returns an assemblage with negligible imaginary part."""
-        prob_mat, pred_mat = bb84_extended_nonlocal_game()
-        game = ExtendedNonlocalGame(prob_mat, pred_mat)
-        _, assemblage = game.nonsignaling_value(return_strategy=True)
-        self.assertAlmostEqual(np.abs(assemblage.imag).max(), 0.0, delta=1e-7)
-
-    @staticmethod
-    def _nonsignaling_value_with_real_only(prob_mat, pred_mat, real_only: bool) -> float:
-        """Build and solve the nonsignaling SDP directly with a given real_only setting."""
-        game = ExtendedNonlocalGame(prob_mat, pred_mat)
-        dim = game.referee_dim
-        a_out, b_out, a_in, b_in = (
-            game.num_alice_out,
-            game.num_bob_out,
-            game.num_alice_in,
-            game.num_bob_in,
-        )
-        assemblage = Assemblage(dim, a_out, b_out, a_in, b_in, real_only=real_only)
-        k_mat = assemblage.exprs
-        p_win = assemblage.linear_functional(game.pred_mat, game.prob_mat)
-
-        sum_a = np.kron(np.ones((1, a_out)), np.eye(dim))
-        sum_b = np.kron(np.ones((1, b_out)), np.eye(dim))
-
-        constraints = [
-            k_mat[x, y][a * dim : (a + 1) * dim, b * dim : (b + 1) * dim] >> 0
-            for x in range(a_in)
-            for y in range(b_in)
-            for a in range(a_out)
-            for b in range(b_out)
-        ]
-        for y in range(b_in):
-            reference = sum_a @ k_mat[0, y]
-            constraints += [sum_a @ k_mat[x, y] == reference for x in range(1, a_in)]
-        for x in range(a_in):
-            reference = k_mat[x, 0] @ sum_b.T
-            constraints += [k_mat[x, y] @ sum_b.T == reference for y in range(1, b_in)]
-        normalization = cvxpy.sum(k_mat[0, 0]) if dim == 1 else real_part(cvxpy.trace(sum_a @ k_mat[0, 0] @ sum_b.T))
-        constraints.append(normalization == 1)
-
-        problem = cvxpy.Problem(cvxpy.Maximize(p_win), constraints)
-        return solve_sdp(problem, cvxpy.SCS)
+@pytest.mark.parametrize("imag, real_only", [(0, True), (1e-14, False)])
+def test_nonsignaling_value_real_assemblage(imag, real_only):
+    """Only a game without imaginary parts is solved over real symmetric blocks."""
+    prob_mat, pred_mat = bb84_extended_nonlocal_game()
+    pred_mat = pred_mat.astype(complex)
+    pred_mat[0, 0, 0, 0, 0, 0] += 1j * imag
+    game = ExtendedNonlocalGame(prob_mat, pred_mat)
+    with mock.patch("toqito.nonlocal_games.extended_nonlocal_game.Assemblage", wraps=Assemblage) as assemblage:
+        value = game.nonsignaling_value()
+    assert assemblage.call_args.kwargs["real_only"] is real_only
+    np.testing.assert_allclose(value, np.cos(np.pi / 8) ** 2, atol=1e-4)

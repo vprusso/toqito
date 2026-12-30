@@ -333,18 +333,9 @@ class Assemblage:
     ) -> None:
         """Create the variables and the block matrices of the assemblage.
 
-        When ``real_only`` is ``True`` (only valid for real-valued game data), the
-        assemblage blocks are real symmetric rather than complex Hermitian: the
-        imaginary parts are eliminated entirely. This is sound because the whole
-        nonsignaling-value SDP is invariant under complex conjugation when every
-        coefficient is real, so an optimal real-symmetric assemblage exists whenever
-        an optimal complex Hermitian one does. It removes ``dim (dim - 1) / 2``
-        imaginary variables per block and replaces each complex Hermitian PSD cone
-        with a smaller real symmetric PSD cone.
-
-        Without a referee (``dim == 1``) the blocks are real scalars and
-        ``exprs[x, y]`` is a plain real variable of shape ``(num_alice_out,
-        num_bob_out)`` regardless of ``real_only``.
+        With ``real_only``, the blocks are real symmetric instead of complex Hermitian. This keeps the optimal value
+        of an SDP with real coefficients: the average of a solution and its complex conjugate is a real solution with
+        the same value.
         """
         self.shape = (referee_dim, referee_dim, alice_out, bob_out, alice_in, bob_in)
         dim = referee_dim
@@ -383,13 +374,9 @@ class Assemblage:
             self._imag = {(x, y): cvxpy.Variable(num_imag) for x in range(alice_in) for y in range(bob_in)}
         matrix_shape = (alice_out * dim, bob_out * dim)
         for key in self._real:
-            real_block = cvxpy.reshape(self._real_map @ self._real[key], matrix_shape, order="C")
-            if real_only:
-                self.exprs[key] = real_block
-            else:
-                self.exprs[key] = real_block + 1j * (
-                    cvxpy.reshape(self._imag_map @ self._imag[key], matrix_shape, order="C")
-                )
+            self.exprs[key] = cvxpy.reshape(self._real_map @ self._real[key], matrix_shape, order="C")
+            if not real_only:
+                self.exprs[key] += 1j * cvxpy.reshape(self._imag_map @ self._imag[key], matrix_shape, order="C")
 
     def linear_functional(self, weights: np.ndarray, prob_mat: np.ndarray) -> cvxpy.Expression:
         r"""Return \(\sum_{x,y} \pi(x,y) \sum_{a,b} \langle W(a,b \mid x,y), K(a,b \mid x,y) \rangle\).
