@@ -42,6 +42,7 @@ import picos as pc
 from toqito.channel_ops import kraus_to_choi
 from toqito.channel_opt.channel_distinguishability import _min_error_dual, _min_error_primal
 from toqito.channel_props.channel_dim import channel_dim
+from toqito.state_opt.state_exclusion import _kernel_basis
 
 
 def channel_exclusion(
@@ -225,26 +226,32 @@ def _unambiguous_primal(
     Returns the minimal inconclusive probability and the set of strategy operators
     (W_1, ..., W_n, W_inc).
     """
-    n_channels = len(channels)
+    dim = dim_in * dim_out
+    choi_hermitian = [0.5 * (np.asarray(chan) + np.asarray(chan).conj().T) for chan in channels]
+    weighted_sum = sum(p * chan for p, chan in zip(probs, choi_hermitian))
+
     problem = pc.Problem()
-
-    W_vars = [pc.HermitianVariable(f"W[{i}]", (dim_in * dim_out, dim_in * dim_out)) for i in range(n_channels)]
-    W_inc = pc.HermitianVariable("W_inc", (dim_in * dim_out, dim_in * dim_out))
     x_var = pc.HermitianVariable("X", (dim_in, dim_in))
-
-    problem.add_list_of_constraints(W_vars[i] >> 0 for i in range(n_channels))
-    problem.add_constraint(W_inc >> 0)
     problem.add_constraint(x_var >> 0)
     problem.add_constraint(pc.trace(x_var) == 1)
 
-    problem.add_constraint(pc.sum(W_vars) + W_inc == x_var @ np.eye(dim_out))
+    # A conclusive operator with <J_i, W_i> = 0 and W_i >= 0 lives on the kernel of J_i. Writing
+    # W_i = V_i Y_i V_i^dagger on that kernel leaves the solver a strictly feasible point.
+    zero = pc.Constant(np.zeros((dim, dim), dtype=np.complex128))
+    w_exprs = []
+    for i, chan in enumerate(choi_hermitian):
+        basis = _kernel_basis(chan)
+        if basis.shape[1] == 0:
+            w_exprs.append(zero)
+            continue
+        y_var = pc.HermitianVariable(f"Y[{i}]", (basis.shape[1], basis.shape[1]))
+        problem.add_constraint(y_var >> 0)
+        w_exprs.append(pc.Constant(basis) * y_var * pc.Constant(basis.conj().T))
 
-    # Zero-error constraints for conclusive outcomes
-    problem.add_list_of_constraints((channels[i] | W_vars[i]) == 0 for i in range(n_channels))
+    w_inc = x_var @ np.eye(dim_out) - pc.sum(w_exprs)
+    problem.add_constraint(w_inc >> 0)
 
-    objective = pc.sum([probs[i] * (channels[i] | W_inc) for i in range(n_channels)])
-    problem.set_objective("min", objective)
-
+    problem.set_objective("min", pc.trace(pc.Constant(weighted_sum) * w_inc).real)
     solution = problem.solve(solver=solver, **kwargs)
 
-    return solution.value, [np.array(var.value) for var in W_vars] + [np.array(W_inc.value)]
+    return float(np.real(solution.value)), [np.array(expr.value) for expr in w_exprs] + [np.array(w_inc.value)]
