@@ -533,3 +533,17 @@ def test_unambiguous_full_rank_operators_are_arrays():
     assert value == pytest.approx(1)
     assert all(isinstance(mat, np.ndarray) for mat in measurements)
     np.testing.assert_allclose(measurements, [np.zeros((2, 2))] * 2 + [np.eye(2)])
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.complex64])
+@pytest.mark.parametrize("primal_dual", ["primal", "dual"])
+@pytest.mark.parametrize("strategy", ["min_error", "unambiguous"])
+@pytest.mark.parametrize("func", [state_distinguishability, state_exclusion])
+def test_single_precision_states(func, strategy, primal_dual, dtype):
+    """Single-precision states give the same value as double-precision ones."""
+    angles = [0.0, 0.7, 1.9]
+    states = [np.array([1.0, np.cos(a), np.sin(a)]) / np.sqrt(2) for a in angles]
+    expected, _ = func(states, strategy=strategy, primal_dual=primal_dual)
+    value, _ = func([state.astype(dtype) for state in states], strategy=strategy, primal_dual=primal_dual)
+    assert expected > 1e-3
+    np.testing.assert_allclose(value, expected, atol=1e-5)
