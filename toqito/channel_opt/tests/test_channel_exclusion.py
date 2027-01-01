@@ -255,3 +255,12 @@ def test_unambiguous_exclusion_choi_hermitian_up_to_rounding():
     choi = kraus_to_choi([unitary @ np.diag([1, np.exp(0.7j)])])
     value, _ = channel_exclusion([choi, kraus_to_choi([np.eye(2)])], strategy="unambiguous", primal_dual="primal")
     assert 0 <= value <= 1
+
+
+def test_unambiguous_exclusion_full_rank_choi_returns_matrices():
+    """A full-rank Choi matrix has no kernel; its operator must still be a zero matrix of full size."""
+    chois = [kraus_to_choi([np.eye(2)]), depolarizing(2, 0.5)]
+    value, operators = channel_exclusion(chois, strategy="unambiguous", primal_dual="primal")
+    np.testing.assert_allclose(value, 0.8125, atol=1e-6)
+    assert [op.shape for op in operators] == [(4, 4)] * 3
+    np.testing.assert_allclose(operators[1], np.zeros((4, 4)), atol=1e-12)

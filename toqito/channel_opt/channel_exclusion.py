@@ -254,4 +254,5 @@ def _unambiguous_primal(
     problem.set_objective("min", pc.trace(pc.Constant(weighted_sum) * w_inc).real)
     solution = problem.solve(solver=solver, **kwargs)
 
-    return float(np.real(solution.value)), [np.array(expr.value) for expr in w_exprs] + [np.array(w_inc.value)]
+    operators = [np.array(expr.np, dtype=np.complex128) for expr in [*w_exprs, w_inc]]
+    return float(np.real(solution.value)), operators
