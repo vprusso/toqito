@@ -16,14 +16,17 @@ def test_mutually_unbiased_basis(dim):
     np.testing.assert_equal(is_mutually_unbiased_basis(mutually_unbiased_basis(dim)), True)
 
 
-@pytest.mark.parametrize("dim", [4, 8, 9])
-def test_mutually_unbiased_basis_prime_power_not_prime(dim):
-    """Dimension is a prime power but not prime (this is not presently supported)."""
-    with pytest.raises(
-        ValueError,
-        match=re.escape(f"Dimension {dim} is a prime power but not prime (more complicated no support at the moment)."),
-    ):
-        mutually_unbiased_basis(dim)
+@pytest.mark.parametrize("dim", [4, 8, 9, 16, 25, 27])
+def test_mutually_unbiased_basis_prime_power(dim):
+    """A prime power dimension has a complete set of dim + 1 bases."""
+    mubs = mutually_unbiased_basis(dim)
+    assert len(mubs) == dim * (dim + 1)
+
+    # Overlaps are 0 or 1 within a basis and 1 / dim between bases.
+    overlaps = np.abs(np.conj(mubs) @ np.transpose(mubs)) ** 2
+    same_basis = np.kron(np.eye(dim + 1), np.ones((dim, dim)))
+    np.testing.assert_allclose(overlaps, np.where(same_basis, np.eye(dim * (dim + 1)), 1 / dim), atol=1e-10)
+    assert is_mutually_unbiased_basis(mubs)
 
 
 @pytest.mark.parametrize("dim", [6, 10, 12])
