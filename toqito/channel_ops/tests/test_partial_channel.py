@@ -195,3 +195,11 @@ def test_partial_channel_choi_matches_kraus_on_unequal_subsystems(sys):
         partial_channel(rho, kraus_to_choi(kraus_ops), sys=sys, dim=dim),
         partial_channel(rho, kraus_ops, sys=sys, dim=dim),
     )
+
+
+def test_tuple_dim_matches_list():
+    """A tuple `dim` gives the same result as the list."""
+    rho = np.kron(np.diag([1.0, 0.0]), np.eye(2) / 2)
+    np.testing.assert_allclose(
+        partial_channel(rho, depolarizing(2), 1, (2, 2)), partial_channel(rho, depolarizing(2), 1, [2, 2])
+    )
