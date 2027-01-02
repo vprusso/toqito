@@ -114,8 +114,9 @@ def npa_constraints(
     # Moment matrix (Gamma matrix in [@navascues2008convergent]) with one `referee_dim`-dimensional block per pair of
     # words, generalised to referee systems as in extended nonlocal games [@speelman2016position].
     null_vectors = _zero_event_null_vectors(words, zero_events, zero_pairs, a_out, b_out) if zero_events else None
+    complex_entries = referee_dim > 1 and any(expr.is_complex() for expr in assemblage.values())
     moment_matrix, first_position, moment_constraints = _moment_matrix(
-        words, referee_dim, complex_entries=referee_dim > 1, zero_pairs=zero_pairs, null_vectors=null_vectors
+        words, referee_dim, complex_entries=complex_entries, zero_pairs=zero_pairs, null_vectors=null_vectors
     )
 
     def block(i: int, j: int) -> cvxpy.Expression:

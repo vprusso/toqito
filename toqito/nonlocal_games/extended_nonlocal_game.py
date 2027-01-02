@@ -13,6 +13,7 @@ from toqito.nonlocal_games._common import (
     answer_event_probability,
     check_shape,
     deterministic_answers,
+    is_real_game,
     npa_upper_bound,
     parallel_repetition,
     real_part,
@@ -256,7 +257,7 @@ class ExtendedNonlocalGame:
         dim = self.referee_dim
         alice_out, bob_out, alice_in, bob_in = self.num_alice_out, self.num_bob_out, self.num_alice_in, self.num_bob_in
 
-        real_only = not np.any(np.imag(self.pred_mat)) and not np.any(np.imag(self.prob_mat))
+        real_only = is_real_game(self.prob_mat, self.pred_mat)
         assemblage = Assemblage(dim, alice_out, bob_out, alice_in, bob_in, real_only=real_only)
         k_mat = assemblage.exprs
         p_win = assemblage.linear_functional(self.pred_mat, self.prob_mat)

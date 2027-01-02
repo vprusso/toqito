@@ -586,6 +586,17 @@ def mock_assemblage_setup():
     return _setup
 
 
+@pytest.mark.parametrize("mixed", [False, True])
+def test_referee_moment_matrix_type(mock_assemblage_setup, mixed):
+    """A complex expression anywhere in the assemblage requires complex moments."""
+    assemblage, *_ = mock_assemblage_setup(a_in=2, a_out=2, b_in=1, b_out=2, ref_dim=2)
+    if mixed:
+        assemblage[1, 0] = cvxpy.Variable((4, 4), complex=True)
+    constraints = npa_constraints(assemblage, referee_dim=2)
+    moment_psd = max((c for c in constraints if isinstance(c, cvxpy.PSD)), key=lambda c: c.shape[0])
+    assert moment_psd.is_complex() == mixed
+
+
 def test_npa_constraints_identity_product_branch(mock_assemblage_setup):
     """Test the branch: S_i^dagger S_j = I, but (i,j) != (0,0)."""
     assemblage, _, _, _, _, ref_dim = mock_assemblage_setup(a_in=1, a_out=2, b_in=1, b_out=2, ref_dim=1)

@@ -309,6 +309,11 @@ def answer_event_linear_constraint(
     raise ValueError(f"Constraint operator must be '==', '<=', or '>=', got {op!r}.")
 
 
+def is_real_game(prob_mat: np.ndarray, pred_mat: np.ndarray) -> bool:
+    """Return whether all game coefficients have exactly zero imaginary part."""
+    return not np.any(np.imag(pred_mat)) and not np.any(np.imag(prob_mat))
+
+
 class Assemblage:
     r"""The operator-valued function \(K(a, b \mid x, y)\) of an extended nonlocal game as cvxpy expressions.
 
@@ -432,7 +437,8 @@ def npa_upper_bound(
         solver_params = {"eps": 1e-8, "max_iters": 100_000} if solver == cvxpy.SCS else {}
     referee_dim, _, alice_out, bob_out, alice_in, bob_in = pred_mat.shape
 
-    assemblage = Assemblage(referee_dim, alice_out, bob_out, alice_in, bob_in)
+    real_only = is_real_game(prob_mat, pred_mat)
+    assemblage = Assemblage(referee_dim, alice_out, bob_out, alice_in, bob_in, real_only=real_only)
     # The winning probability is sum_{x, y} pi(x, y) sum_{a, b} <V(a, b | x, y), K(a, b | x, y)>.
     objective = assemblage.linear_functional(pred_mat, prob_mat)
 
