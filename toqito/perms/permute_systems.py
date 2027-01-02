@@ -10,7 +10,7 @@ from scipy import sparse
 def permute_systems(
     input_mat: np.ndarray,
     perm: np.ndarray | list[int],
-    dim: np.ndarray | list[int] | None = None,
+    dim: np.ndarray | list[int] | tuple[int, ...] | None = None,
     row_only: bool = False,
     inv_perm: bool = False,
 ) -> np.ndarray | sparse.csr_array | sparse.csr_matrix:
@@ -149,7 +149,7 @@ def permute_systems(
                 "InvalidDim: Cannot infer equal subsystem dimensions from input_mat. Please provide `dim`."
             )
         dim_arr = np.array([[root] * num_sys for root in roots])
-    elif isinstance(dim, list):
+    elif isinstance(dim, (list, tuple)):
         dim_arr = np.array(dim)
     else:
         dim_arr = dim
