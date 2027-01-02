@@ -156,3 +156,9 @@ def test_realignment_sparse(to_sparse):
     res = realignment(to_sparse(mat), 2)
     assert isinstance(res, np.ndarray)
     np.testing.assert_array_equal(res, realignment(mat, 2))
+
+
+def test_tuple_dim_matches_list():
+    """A tuple `dim` gives the same result as the list."""
+    mat = np.arange(36.0).reshape(6, 6)
+    np.testing.assert_array_equal(realignment(mat, (2, 3)), realignment(mat, [2, 3]))

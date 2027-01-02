@@ -7,7 +7,7 @@ from scipy import sparse
 
 
 def realignment(
-    input_mat: np.ndarray | Expression, dim: int | list[int] | np.ndarray | None = None
+    input_mat: np.ndarray | Expression, dim: int | list[int] | np.ndarray | tuple[int, ...] | None = None
 ) -> np.ndarray | Expression:
     r"""Compute the realignment of a bipartite operator [@lupo2008bipartite].
 
@@ -60,7 +60,7 @@ def realignment(
     if dim is None:
         # One row per matrix side: both row subsystems, then both column subsystems.
         dim_arr = np.array([round_dim, round_dim]).T
-    elif isinstance(dim, list):
+    elif isinstance(dim, (list, tuple)):
         dim_arr = np.array(dim)
     elif isinstance(dim, (int, np.integer)):
         dim_arr = np.array([int(dim), int(dim_mat[0] / dim)])
