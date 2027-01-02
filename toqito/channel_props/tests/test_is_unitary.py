@@ -87,6 +87,8 @@ def test_is_unitary_single_kraus_true():
             ]
         ]
         * 2,
+        # Left and right operators that differ by rounding noise of about 1e-9.
+        [[np.identity(2), np.identity(2) + 1e-9 * np.array([[2j, 3], [-3, 1j]])]],
         # Extra cancelling terms leaving the identity channel.
         [
             [np.identity(2), np.identity(2)],

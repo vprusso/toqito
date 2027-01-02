@@ -83,17 +83,16 @@ def is_unitary(phi: np.ndarray | list[list[np.ndarray]]) -> bool:
             return False
     elif phi:
         left, right, is_cp = normalize_kraus(phi)
-        if is_cp or np.array_equal(left, right):
+        if not is_cp and left[0].shape != right[0].shape:
+            return False
+        if is_cp or np.allclose(left, right):
             # The Kraus operators may include zero or repeated ones, so compare a minimal representation.
             phi = minimal_kraus(left)
+        elif left[0].shape[0] != left[0].shape[1]:
+            return False
         else:
-            # Paired Kraus operators may be rescaled, cancel out, or differ by rounding while still defining a
-            # unitary channel; reduce through the Choi matrix so Kraus and Choi inputs agree.
-            d_out_l, d_in_l = left[0].shape
-            d_out_r, d_in_r = right[0].shape
-            if (d_out_l, d_in_l) != (d_out_r, d_in_r) or d_in_l != d_out_l:
-                return False
-            phi = choi_to_kraus(kraus_to_choi(phi), dim=[d_in_l, d_out_l])
+            # Paired operators can be rescaled or cancel out and still define a unitary channel.
+            phi = choi_to_kraus(kraus_to_choi(phi))
 
     # If there is a unique Kraus operator and it's a unitary matrix then the channel is unitary.
     if len(phi) != 1:
