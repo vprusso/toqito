@@ -5,7 +5,7 @@ import numpy as np
 from toqito.matrix_ops import partial_transpose, to_density_matrix
 
 
-def negativity(rho: np.ndarray, dim: list[int] | int | None = None) -> float | np.floating:
+def negativity(rho: np.ndarray, dim: list[int] | tuple[int, ...] | int | None = None) -> float | np.floating:
     r"""Compute the negativity of a bipartite quantum state [@wikipedianegativity].
 
     The negativity of a subsystem can be defined in terms of a density matrix \(\rho\):
@@ -46,7 +46,7 @@ def negativity(rho: np.ndarray, dim: list[int] | int | None = None) -> float | n
     return (_partial_transpose_trace_norm(rho, dim) - 1) / 2
 
 
-def _partial_transpose_trace_norm(rho: np.ndarray, dim: list[int] | int | None) -> float:
+def _partial_transpose_trace_norm(rho: np.ndarray, dim: list[int] | tuple[int, ...] | int | None) -> float:
     """Compute the trace norm shared by negativity and log-negativity."""
     # Allow the user to input either a pure state vector or a density matrix.
     rho = np.asarray(rho)
@@ -59,7 +59,7 @@ def _partial_transpose_trace_norm(rho: np.ndarray, dim: list[int] | int | None) 
     if dim is None:
         dim = np.array([round_dim])
         dim = dim.T
-    if isinstance(dim, list):
+    if isinstance(dim, (list, tuple)):
         dim = np.array(dim)
 
     # Allow the user to enter a single number for dim.

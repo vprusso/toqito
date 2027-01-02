@@ -83,3 +83,10 @@ def test_pure_state_allocation(monkeypatch):
     vec = np.eye(48).ravel() / np.sqrt(48)
     np.testing.assert_allclose(negativity(vec), 23.5)
     np.testing.assert_allclose(log_negativity(vec), np.log2(48))
+
+
+@pytest.mark.parametrize("func", [negativity, log_negativity])
+@pytest.mark.parametrize("rho", [bell(0), bell(0) @ bell(0).conj().T])
+def test_tuple_dim_matches_list(func, rho):
+    """A tuple `dim` gives the same value as the list."""
+    np.testing.assert_allclose(func(rho, (2, 2)), func(rho, [2, 2]))

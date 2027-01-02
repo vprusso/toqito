@@ -119,3 +119,15 @@ def test_is_product_three_subsystems_entangled_operator():
 def test_is_product_returns_bool(rho, dim):
     """The first entry is a plain bool, as documented."""
     assert type(is_product(rho, dim)[0]) is bool
+
+
+@pytest.mark.parametrize(
+    "rho, dim",
+    [
+        (bell(0) @ bell(0).conj().T, (2, 2)),
+        (np.kron(np.diag([1.0, 0.0]), np.eye(3) / 3), (2, 3)),
+    ],
+)
+def test_tuple_dim_matches_list(rho, dim):
+    """A tuple `dim` gives the same answer as the list."""
+    assert is_product(rho, dim)[0] == is_product(rho, list(dim))[0]
