@@ -6,7 +6,7 @@ from toqito.perms import permute_systems, swap
 from toqito.state_ops import schmidt_decomposition
 
 
-def is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None) -> tuple:
+def is_product(rho: np.ndarray, dim: int | list[int] | tuple[int, ...] | np.ndarray | None = None) -> tuple:
     r"""Determine if a given vector is a product state [@wikipediaseparable].
 
     If the input is deemed to be product, then the product decomposition is also
@@ -56,7 +56,7 @@ def is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None)
     return _is_product(rho, dim)
 
 
-def _is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None) -> tuple:
+def _is_product(rho: np.ndarray, dim: int | list[int] | tuple[int, ...] | np.ndarray | None = None) -> tuple:
     """Determine if input is a product state recursive helper.
 
     Args:
@@ -74,7 +74,7 @@ def _is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None
 
     if dim is None:
         dim = np.round(np.sqrt(rho.size))
-    if isinstance(dim, list):
+    if isinstance(dim, (list, tuple)):
         dim = np.array(dim)
 
     # Allow the user to enter a single number for dim.
@@ -114,7 +114,7 @@ def _is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None
     return ipv, dec
 
 
-def _operator_is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None) -> tuple:
+def _operator_is_product(rho: np.ndarray, dim: int | list[int] | tuple[int, ...] | np.ndarray | None = None) -> tuple:
     r"""Determine if a given matrix is a product operator.
 
     Given an input `rho` provided as a matrix, determine if it is a product
@@ -134,7 +134,7 @@ def _operator_is_product(rho: np.ndarray, dim: int | list[int] | np.ndarray | No
 
         dim = np.array([[sqrt_dim[0], sqrt_dim[0]], [sqrt_dim[1], sqrt_dim[1]]])
 
-    if isinstance(dim, list):
+    if isinstance(dim, (list, tuple)):
         dim = np.array(dim)
 
     # Allow the user to enter a single number for `dim` if `rho` is square.

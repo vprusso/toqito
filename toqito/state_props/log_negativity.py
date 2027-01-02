@@ -5,7 +5,7 @@ import numpy as np
 from toqito.state_props.negativity import _partial_transpose_trace_norm
 
 
-def log_negativity(rho: np.ndarray, dim: list[int] | int | None = None) -> float:
+def log_negativity(rho: np.ndarray, dim: list[int] | tuple[int, ...] | int | None = None) -> float:
     r"""Compute the log-negativity of a bipartite quantum state [@wikipedianegativity].
 
     The log-negativity of a subsystem can be defined in terms of a density matrix \(\rho\):

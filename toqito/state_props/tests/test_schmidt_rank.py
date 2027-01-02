@@ -147,3 +147,10 @@ def test_schmidt_rank_operator_dim_mismatch(dim):
     """Dimensions whose product is not the operator size raise a clear error instead of a failed reshape."""
     with pytest.raises(ValueError, match="product of `dim`"):
         schmidt_rank(np.identity(4), dim)
+
+
+@pytest.mark.parametrize("rho", [bell(0), bell(0) @ bell(0).conj().T, np.kron(np.diag([1.0, 0.0]), np.eye(3) / 3)])
+def test_tuple_dim_matches_list(rho):
+    """A tuple `dim` gives the same Schmidt rank as the list."""
+    dim = (2, 2) if rho.shape[0] == 4 else (2, 3)
+    assert schmidt_rank(rho, dim) == schmidt_rank(rho, list(dim))

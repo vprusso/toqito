@@ -5,7 +5,7 @@ import numpy as np
 from toqito.perms import swap
 
 
-def schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None) -> int | float:
+def schmidt_rank(rho: np.ndarray, dim: int | list[int] | tuple[int, ...] | np.ndarray | None = None) -> int | float:
     r"""Compute the Schmidt rank [@wikipediaschmidt].
 
     For complex Euclidean spaces \(\mathcal{X}\) and \(\mathcal{Y}\), a pure state
@@ -110,7 +110,9 @@ def schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = Non
     return np.linalg.matrix_rank(np.reshape(rho, dim))
 
 
-def _operator_schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | None = None) -> int | float:
+def _operator_schmidt_rank(
+    rho: np.ndarray, dim: int | list[int] | tuple[int, ...] | np.ndarray | None = None
+) -> int | float:
     """Operator Schmidt rank of variable.
 
     If the input is provided as a density operator instead of a vector, compute
@@ -122,7 +124,7 @@ def _operator_schmidt_rank(rho: np.ndarray, dim: int | list[int] | np.ndarray | 
         sqrt_dim = np.round(np.sqrt(dim_x))
         dim = np.array([[sqrt_dim[0], sqrt_dim[0]], [sqrt_dim[1], sqrt_dim[1]]])
 
-    if isinstance(dim, list):
+    if isinstance(dim, (list, tuple)):
         dim = np.array(dim)
 
     if isinstance(dim, (int, np.integer)):
