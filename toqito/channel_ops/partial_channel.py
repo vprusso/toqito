@@ -10,7 +10,7 @@ def partial_channel(
     rho: np.ndarray,
     phi_map: np.ndarray | list[list[np.ndarray]],
     sys: int = 1,
-    dim: list[int] | np.ndarray | None = None,
+    dim: list[int] | np.ndarray | tuple[int, ...] | None = None,
 ) -> np.ndarray:
     r"""Apply channel to a subsystem of an operator [@watrous2018theory].
 
@@ -86,7 +86,7 @@ def partial_channel(
     """
     if dim is None:
         dim = np.round(np.sqrt(list(rho.shape))).conj().T * np.ones(2)
-    if isinstance(dim, list):
+    if isinstance(dim, (list, tuple)):
         dim = np.array(dim)
 
     # Force dim to be a row vector.
