@@ -69,6 +69,59 @@ def test_is_unitary_single_kraus_true():
     np.testing.assert_equal(is_unitary(kraus_ops), True)
 
 
+@pytest.mark.parametrize(
+    "kraus_ops",
+    [
+        # Rescaled left/right pair: (2X) rho (0.5X)* = X rho X*.
+        [[2 * np.array([[0, 1], [1, 0]]), 0.5 * np.array([[0, 1], [1, 0]])]],
+        # Two pairs summing to the identity channel: 0.5(I+X) rho I* + 0.5(I-X) rho I* = rho.
+        [
+            [0.5 * (np.identity(2) + np.array([[0, 1], [1, 0]])), np.identity(2)],
+            [0.5 * (np.identity(2) - np.array([[0, 1], [1, 0]])), np.identity(2)],
+        ],
+        # Repeated unitary pair with rounding noise between left and right operators.
+        [
+            [
+                np.sqrt(0.5) * np.identity(2),
+                np.sqrt(0.5) * (np.identity(2) + 1e-12),
+            ]
+        ]
+        * 2,
+        # Left and right operators that differ by rounding noise of about 1e-9.
+        [[np.identity(2), np.identity(2) + 1e-9 * np.array([[2j, 3], [-3, 1j]])]],
+        # Extra cancelling terms leaving the identity channel.
+        [
+            [np.identity(2), np.identity(2)],
+            [np.array([[0, 1], [1, 0]]), np.array([[0, 1], [1, 0]])],
+            [np.array([[0, 1], [1, 0]]), -np.array([[0, 1], [1, 0]])],
+        ],
+    ],
+)
+def test_is_unitary_equivalent_paired_kraus_true(kraus_ops):
+    """Verify paired Kraus representations of unitary channels match the Choi result."""
+    np.testing.assert_equal(is_unitary(kraus_ops), True)
+
+
+@pytest.mark.parametrize(
+    "kraus_ops",
+    [
+        # Non-Hermitian-preserving scalar phase: Phi(rho) = -i rho.
+        [[np.identity(2), 1j * np.identity(2)]],
+        # Negative identity map: Phi(rho) = -rho.
+        [[np.identity(2), -np.identity(2)]],
+        # Cancelling zero map: Phi(rho) = 0.
+        [[np.identity(2), np.identity(2)], [np.identity(2), -np.identity(2)]],
+        # Rectangular paired Kraus operators.
+        [[np.array([[1, 0], [0, 1], [0, 0]]), np.array([[1, 0], [0, 1], [0, 0]]) * 2]],
+        # Mismatched left/right operator shapes.
+        [[np.identity(2), np.identity(3)]],
+    ],
+)
+def test_is_unitary_paired_kraus_false(kraus_ops):
+    """Verify non-unitary paired Kraus representations return False."""
+    np.testing.assert_equal(is_unitary(kraus_ops), False)
+
+
 def test_is_unitary_no_kraus_operators_false():
     """Verify that an empty list of Kraus operators is not a unitary channel."""
     np.testing.assert_equal(is_unitary([]), False)

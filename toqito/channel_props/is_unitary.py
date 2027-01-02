@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from toqito.channel_ops import choi_to_kraus
+from toqito.channel_ops import choi_to_kraus, kraus_to_choi
 from toqito.channel_props._kraus_format import minimal_kraus, normalize_kraus
 from toqito.matrix_props import is_unitary as is_unitary_matrix
 
@@ -82,10 +82,17 @@ def is_unitary(phi: np.ndarray | list[list[np.ndarray]]) -> bool:
             # non squares or their dimensions are not equal. Hence the channel is not unitary.
             return False
     elif phi:
-        left, right, _ = normalize_kraus(phi)
-        if np.array_equal(left, right):
+        left, right, is_cp = normalize_kraus(phi)
+        if not is_cp and left[0].shape != right[0].shape:
+            return False
+        if is_cp or np.allclose(left, right):
             # The Kraus operators may include zero or repeated ones, so compare a minimal representation.
             phi = minimal_kraus(left)
+        elif left[0].shape[0] != left[0].shape[1]:
+            return False
+        else:
+            # Paired operators can be rescaled or cancel out and still define a unitary channel.
+            phi = choi_to_kraus(kraus_to_choi(phi))
 
     # If there is a unique Kraus operator and it's a unitary matrix then the channel is unitary.
     if len(phi) != 1:
