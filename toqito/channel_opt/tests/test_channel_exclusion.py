@@ -227,3 +227,40 @@ def test_channel_exclusion_operators_attain_value_for_complex_channels(primal_du
     value, operators = channel_exclusion(channels, probs=probs, primal_dual=primal_dual)
     attained = sum(p * np.trace(np.array(op) @ choi).real for p, op, choi in zip(probs, operators, channels))
     np.testing.assert_allclose(attained, value, atol=1e-5)
+
+
+def test_unambiguous_exclusion_identity_and_phase_gate():
+    """Identity and S are not perfectly distinguishable; the best inconclusive probability is 1/sqrt(2)."""
+    s_gate = np.diag([1, 1j])
+    value, operators = channel_exclusion([[np.eye(2)], [s_gate]], strategy="unambiguous", primal_dual="primal")
+    np.testing.assert_allclose(value, 1 / np.sqrt(2), atol=1e-6)
+    chois = [kraus_to_choi([np.eye(2)]), kraus_to_choi([s_gate])]
+    for choi, w_op in zip(chois, operators[:2]):
+        assert abs(np.trace(choi @ w_op)) < 1e-6
+
+
+def test_unambiguous_exclusion_amplitude_damping():
+    """The value equals the inconclusive probability of the returned operators."""
+    chois = [kraus_to_choi(amplitude_damping(gamma, return_kraus_ops=True)) for gamma in (0.3, 0.7)]
+    value, operators = channel_exclusion(chois, strategy="unambiguous", primal_dual="primal")
+    expected = 0.5 * sum(np.real(np.trace(choi @ operators[-1])) for choi in chois)
+    np.testing.assert_allclose(value, expected, atol=1e-6)
+    assert 0 < value < 1
+
+
+def test_unambiguous_exclusion_choi_hermitian_up_to_rounding():
+    """Choi matrices from complex unitaries are Hermitian only up to rounding; the objective must stay real."""
+    theta = 0.3
+    unitary = np.array([[np.cos(theta), -np.exp(0.2j) * np.sin(theta)], [np.exp(-0.2j) * np.sin(theta), np.cos(theta)]])
+    choi = kraus_to_choi([unitary @ np.diag([1, np.exp(0.7j)])])
+    value, _ = channel_exclusion([choi, kraus_to_choi([np.eye(2)])], strategy="unambiguous", primal_dual="primal")
+    assert 0 <= value <= 1
+
+
+def test_unambiguous_exclusion_full_rank_choi_returns_matrices():
+    """A full-rank Choi matrix has no kernel; its operator must still be a zero matrix of full size."""
+    chois = [kraus_to_choi([np.eye(2)]), depolarizing(2, 0.5)]
+    value, operators = channel_exclusion(chois, strategy="unambiguous", primal_dual="primal")
+    np.testing.assert_allclose(value, 0.8125, atol=1e-6)
+    assert [op.shape for op in operators] == [(4, 4)] * 3
+    np.testing.assert_allclose(operators[1], np.zeros((4, 4)), atol=1e-12)
