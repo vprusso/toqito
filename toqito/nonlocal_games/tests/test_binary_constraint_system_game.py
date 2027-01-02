@@ -181,6 +181,22 @@ def test_hypergraph_system_with_nontrivial_j():
             4,
             False,
         ),
+        (
+            np.array(
+                [
+                    [1, 1, 0, 0, 1, 1, 0],
+                    [1, 1, 1, 0, 1, 1, 1],
+                    [0, 1, 0, 1, 0, 1, 0],
+                    [1, 0, 0, 1, 1, 0, 1],
+                    [1, 0, 1, 1, 1, 1, 1],
+                    [1, 1, 1, 1, 0, 1, 1],
+                ]
+            ),
+            np.array([1, 1, 1, 0, 0, 0]),
+            4,
+            False,
+        ),
+        (np.zeros((0, 0), dtype=int), np.zeros(0, dtype=int), 2, False),
     ],
 )
 def test_solution_group_enumeration(M, b, expected_order, expected_j_trivial):
