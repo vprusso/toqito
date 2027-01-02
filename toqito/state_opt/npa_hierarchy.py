@@ -91,11 +91,6 @@ def npa_constraints(
         A list of cvxpy constraints.
 
     """
-    return _npa_constraints(assemblage, k, referee_dim, no_signaling, normalize, zero_events)
-
-
-def _npa_constraints(assemblage, k, referee_dim, no_signaling, normalize=True, zero_events=None, imag_assemblage=None):
-    """Build the hierarchy, optionally with separate real and imaginary assemblage expressions."""
     a_out, a_in, b_out, b_in = _get_nonlocal_game_params(assemblage, referee_dim)
 
     words = _gen_words(k, a_out, a_in, b_out, b_in)
@@ -118,32 +113,11 @@ def _npa_constraints(assemblage, k, referee_dim, no_signaling, normalize=True, z
 
     # Moment matrix (Gamma matrix in [@navascues2008convergent]) with one `referee_dim`-dimensional block per pair of
     # words, generalised to referee systems as in extended nonlocal games [@speelman2016position].
-    # Sums of blocks over one player's answers are matrix products: `sum_a @ K_xy` is the row of blocks
-    # sum_a K_xy(a, b) and `K_xy @ sum_b.T` the column of blocks sum_b K_xy(a, b).
-    sum_a = np.kron(np.ones((1, a_out)), np.eye(referee_dim))
-    sum_b = np.kron(np.ones((1, b_out)), np.eye(referee_dim))
-
-    if imag_assemblage:
-        matrix, imag, first_position, constraints = _moment_matrix_parts(words, referee_dim, complex_entries=True)
-        constraints.append(_real_embedding(matrix, imag) >> 0)
-        constraints += _moment_equalities(
-            imag_assemblage, imag, first_position, referee_dim, sum_a, sum_b, normalize=False
-        )
-    else:
-        null_vectors = _zero_event_null_vectors(words, zero_events, zero_pairs, a_out, b_out) if zero_events else None
-        complex_entries = referee_dim > 1 and any(expr.is_complex() for expr in assemblage.values())
-        matrix, first_position, constraints = _moment_matrix(
-            words, referee_dim, complex_entries=complex_entries, zero_pairs=zero_pairs, null_vectors=null_vectors
-        )
-    constraints += _moment_equalities(assemblage, matrix, first_position, referee_dim, sum_a, sum_b, normalize)
-    constraints += _assemblage_constraints(assemblage, imag_assemblage, referee_dim, sum_a, sum_b, no_signaling)
-    for a, b, x, y in zero_events or []:
-        constraints.append(assemblage[x, y][a, b] == 0)
-    return constraints
-
-
-def _moment_equalities(assemblage, moment_matrix, first_position, referee_dim, sum_a, sum_b, normalize):
-    """Match moments to one component of the assemblage, including the referee state."""
+    null_vectors = _zero_event_null_vectors(words, zero_events, zero_pairs, a_out, b_out) if zero_events else None
+    complex_entries = referee_dim > 1 and any(expr.is_complex() for expr in assemblage.values())
+    moment_matrix, first_position, moment_constraints = _moment_matrix(
+        words, referee_dim, complex_entries=complex_entries, zero_pairs=zero_pairs, null_vectors=null_vectors
+    )
 
     def block(i: int, j: int) -> cvxpy.Expression:
         return moment_matrix[i * referee_dim : (i + 1) * referee_dim, j * referee_dim : (j + 1) * referee_dim]
@@ -151,9 +125,14 @@ def _moment_equalities(assemblage, moment_matrix, first_position, referee_dim, s
     def assemblage_block(x: int, y: int, a: int, b: int) -> cvxpy.Expression:
         return assemblage[x, y][a * referee_dim : (a + 1) * referee_dim, b * referee_dim : (b + 1) * referee_dim]
 
+    # Sums of blocks over one player's answers are matrix products: `sum_a @ K_xy` is the row of blocks
+    # sum_a K_xy(a, b) and `K_xy @ sum_b.T` the column of blocks sum_b K_xy(a, b).
+    sum_a = np.kron(np.ones((1, a_out)), np.eye(referee_dim))
+    sum_b = np.kron(np.ones((1, b_out)), np.eye(referee_dim))
+
     # The referee's effective state is the block of the identity word.
     rho_referee = block(*first_position[(IDENTITY_SYMBOL,)])
-    constraints = []
+    constraints = list(moment_constraints)
     if normalize:
         constraints.append(cvxpy.trace(rho_referee) == 1)
 
@@ -174,38 +153,26 @@ def _moment_equalities(assemblage, moment_matrix, first_position, referee_dim, s
             continue
         constraints.append(block(i, j) == target)
 
-    for matrix in assemblage.values():
-        constraints.append(sum_a @ matrix @ sum_b.T == rho_referee)
-    return constraints
+    # Constraints on the assemblage itself: positivity of every block and normalisation to the referee's state.
+    for x in range(a_in):
+        for y in range(b_in):
+            if referee_dim == 1:
+                constraints.append(assemblage[x, y] >= 0)
+            else:
+                constraints += [assemblage_block(x, y, a, b) >> 0 for a in range(a_out) for b in range(b_out)]
+            constraints.append(sum_a @ assemblage[x, y] @ sum_b.T == rho_referee)
+    for a, b, x, y in zero_events or []:
+        constraints.append(assemblage_block(x, y, a, b) == 0)
 
-
-def _real_embedding(real: cvxpy.Expression, imag: cvxpy.Expression) -> cvxpy.Expression:
-    """Return a real matrix that is positive semidefinite exactly when real + i imag is."""
-    return cvxpy.bmat([[real, -imag], [imag, real]])
-
-
-def _assemblage_constraints(assemblage, imag_assemblage, dim, sum_a, sum_b, no_signaling):
-    """Impose block positivity and, when requested, equality of each component's marginals."""
-    a_out, a_in, b_out, b_in = _get_nonlocal_game_params(assemblage, dim)
-    constraints = []
-    for key, matrix in assemblage.items():
-        if dim == 1:
-            constraints.append(matrix >= 0)
-            continue
-        for a, b in product(range(a_out), range(b_out)):
-            index = (slice(a * dim, (a + 1) * dim), slice(b * dim, (b + 1) * dim))
-            block = matrix[index]
-            if imag_assemblage:
-                block = _real_embedding(block, imag_assemblage[key][index])
-            constraints.append(block >> 0)
     if no_signaling:
-        for part in (assemblage, imag_assemblage) if imag_assemblage else (assemblage,):
-            for y in range(b_in):
-                reference = sum_a @ part[0, y]
-                constraints += [sum_a @ part[x, y] == reference for x in range(1, a_in)]
-            for x in range(a_in):
-                reference = part[x, 0] @ sum_b.T
-                constraints += [part[x, y] @ sum_b.T == reference for y in range(1, b_in)]
+        # Bob's marginal sum_a K_xy(a, b) must not depend on x, and Alice's sum_b K_xy(a, b) must not depend on y.
+        for y in range(b_in):
+            reference = sum_a @ assemblage[0, y]
+            constraints += [sum_a @ assemblage[x, y] == reference for x in range(1, a_in)]
+        for x in range(a_in):
+            reference = assemblage[x, 0] @ sum_b.T
+            constraints += [assemblage[x, y] @ sum_b.T == reference for y in range(1, b_in)]
+
     return constraints
 
 
@@ -425,18 +392,6 @@ def _moment_matrix(
     Returns the matrix expression, for every reduced word the first ``(i, j)`` block at which it appears, and the
     list of constraints to impose.
     """
-    matrix, imaginary, first_position, constraints = _moment_matrix_parts(
-        words, referee_dim, complex_entries, zero_pairs, null_vectors
-    )
-    if imaginary is not None:
-        matrix = matrix + 1j * imaginary
-    if null_vectors is None:
-        constraints.append(matrix >> 0)
-    return matrix, first_position, constraints
-
-
-def _moment_matrix_parts(words, referee_dim, complex_entries, zero_pairs=frozenset(), null_vectors=None):
-    """Build the two sparse components before choosing a PSD representation, reducing null directions if given."""
     n = len(words)
     dim = referee_dim
 
@@ -633,13 +588,12 @@ def _moment_matrix_parts(words, referee_dim, complex_entries, zero_pairs=frozens
     real_part = cvxpy.Variable(re_total, name="moments")
     moment_matrix = cvxpy.reshape(real_map @ real_part, (size, size), order="C")
     constraints = []
-    imaginary = None
     if im_total:
         imag_map = scipy.sparse.csc_matrix((imag_signs, (imag_rows, imag_cols)), shape=(size * size, im_total))
         imag_part = cvxpy.Variable(im_total, name="moments_imag")
-        imaginary = cvxpy.reshape(imag_map @ imag_part, (size, size), order="C")
+        moment_matrix = moment_matrix + 1j * cvxpy.reshape(imag_map @ imag_part, (size, size), order="C")
     if null_vectors is None:
-        return moment_matrix, imaginary, first_position, constraints
+        return moment_matrix, first_position, [moment_matrix >> 0]
     # Delete one coordinate per null direction, chosen so that the deleted rows of `null_vectors` are independent;
     # the remaining coordinates together with the null directions then span the whole space. The principal submatrix
     # is assembled from the rows of the sparse maps directly rather than by multiplying the matrix expression.
@@ -656,7 +610,7 @@ def _moment_matrix_parts(words, referee_dim, complex_entries, zero_pairs=frozens
     constraints.append(_independent_rows(scipy.sparse.csr_matrix(annihilator @ real_map)) @ real_part == 0)
     if im_total:
         constraints.append(_independent_rows(scipy.sparse.csr_matrix(annihilator @ imag_map)) @ imag_part == 0)
-    return moment_matrix, imaginary, first_position, constraints
+    return moment_matrix, first_position, constraints
 
 
 def _independent_rows(matrix: scipy.sparse.csr_matrix, tol: float = 1e-9) -> scipy.sparse.csr_matrix:

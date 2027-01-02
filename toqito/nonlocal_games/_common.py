@@ -15,7 +15,7 @@ import scipy.sparse
 from toqito.matrix_ops import tensor
 from toqito.matrix_ops._sdp import solve_sdp
 from toqito.rand import random_povm, random_unitary
-from toqito.state_opt.npa_hierarchy import _npa_constraints
+from toqito.state_opt.npa_hierarchy import npa_constraints
 
 AnswerEventConstraint: TypeAlias = tuple[
     dict[tuple[int, int, int, int], float] | np.ndarray,
@@ -323,7 +323,6 @@ class Assemblage:
     therefore Hermitian by construction, and the block matrices, their slices and linear functionals of them all
     have small expression trees, which keeps cvxpy's canonicalisation cheap when there are hundreds of blocks.
 
-    ``exprs`` and ``imag_exprs`` hold the real and imaginary parts separately, with the latter empty for real blocks.
     Without a referee (``dim == 1``) the blocks are real scalars and ``exprs[x, y]`` is a plain real variable of
     shape ``(num_alice_out, num_bob_out)``.
     """
@@ -346,7 +345,7 @@ class Assemblage:
         self.shape = (referee_dim, referee_dim, alice_out, bob_out, alice_in, bob_in)
         dim = referee_dim
         self.exprs: dict[tuple[int, int], cvxpy.Expression] = {}
-        self.imag_exprs: dict[tuple[int, int], cvxpy.Expression] = {}
+        self._real_only = real_only
         if dim == 1:
             for x in range(alice_in):
                 for y in range(bob_in):
@@ -382,7 +381,7 @@ class Assemblage:
         for key in self._real:
             self.exprs[key] = cvxpy.reshape(self._real_map @ self._real[key], matrix_shape, order="C")
             if not real_only:
-                self.imag_exprs[key] = cvxpy.reshape(self._imag_map @ self._imag[key], matrix_shape, order="C")
+                self.exprs[key] += 1j * cvxpy.reshape(self._imag_map @ self._imag[key], matrix_shape, order="C")
 
     def linear_functional(self, weights: np.ndarray, prob_mat: np.ndarray) -> cvxpy.Expression:
         r"""Return \(\sum_{x,y} \pi(x,y) \sum_{a,b} \langle W(a,b \mid x,y), K(a,b \mid x,y) \rangle\).
@@ -404,7 +403,7 @@ class Assemblage:
             # <W, K> = sum conj(W) K, whose real part pairs Re(W) with the real parts and Im(W) with the imaginary.
             real_coeffs = self._real_map.T @ block_matrix.real.ravel()
             total = total + real_coeffs @ real_var
-            if self.imag_exprs:
+            if not self._real_only:
                 imag_coeffs = self._imag_map.T @ block_matrix.imag.ravel()
                 total = total + imag_coeffs @ self._imag[x, y]
         return total
@@ -414,13 +413,7 @@ class Assemblage:
         referee_dim, _, alice_out, bob_out, alice_in, bob_in = self.shape
         optimum = np.zeros(self.shape, dtype=complex)
         for (x, y), expr in self.exprs.items():
-            matrix = expr.value
-            assert matrix is not None
-            if self.imag_exprs:
-                imaginary = self.imag_exprs[x, y].value
-                assert imaginary is not None
-                matrix = matrix + 1j * imaginary
-            optimum[:, :, :, :, x, y] = matrix.reshape(alice_out, referee_dim, bob_out, referee_dim).transpose(
+            optimum[:, :, :, :, x, y] = expr.value.reshape(alice_out, referee_dim, bob_out, referee_dim).transpose(
                 1, 3, 0, 2
             )
         return optimum
@@ -444,13 +437,12 @@ def npa_upper_bound(
         solver_params = {"eps": 1e-8, "max_iters": 100_000} if solver == cvxpy.SCS else {}
     referee_dim, _, alice_out, bob_out, alice_in, bob_in = pred_mat.shape
 
-    assemblage = Assemblage(
-        referee_dim, alice_out, bob_out, alice_in, bob_in, real_only=is_real_game(prob_mat, pred_mat)
-    )
+    real_only = is_real_game(prob_mat, pred_mat)
+    assemblage = Assemblage(referee_dim, alice_out, bob_out, alice_in, bob_in, real_only=real_only)
     # The winning probability is sum_{x, y} pi(x, y) sum_{a, b} <V(a, b | x, y), K(a, b | x, y)>.
     objective = assemblage.linear_functional(pred_mat, prob_mat)
 
-    cons = _npa_constraints(assemblage.exprs, k, referee_dim, no_signaling, imag_assemblage=assemblage.imag_exprs)
+    cons = npa_constraints(assemblage.exprs, k, referee_dim=referee_dim, no_signaling=no_signaling)
     for constraint in constraints or []:
         cons.append(
             answer_event_linear_constraint(

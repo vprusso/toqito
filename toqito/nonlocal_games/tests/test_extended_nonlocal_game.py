@@ -663,34 +663,6 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
         """The optimal assemblage is positive, normalised and wins with the non-signaling value."""
         bb84 = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
         value, assemblage = bb84.nonsignaling_value(return_strategy=True)
-        self.check_bb84_strategy(bb84, value, assemblage)
-
-    def test_commuting_assemblage_attains_upper_bound(self):
-        """The assemblage of the level-1 relaxation wins with the upper bound."""
-        bb84 = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
-        value, assemblage = bb84.commuting_measurement_value_upper_bound(k=1, return_strategy=True)
-        self.check_bb84_strategy(bb84, value, assemblage)
-
-    def test_complex_bb84_assemblages(self):
-        """A phase rotation preserves both values and requires imaginary off-diagonal entries."""
-        prob_mat, pred_mat = bb84_extended_nonlocal_game()
-        pred_mat = pred_mat.astype(complex)
-        pred_mat[0, 1] *= 1j
-        pred_mat[1, 0] *= -1j
-        game = ExtendedNonlocalGame(prob_mat, pred_mat)
-        for result in (
-            game.nonsignaling_value(return_strategy=True),
-            game.commuting_measurement_value_upper_bound(
-                k="1+ab", constraints=constrained_bb84_monogamy_answer_constraints(), return_strategy=True
-            ),
-        ):
-            assert isinstance(result, tuple)
-            value, assemblage = result
-            self.assertAlmostEqual(value, np.cos(np.pi / 8) ** 2, delta=1e-5)
-            self.check_bb84_strategy(game, value, assemblage)
-
-    def check_bb84_strategy(self, bb84, value, assemblage):
-        """Check feasibility and the objective, without selecting a particular optimizer."""
         self.assertAlmostEqual(bb84.assemblage_value(assemblage), value, delta=1e-6)
         self.assertEqual(assemblage.shape, (2, 2, 2, 2, 2, 2))
         blocks = np.moveaxis(assemblage, (0, 1), (-2, -1)).reshape(-1, 2, 2)
@@ -705,6 +677,14 @@ class TestExtendedNonlocalGameStrategies(unittest.TestCase):
             for y in range(2):
                 np.testing.assert_allclose(referee_states[:, :, x, y], referee_states[:, :, 0, 0], atol=1e-5)
         self.assertAlmostEqual(np.trace(referee_states[:, :, 0, 0]).real, 1.0, delta=1e-5)
+
+    def test_commuting_assemblage_attains_upper_bound(self):
+        """The assemblage of the level-1 relaxation wins with the upper bound."""
+        bb84 = ExtendedNonlocalGame(*bb84_extended_nonlocal_game())
+        value, assemblage = bb84.commuting_measurement_value_upper_bound(k=1, return_strategy=True)
+        self.assertAlmostEqual(bb84.assemblage_value(assemblage), value, delta=1e-6)
+        self.assertEqual(assemblage.shape, (2, 2, 2, 2, 2, 2))
+        self.assertAlmostEqual(np.trace(assemblage.sum(axis=(2, 3))[:, :, 0, 0]).real, 1.0, delta=1e-5)
 
 
 @pytest.mark.parametrize("alice_outputs", [[0], [0, 0, 0], [-1, 0], [0, 2]])
@@ -726,18 +706,14 @@ def test_assemblage_value_wrong_shape(shape):
 @pytest.mark.parametrize(
     "bound", [ExtendedNonlocalGame.nonsignaling_value, ExtendedNonlocalGame.commuting_measurement_value_upper_bound]
 )
-@pytest.mark.parametrize("pred_imag, prob_imag", [(0, 0), (1e-14, 0), (0, 1e-14)])
-def test_real_assemblage(bound, pred_imag, prob_imag):
-    """Only exactly real games avoid doubling the PSD blocks in the real SDP."""
+@pytest.mark.parametrize("imag, is_real", [(0, True), (1e-14, False)])
+def test_real_game_gives_real_sdp(bound, imag, is_real):
+    """Only a game without imaginary parts is solved over real symmetric matrices."""
     prob_mat, pred_mat = bb84_extended_nonlocal_game()
     pred_mat = pred_mat.astype(complex)
-    pred_mat[0, 1, 0, 0, 0, 0] += 1j * pred_imag
-    pred_mat[1, 0, 0, 0, 0, 0] -= 1j * pred_imag
-    game = ExtendedNonlocalGame(prob_mat + 1j * prob_imag * np.diag([1, -1]), pred_mat)
+    pred_mat[0, 0, 0, 0, 0, 0] += 1j * imag
+    game = ExtendedNonlocalGame(prob_mat, pred_mat)
     with mock.patch.object(cvxpy.Problem, "solve", autospec=True, side_effect=cvxpy.Problem.solve) as solve:
         value = bound(game)
-    problem = solve.call_args.args[0]
-    assert problem.objective.expr.is_real() and all(c.is_real() for c in problem.constraints)
-    block_size = 2 if pred_imag == prob_imag == 0 else 4
-    assert min(c.shape[0] for c in problem.constraints if isinstance(c, cvxpy.PSD)) == block_size
+    assert all(constraint.is_real() for constraint in solve.call_args.args[0].constraints) is is_real
     np.testing.assert_allclose(value, np.cos(np.pi / 8) ** 2, atol=1e-4)

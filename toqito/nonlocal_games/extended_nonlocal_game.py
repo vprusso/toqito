@@ -16,11 +16,11 @@ from toqito.nonlocal_games._common import (
     is_real_game,
     npa_upper_bound,
     parallel_repetition,
+    real_part,
     seesaw,
     validate_game,
 )
 from toqito.nonlocal_games.nonlocal_game import QuantumStrategy, _check_strategy_shape, _strategy_from_seesaw
-from toqito.state_opt.npa_hierarchy import _assemblage_constraints
 
 __all__ = ["AnswerEventConstraint", "ExtendedNonlocalGame"]
 
@@ -267,8 +267,23 @@ class ExtendedNonlocalGame:
         sum_a = np.kron(np.ones((1, alice_out)), np.eye(dim))
         sum_b = np.kron(np.ones((1, bob_out)), np.eye(dim))
 
-        constraints = _assemblage_constraints(k_mat, assemblage.imag_exprs, dim, sum_a, sum_b, no_signaling=True)
-        normalization = cvxpy.sum(k_mat[0, 0]) if dim == 1 else cvxpy.trace(sum_a @ k_mat[0, 0] @ sum_b.T)
+        constraints = [
+            k_mat[x, y][a * dim : (a + 1) * dim, b * dim : (b + 1) * dim] >> 0
+            for x in range(alice_in)
+            for y in range(bob_in)
+            for a in range(alice_out)
+            for b in range(bob_out)
+        ]
+        # The non-signaling conditions: Bob's marginal does not depend on x and Alice's does not depend on y. They
+        # make the sum of all blocks, the referee's reduced state tau, the same for every question pair.
+        for y in range(bob_in):
+            reference = sum_a @ k_mat[0, y]
+            constraints += [sum_a @ k_mat[x, y] == reference for x in range(1, alice_in)]
+        for x in range(alice_in):
+            reference = k_mat[x, 0] @ sum_b.T
+            constraints += [k_mat[x, y] @ sum_b.T == reference for y in range(1, bob_in)]
+        # For a scalar referee, tracing the real matrix product can itself create a real atom in cvxpy.
+        normalization = cvxpy.sum(k_mat[0, 0]) if dim == 1 else real_part(cvxpy.trace(sum_a @ k_mat[0, 0] @ sum_b.T))
         constraints.append(normalization == 1)
 
         problem = cvxpy.Problem(cvxpy.Maximize(p_win), constraints)
