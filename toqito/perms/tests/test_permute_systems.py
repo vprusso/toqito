@@ -240,3 +240,9 @@ def test_permute_systems_dim_count_mismatch(input_mat):
     """More subsystems in dim than in perm raises a clear error instead of numpy's "axes don't match array"."""
     with pytest.raises(ValueError, match="subsystems but `perm` has"):
         permute_systems(input_mat, [1, 0], [2, 2, 2])
+
+
+def test_tuple_dim_matches_list():
+    """A tuple `dim` gives the same result as the list."""
+    mat = np.arange(36.0).reshape(6, 6)
+    np.testing.assert_array_equal(permute_systems(mat, [1, 0], (2, 3)), permute_systems(mat, [1, 0], [2, 3]))
