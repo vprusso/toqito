@@ -243,6 +243,8 @@ def state_distinguishability(
     n = len(vectors)
     probs = [1 / n] * n if probs is None else probs
     dim = calculate_vector_matrix_dimension(vectors[0])
+    # PICOS rejects single-precision arrays.
+    vectors = [vector.astype(np.result_type(vector, float)) for vector in vectors]
 
     if len(probs) != n:
         raise ValueError(f"The number of probabilities ({len(probs)}) must equal the number of states ({n}).")
