@@ -240,7 +240,7 @@ def test_unambiguous_exclusion_identity_and_phase_gate():
 
 
 def test_unambiguous_exclusion_amplitude_damping():
-    """The solver used to stop with no strictly feasible point for this pair."""
+    """The value equals the inconclusive probability of the returned operators."""
     chois = [kraus_to_choi(amplitude_damping(gamma, return_kraus_ops=True)) for gamma in (0.3, 0.7)]
     value, operators = channel_exclusion(chois, strategy="unambiguous", primal_dual="primal")
     expected = 0.5 * sum(np.real(np.trace(choi @ operators[-1])) for choi in chois)
