@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../../figures/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -69,7 +69,7 @@
     
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -11131,83 +11131,83 @@ This is the form consumed by <code>NonlocalGame.from_bcs_game</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/nonlocal_games/binary_constraint_system_game.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-0-10">10</a></span>
-<span class="normal"><a href="#__codelineno-0-11">11</a></span>
-<span class="normal"><a href="#__codelineno-0-12">12</a></span>
-<span class="normal"><a href="#__codelineno-0-13">13</a></span>
-<span class="normal"><a href="#__codelineno-0-14">14</a></span>
-<span class="normal"><a href="#__codelineno-0-15">15</a></span>
-<span class="normal"><a href="#__codelineno-0-16">16</a></span>
-<span class="normal"><a href="#__codelineno-0-17">17</a></span>
-<span class="normal"><a href="#__codelineno-0-18">18</a></span>
-<span class="normal"><a href="#__codelineno-0-19">19</a></span>
-<span class="normal"><a href="#__codelineno-0-20">20</a></span>
-<span class="normal"><a href="#__codelineno-0-21">21</a></span>
-<span class="normal"><a href="#__codelineno-0-22">22</a></span>
-<span class="normal"><a href="#__codelineno-0-23">23</a></span>
-<span class="normal"><a href="#__codelineno-0-24">24</a></span>
-<span class="normal"><a href="#__codelineno-0-25">25</a></span>
-<span class="normal"><a href="#__codelineno-0-26">26</a></span>
-<span class="normal"><a href="#__codelineno-0-27">27</a></span>
-<span class="normal"><a href="#__codelineno-0-28">28</a></span>
-<span class="normal"><a href="#__codelineno-0-29">29</a></span>
-<span class="normal"><a href="#__codelineno-0-30">30</a></span>
-<span class="normal"><a href="#__codelineno-0-31">31</a></span>
-<span class="normal"><a href="#__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#__codelineno-0-36">36</a></span>
-<span class="normal"><a href="#__codelineno-0-37">37</a></span>
-<span class="normal"><a href="#__codelineno-0-38">38</a></span>
-<span class="normal"><a href="#__codelineno-0-39">39</a></span>
-<span class="normal"><a href="#__codelineno-0-40">40</a></span>
-<span class="normal"><a href="#__codelineno-0-41">41</a></span>
-<span class="normal"><a href="#__codelineno-0-42">42</a></span>
-<span class="normal"><a href="#__codelineno-0-43">43</a></span>
-<span class="normal"><a href="#__codelineno-0-44">44</a></span>
-<span class="normal"><a href="#__codelineno-0-45">45</a></span>
-<span class="normal"><a href="#__codelineno-0-46">46</a></span>
-<span class="normal"><a href="#__codelineno-0-47">47</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">create_bcs_constraints</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Build the truth-table constraints of a parity binary constraint system (BCS).</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="sd">    Row ``i`` of the binary matrix ``M``, together with the bit ``b[i]``, encodes the parity constraint</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    \[</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">        \sum_{j : M_{ij} = 1} x_j = b_i \pmod 2</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    \]</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    on the binary variables \(x_1, \ldots, x_n\). This function returns that constraint as a 0/1 array of shape</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    ``(2,) * n`` whose entry at index ``(x_1, ..., x_n)`` is 1 exactly when the assignment satisfies the constraint.</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">    This is the form consumed by `NonlocalGame.from_bcs_game`.</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        M: A binary matrix of shape ``(m, n)``. Row ``i`` lists the variables appearing in constraint ``i``.</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">        b: A binary vector of length ``m`` giving the parity of each constraint.</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        A list of ``m`` arrays of shape ``(2,) * n``, one truth table per constraint.</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        from toqito.nonlocal_games.binary_constraint_system_game import create_bcs_constraints</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">        M = np.array([[1, 1], [1, 1]], dtype=int)</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        b = np.array([0, 1], dtype=int)</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        constraints = create_bcs_constraints(M, b)</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        print(constraints[0])</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a>    <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a>    <span class="n">_</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">shape</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a>    <span class="c1"># Column `k` of `assignments` is the binary assignment with flat index `k` in the C-order layout of `(2,) * n`.</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a>    <span class="n">assignments</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">indices</span><span class="p">((</span><span class="mi">2</span><span class="p">,)</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a>    <span class="n">parities</span> <span class="o">=</span> <span class="p">(</span><span class="n">M</span> <span class="o">@</span> <span class="n">assignments</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a>    <span class="k">return</span> <span class="p">[(</span><span class="n">parity</span> <span class="o">==</span> <span class="n">bit</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="mi">2</span><span class="p">,)</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">parity</span><span class="p">,</span> <span class="n">bit</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">parities</span><span class="p">,</span> <span class="n">b</span><span class="p">)]</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-9"> 9</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-10">10</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-11">11</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-12">12</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-13">13</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-14">14</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-15">15</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-16">16</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-17">17</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-18">18</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-19">19</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-20">20</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-21">21</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-22">22</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-23">23</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-24">24</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-25">25</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-26">26</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-27">27</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-28">28</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-29">29</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-30">30</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-31">31</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-32">32</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-33">33</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-34">34</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-35">35</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-36">36</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-43">43</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-44">44</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-45">45</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-46">46</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-47">47</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-9" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">create_bcs_constraints</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-10" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-10"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Build the truth-table constraints of a parity binary constraint system (BCS).</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-11" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-11"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-12" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-12"></a><span class="sd">    Row ``i`` of the binary matrix ``M``, together with the bit ``b[i]``, encodes the parity constraint</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-13" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-13"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-14" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-14"></a><span class="sd">    \[</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-15" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-15"></a><span class="sd">        \sum_{j : M_{ij} = 1} x_j = b_i \pmod 2</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-16" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-16"></a><span class="sd">    \]</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-17" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-17"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-18" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-18"></a><span class="sd">    on the binary variables \(x_1, \ldots, x_n\). This function returns that constraint as a 0/1 array of shape</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-19" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-19"></a><span class="sd">    ``(2,) * n`` whose entry at index ``(x_1, ..., x_n)`` is 1 exactly when the assignment satisfies the constraint.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-20" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-20"></a><span class="sd">    This is the form consumed by `NonlocalGame.from_bcs_game`.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-21" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-21"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-22" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-22"></a><span class="sd">    Args:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-23" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-23"></a><span class="sd">        M: A binary matrix of shape ``(m, n)``. Row ``i`` lists the variables appearing in constraint ``i``.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-24" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-24"></a><span class="sd">        b: A binary vector of length ``m`` giving the parity of each constraint.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-25" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-25"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-26" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-26"></a><span class="sd">    Returns:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-27" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-27"></a><span class="sd">        A list of ``m`` arrays of shape ``(2,) * n``, one truth table per constraint.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-28" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-28"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-29" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-29"></a><span class="sd">    Examples:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-30" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-30"></a><span class="sd">        ```python exec="1" source="above" result="text"</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-31" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-31"></a><span class="sd">        import numpy as np</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-32" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-32"></a><span class="sd">        from toqito.nonlocal_games.binary_constraint_system_game import create_bcs_constraints</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-33" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-33"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-34" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-34"></a><span class="sd">        M = np.array([[1, 1], [1, 1]], dtype=int)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-35" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-35"></a><span class="sd">        b = np.array([0, 1], dtype=int)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-36" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-36"></a><span class="sd">        constraints = create_bcs_constraints(M, b)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-37" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-37"></a><span class="sd">        print(constraints[0])</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-38" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-38"></a><span class="sd">        ```</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-39" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-39"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-40" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-40"></a><span class="sd">    """</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-41" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-41"></a>    <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-42" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-42"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-43" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-43"></a>    <span class="n">_</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">shape</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-44" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-44"></a>    <span class="c1"># Column `k` of `assignments` is the binary assignment with flat index `k` in the C-order layout of `(2,) * n`.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-45" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-45"></a>    <span class="n">assignments</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">indices</span><span class="p">((</span><span class="mi">2</span><span class="p">,)</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-46" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-46"></a>    <span class="n">parities</span> <span class="o">=</span> <span class="p">(</span><span class="n">M</span> <span class="o">@</span> <span class="n">assignments</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-47" name="toqito.nonlocal_games.binary_constraint_system_game.create_bcs_constraints--source--__codelineno-0-47"></a>    <span class="k">return</span> <span class="p">[(</span><span class="n">parity</span> <span class="o">==</span> <span class="n">bit</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="mi">2</span><span class="p">,)</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">parity</span><span class="p">,</span> <span class="n">bit</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">parities</span><span class="p">,</span> <span class="n">b</span><span class="p">)]</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -11285,10 +11285,10 @@ in <sup><a id="cite-toqito-nonlocal_games-binary_constraint_system_game-generate
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">row_masks</span><span class="p">,</span> <span class="n">parity</span> <span class="o">=</span> <span class="n">generate_solution_group</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;```&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"```"</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">row_masks</span><span class="p">)</span>  <span class="c1"># Output: [3, 6]</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">parity</span><span class="p">)</span>     <span class="c1"># Output: [0, 1]</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;```&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"```"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>```
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>[3, 6]
@@ -11301,87 +11301,87 @@ in <sup><a id="cite-toqito-nonlocal_games-binary_constraint_system_game-generate
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/nonlocal_games/binary_constraint_system_game.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-50">50</a></span>
-<span class="normal"><a href="#__codelineno-0-51">51</a></span>
-<span class="normal"><a href="#__codelineno-0-52">52</a></span>
-<span class="normal"><a href="#__codelineno-0-53">53</a></span>
-<span class="normal"><a href="#__codelineno-0-54">54</a></span>
-<span class="normal"><a href="#__codelineno-0-55">55</a></span>
-<span class="normal"><a href="#__codelineno-0-56">56</a></span>
-<span class="normal"><a href="#__codelineno-0-57">57</a></span>
-<span class="normal"><a href="#__codelineno-0-58">58</a></span>
-<span class="normal"><a href="#__codelineno-0-59">59</a></span>
-<span class="normal"><a href="#__codelineno-0-60">60</a></span>
-<span class="normal"><a href="#__codelineno-0-61">61</a></span>
-<span class="normal"><a href="#__codelineno-0-62">62</a></span>
-<span class="normal"><a href="#__codelineno-0-63">63</a></span>
-<span class="normal"><a href="#__codelineno-0-64">64</a></span>
-<span class="normal"><a href="#__codelineno-0-65">65</a></span>
-<span class="normal"><a href="#__codelineno-0-66">66</a></span>
-<span class="normal"><a href="#__codelineno-0-67">67</a></span>
-<span class="normal"><a href="#__codelineno-0-68">68</a></span>
-<span class="normal"><a href="#__codelineno-0-69">69</a></span>
-<span class="normal"><a href="#__codelineno-0-70">70</a></span>
-<span class="normal"><a href="#__codelineno-0-71">71</a></span>
-<span class="normal"><a href="#__codelineno-0-72">72</a></span>
-<span class="normal"><a href="#__codelineno-0-73">73</a></span>
-<span class="normal"><a href="#__codelineno-0-74">74</a></span>
-<span class="normal"><a href="#__codelineno-0-75">75</a></span>
-<span class="normal"><a href="#__codelineno-0-76">76</a></span>
-<span class="normal"><a href="#__codelineno-0-77">77</a></span>
-<span class="normal"><a href="#__codelineno-0-78">78</a></span>
-<span class="normal"><a href="#__codelineno-0-79">79</a></span>
-<span class="normal"><a href="#__codelineno-0-80">80</a></span>
-<span class="normal"><a href="#__codelineno-0-81">81</a></span>
-<span class="normal"><a href="#__codelineno-0-82">82</a></span>
-<span class="normal"><a href="#__codelineno-0-83">83</a></span>
-<span class="normal"><a href="#__codelineno-0-84">84</a></span>
-<span class="normal"><a href="#__codelineno-0-85">85</a></span>
-<span class="normal"><a href="#__codelineno-0-86">86</a></span>
-<span class="normal"><a href="#__codelineno-0-87">87</a></span>
-<span class="normal"><a href="#__codelineno-0-88">88</a></span>
-<span class="normal"><a href="#__codelineno-0-89">89</a></span>
-<span class="normal"><a href="#__codelineno-0-90">90</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_solution_group</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Generate a bitmask representation for a binary constraint system (BCS) game.</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">    This function converts each row of the binary matrix ``M`` into an integer bitmask,</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">    pairing it with the corresponding parity from ``b``. The bitmask representation</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">    can be useful for analyzing linear system games.</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">    Notes</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">    The method used to determine the existence of a perfect commuting strategy was originally introduced</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">    in [@cleve2016perfect].</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        M: A binary matrix of shape (m, n).Each row encodes which variables appear in a constraint.</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        b: A binary vector of length m.Each entry determines the parity for its corresponding constraint row.</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">        A list of integer bitmasks.</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        A list of parity values.</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a><span class="sd">        from toqito.nonlocal_games.binary_constraint_system_game import generate_solution_group</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a><span class="sd">        M = np.array([[1, 1, 0], [0, 1, 1]])</span>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="sd">        b = np.array([0, 1])</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a><span class="sd">        row_masks, parity = generate_solution_group(M, b)</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a><span class="sd">        print(&quot;```&quot;)</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a><span class="sd">        print(row_masks)  # Output: [3, 6]</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a><span class="sd">        print(parity)     # Output: [0, 1]</span>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a><span class="sd">        print(&quot;```&quot;)</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-82" name="__codelineno-0-82"></a>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a>    <span class="c1"># Ensure M and b are binary.</span>
-<a id="__codelineno-0-85" name="__codelineno-0-85"></a>    <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
-<a id="__codelineno-0-86" name="__codelineno-0-86"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
-<a id="__codelineno-0-87" name="__codelineno-0-87"></a>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="c1"># Python integers keep the high bits even for systems wider than a machine word.</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>    <span class="n">masks</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="nb">int</span><span class="p">(</span><span class="n">col</span><span class="p">)</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">M</span><span class="p">]</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="k">return</span> <span class="n">masks</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-51">51</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-52">52</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-53">53</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-56">56</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-60">60</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-61">61</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-65">65</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-70">70</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-71">71</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-72">72</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-73">73</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-74">74</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-75">75</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-76">76</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-77">77</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-78">78</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-79">79</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-80">80</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-82">82</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-83">83</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-84">84</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-85">85</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-86">86</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-87">87</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-88">88</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-89">89</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-90">90</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-50" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-50"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_solution_group</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-51" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-51"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Generate a bitmask representation for a binary constraint system (BCS) game.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-52" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-52"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-53" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-53"></a><span class="sd">    This function converts each row of the binary matrix ``M`` into an integer bitmask,</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-54" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-54"></a><span class="sd">    pairing it with the corresponding parity from ``b``. The bitmask representation</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-55" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-55"></a><span class="sd">    can be useful for analyzing linear system games.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-56" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-56"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-57" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-57"></a><span class="sd">    Notes</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-58" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-58"></a><span class="sd">    The method used to determine the existence of a perfect commuting strategy was originally introduced</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-59" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-59"></a><span class="sd">    in [@cleve2016perfect].</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-60" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-60"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-61" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-61"></a><span class="sd">    Args:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-62" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-62"></a><span class="sd">        M: A binary matrix of shape (m, n).Each row encodes which variables appear in a constraint.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-63" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-63"></a><span class="sd">        b: A binary vector of length m.Each entry determines the parity for its corresponding constraint row.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-64" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-64"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-65" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-65"></a><span class="sd">    Returns:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-66" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-66"></a><span class="sd">        A list of integer bitmasks.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-67" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-67"></a><span class="sd">        A list of parity values.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-68" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-68"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-69" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-69"></a><span class="sd">    Examples:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-70" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-70"></a><span class="sd">        ```python exec="1" source="above" result="text"</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-71" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-71"></a><span class="sd">        import numpy as np</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-72" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-72"></a><span class="sd">        from toqito.nonlocal_games.binary_constraint_system_game import generate_solution_group</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-73" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-73"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-74" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-74"></a><span class="sd">        M = np.array([[1, 1, 0], [0, 1, 1]])</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-75" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-75"></a><span class="sd">        b = np.array([0, 1])</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-76" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-76"></a><span class="sd">        row_masks, parity = generate_solution_group(M, b)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-77" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-77"></a><span class="sd">        print("```")</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-78" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-78"></a><span class="sd">        print(row_masks)  # Output: [3, 6]</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-79" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-79"></a><span class="sd">        print(parity)     # Output: [0, 1]</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-80" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-80"></a><span class="sd">        print("```")</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-81" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-81"></a><span class="sd">        ```</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-82" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-82"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-83" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-83"></a><span class="sd">    """</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-84" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-84"></a>    <span class="c1"># Ensure M and b are binary.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-85" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-85"></a>    <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-86" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-86"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-87" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-87"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-88" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-88"></a>    <span class="c1"># Python integers keep the high bits even for systems wider than a machine word.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-89" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-89"></a>    <span class="n">masks</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="nb">int</span><span class="p">(</span><span class="n">col</span><span class="p">)</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">M</span><span class="p">]</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-90" name="toqito.nonlocal_games.binary_constraint_system_game.generate_solution_group--source--__codelineno-0-90"></a>    <span class="k">return</span> <span class="n">masks</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -11509,221 +11509,221 @@ after reduction, and its solution group could not be enumerated within <code>max
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/nonlocal_games/binary_constraint_system_game.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-246">246</a></span>
-<span class="normal"><a href="#__codelineno-0-247">247</a></span>
-<span class="normal"><a href="#__codelineno-0-248">248</a></span>
-<span class="normal"><a href="#__codelineno-0-249">249</a></span>
-<span class="normal"><a href="#__codelineno-0-250">250</a></span>
-<span class="normal"><a href="#__codelineno-0-251">251</a></span>
-<span class="normal"><a href="#__codelineno-0-252">252</a></span>
-<span class="normal"><a href="#__codelineno-0-253">253</a></span>
-<span class="normal"><a href="#__codelineno-0-254">254</a></span>
-<span class="normal"><a href="#__codelineno-0-255">255</a></span>
-<span class="normal"><a href="#__codelineno-0-256">256</a></span>
-<span class="normal"><a href="#__codelineno-0-257">257</a></span>
-<span class="normal"><a href="#__codelineno-0-258">258</a></span>
-<span class="normal"><a href="#__codelineno-0-259">259</a></span>
-<span class="normal"><a href="#__codelineno-0-260">260</a></span>
-<span class="normal"><a href="#__codelineno-0-261">261</a></span>
-<span class="normal"><a href="#__codelineno-0-262">262</a></span>
-<span class="normal"><a href="#__codelineno-0-263">263</a></span>
-<span class="normal"><a href="#__codelineno-0-264">264</a></span>
-<span class="normal"><a href="#__codelineno-0-265">265</a></span>
-<span class="normal"><a href="#__codelineno-0-266">266</a></span>
-<span class="normal"><a href="#__codelineno-0-267">267</a></span>
-<span class="normal"><a href="#__codelineno-0-268">268</a></span>
-<span class="normal"><a href="#__codelineno-0-269">269</a></span>
-<span class="normal"><a href="#__codelineno-0-270">270</a></span>
-<span class="normal"><a href="#__codelineno-0-271">271</a></span>
-<span class="normal"><a href="#__codelineno-0-272">272</a></span>
-<span class="normal"><a href="#__codelineno-0-273">273</a></span>
-<span class="normal"><a href="#__codelineno-0-274">274</a></span>
-<span class="normal"><a href="#__codelineno-0-275">275</a></span>
-<span class="normal"><a href="#__codelineno-0-276">276</a></span>
-<span class="normal"><a href="#__codelineno-0-277">277</a></span>
-<span class="normal"><a href="#__codelineno-0-278">278</a></span>
-<span class="normal"><a href="#__codelineno-0-279">279</a></span>
-<span class="normal"><a href="#__codelineno-0-280">280</a></span>
-<span class="normal"><a href="#__codelineno-0-281">281</a></span>
-<span class="normal"><a href="#__codelineno-0-282">282</a></span>
-<span class="normal"><a href="#__codelineno-0-283">283</a></span>
-<span class="normal"><a href="#__codelineno-0-284">284</a></span>
-<span class="normal"><a href="#__codelineno-0-285">285</a></span>
-<span class="normal"><a href="#__codelineno-0-286">286</a></span>
-<span class="normal"><a href="#__codelineno-0-287">287</a></span>
-<span class="normal"><a href="#__codelineno-0-288">288</a></span>
-<span class="normal"><a href="#__codelineno-0-289">289</a></span>
-<span class="normal"><a href="#__codelineno-0-290">290</a></span>
-<span class="normal"><a href="#__codelineno-0-291">291</a></span>
-<span class="normal"><a href="#__codelineno-0-292">292</a></span>
-<span class="normal"><a href="#__codelineno-0-293">293</a></span>
-<span class="normal"><a href="#__codelineno-0-294">294</a></span>
-<span class="normal"><a href="#__codelineno-0-295">295</a></span>
-<span class="normal"><a href="#__codelineno-0-296">296</a></span>
-<span class="normal"><a href="#__codelineno-0-297">297</a></span>
-<span class="normal"><a href="#__codelineno-0-298">298</a></span>
-<span class="normal"><a href="#__codelineno-0-299">299</a></span>
-<span class="normal"><a href="#__codelineno-0-300">300</a></span>
-<span class="normal"><a href="#__codelineno-0-301">301</a></span>
-<span class="normal"><a href="#__codelineno-0-302">302</a></span>
-<span class="normal"><a href="#__codelineno-0-303">303</a></span>
-<span class="normal"><a href="#__codelineno-0-304">304</a></span>
-<span class="normal"><a href="#__codelineno-0-305">305</a></span>
-<span class="normal"><a href="#__codelineno-0-306">306</a></span>
-<span class="normal"><a href="#__codelineno-0-307">307</a></span>
-<span class="normal"><a href="#__codelineno-0-308">308</a></span>
-<span class="normal"><a href="#__codelineno-0-309">309</a></span>
-<span class="normal"><a href="#__codelineno-0-310">310</a></span>
-<span class="normal"><a href="#__codelineno-0-311">311</a></span>
-<span class="normal"><a href="#__codelineno-0-312">312</a></span>
-<span class="normal"><a href="#__codelineno-0-313">313</a></span>
-<span class="normal"><a href="#__codelineno-0-314">314</a></span>
-<span class="normal"><a href="#__codelineno-0-315">315</a></span>
-<span class="normal"><a href="#__codelineno-0-316">316</a></span>
-<span class="normal"><a href="#__codelineno-0-317">317</a></span>
-<span class="normal"><a href="#__codelineno-0-318">318</a></span>
-<span class="normal"><a href="#__codelineno-0-319">319</a></span>
-<span class="normal"><a href="#__codelineno-0-320">320</a></span>
-<span class="normal"><a href="#__codelineno-0-321">321</a></span>
-<span class="normal"><a href="#__codelineno-0-322">322</a></span>
-<span class="normal"><a href="#__codelineno-0-323">323</a></span>
-<span class="normal"><a href="#__codelineno-0-324">324</a></span>
-<span class="normal"><a href="#__codelineno-0-325">325</a></span>
-<span class="normal"><a href="#__codelineno-0-326">326</a></span>
-<span class="normal"><a href="#__codelineno-0-327">327</a></span>
-<span class="normal"><a href="#__codelineno-0-328">328</a></span>
-<span class="normal"><a href="#__codelineno-0-329">329</a></span>
-<span class="normal"><a href="#__codelineno-0-330">330</a></span>
-<span class="normal"><a href="#__codelineno-0-331">331</a></span>
-<span class="normal"><a href="#__codelineno-0-332">332</a></span>
-<span class="normal"><a href="#__codelineno-0-333">333</a></span>
-<span class="normal"><a href="#__codelineno-0-334">334</a></span>
-<span class="normal"><a href="#__codelineno-0-335">335</a></span>
-<span class="normal"><a href="#__codelineno-0-336">336</a></span>
-<span class="normal"><a href="#__codelineno-0-337">337</a></span>
-<span class="normal"><a href="#__codelineno-0-338">338</a></span>
-<span class="normal"><a href="#__codelineno-0-339">339</a></span>
-<span class="normal"><a href="#__codelineno-0-340">340</a></span>
-<span class="normal"><a href="#__codelineno-0-341">341</a></span>
-<span class="normal"><a href="#__codelineno-0-342">342</a></span>
-<span class="normal"><a href="#__codelineno-0-343">343</a></span>
-<span class="normal"><a href="#__codelineno-0-344">344</a></span>
-<span class="normal"><a href="#__codelineno-0-345">345</a></span>
-<span class="normal"><a href="#__codelineno-0-346">346</a></span>
-<span class="normal"><a href="#__codelineno-0-347">347</a></span>
-<span class="normal"><a href="#__codelineno-0-348">348</a></span>
-<span class="normal"><a href="#__codelineno-0-349">349</a></span>
-<span class="normal"><a href="#__codelineno-0-350">350</a></span>
-<span class="normal"><a href="#__codelineno-0-351">351</a></span>
-<span class="normal"><a href="#__codelineno-0-352">352</a></span>
-<span class="normal"><a href="#__codelineno-0-353">353</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-246" name="__codelineno-0-246"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_perfect_commuting_strategy</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">max_cosets</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100_000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="__codelineno-0-247" name="__codelineno-0-247"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Determine whether a perfect commuting-operator strategy exists for a linear BCS game.</span>
-<a id="__codelineno-0-248" name="__codelineno-0-248"></a>
-<a id="__codelineno-0-249" name="__codelineno-0-249"></a><span class="sd">    A linear binary constraint system ``Mx = b`` over \(\mathrm{GF}(2)\) has a perfect commuting-operator strategy</span>
-<a id="__codelineno-0-250" name="__codelineno-0-250"></a><span class="sd">    exactly when the element \(J\) of its solution group is nontrivial [@cleve2016perfect]. Three cases are decided</span>
-<a id="__codelineno-0-251" name="__codelineno-0-251"></a><span class="sd">    here.</span>
-<a id="__codelineno-0-252" name="__codelineno-0-252"></a>
-<a id="__codelineno-0-253" name="__codelineno-0-253"></a><span class="sd">    1. If the system has a classical solution, that solution is a perfect strategy.</span>
-<a id="__codelineno-0-254" name="__codelineno-0-254"></a><span class="sd">    2. Otherwise, variables appearing in no constraint are dropped and a variable unique to a constraint</span>
-<a id="__codelineno-0-255" name="__codelineno-0-255"></a><span class="sd">       can be solved out when at most one other variable in that constraint occurs elsewhere.</span>
-<a id="__codelineno-0-256" name="__codelineno-0-256"></a><span class="sd">       Otherwise, the constraint still imposes commutation relations between the shared variables. If every remaining</span>
-<a id="__codelineno-0-257" name="__codelineno-0-257"></a><span class="sd">       variable then appears in exactly two constraints, the system is an incidence system of the multigraph whose</span>
-<a id="__codelineno-0-258" name="__codelineno-0-258"></a><span class="sd">       vertices are the constraints and whose edges are the variables. For such systems a perfect strategy exists</span>
-<a id="__codelineno-0-259" name="__codelineno-0-259"></a><span class="sd">       if and only if every connected component with odd total parity is non-planar [@arkhipov2012extending].</span>
-<a id="__codelineno-0-260" name="__codelineno-0-260"></a><span class="sd">    3. If some remaining variable does not appear exactly twice, the solution group of the reduced system is</span>
-<a id="__codelineno-0-261" name="__codelineno-0-261"></a><span class="sd">       enumerated by the Todd-Coxeter procedure, which decides whether \(J\) is trivial whenever the group is</span>
-<a id="__codelineno-0-262" name="__codelineno-0-262"></a><span class="sd">       finite and small enough to enumerate within `max_cosets` cosets.</span>
-<a id="__codelineno-0-263" name="__codelineno-0-263"></a>
-<a id="__codelineno-0-264" name="__codelineno-0-264"></a><span class="sd">    The word problem for solution groups is undecidable in general, so a system whose enumeration does not close</span>
-<a id="__codelineno-0-265" name="__codelineno-0-265"></a><span class="sd">    within the cap raises `NotImplementedError`.</span>
-<a id="__codelineno-0-266" name="__codelineno-0-266"></a>
-<a id="__codelineno-0-267" name="__codelineno-0-267"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-268" name="__codelineno-0-268"></a><span class="sd">        M: A binary matrix of shape ``(m, n)`` representing a system of parity constraints.</span>
-<a id="__codelineno-0-269" name="__codelineno-0-269"></a><span class="sd">        b: A binary vector of length ``m`` giving the right-hand side of each constraint.</span>
-<a id="__codelineno-0-270" name="__codelineno-0-270"></a><span class="sd">        max_cosets: The largest number of cosets the enumeration of the solution group may define (default is</span>
-<a id="__codelineno-0-271" name="__codelineno-0-271"></a><span class="sd">            100 000).</span>
-<a id="__codelineno-0-272" name="__codelineno-0-272"></a>
-<a id="__codelineno-0-273" name="__codelineno-0-273"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-274" name="__codelineno-0-274"></a><span class="sd">        NotImplementedError: If the system is classically unsatisfiable, is not an incidence system of a multigraph</span>
-<a id="__codelineno-0-275" name="__codelineno-0-275"></a><span class="sd">            after reduction, and its solution group could not be enumerated within `max_cosets` cosets.</span>
-<a id="__codelineno-0-276" name="__codelineno-0-276"></a>
-<a id="__codelineno-0-277" name="__codelineno-0-277"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-278" name="__codelineno-0-278"></a><span class="sd">        ``True`` if a perfect commuting-operator strategy exists; otherwise, ``False``.</span>
-<a id="__codelineno-0-279" name="__codelineno-0-279"></a>
-<a id="__codelineno-0-280" name="__codelineno-0-280"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-281" name="__codelineno-0-281"></a><span class="sd">        The CHSH system ``x + y = 0``, ``x + y = 1`` has no perfect strategy, while the magic square does.</span>
-<a id="__codelineno-0-282" name="__codelineno-0-282"></a>
-<a id="__codelineno-0-283" name="__codelineno-0-283"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-284" name="__codelineno-0-284"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-285" name="__codelineno-0-285"></a><span class="sd">        from toqito.nonlocal_games.binary_constraint_system_game import check_perfect_commuting_strategy</span>
-<a id="__codelineno-0-286" name="__codelineno-0-286"></a>
-<a id="__codelineno-0-287" name="__codelineno-0-287"></a><span class="sd">        print(check_perfect_commuting_strategy(np.array([[1, 1], [1, 1]]), np.array([0, 1])))</span>
-<a id="__codelineno-0-288" name="__codelineno-0-288"></a>
-<a id="__codelineno-0-289" name="__codelineno-0-289"></a><span class="sd">        magic_square = np.array(</span>
-<a id="__codelineno-0-290" name="__codelineno-0-290"></a><span class="sd">            [</span>
-<a id="__codelineno-0-291" name="__codelineno-0-291"></a><span class="sd">                [1, 1, 1, 0, 0, 0, 0, 0, 0],</span>
-<a id="__codelineno-0-292" name="__codelineno-0-292"></a><span class="sd">                [0, 0, 0, 1, 1, 1, 0, 0, 0],</span>
-<a id="__codelineno-0-293" name="__codelineno-0-293"></a><span class="sd">                [0, 0, 0, 0, 0, 0, 1, 1, 1],</span>
-<a id="__codelineno-0-294" name="__codelineno-0-294"></a><span class="sd">                [1, 0, 0, 1, 0, 0, 1, 0, 0],</span>
-<a id="__codelineno-0-295" name="__codelineno-0-295"></a><span class="sd">                [0, 1, 0, 0, 1, 0, 0, 1, 0],</span>
-<a id="__codelineno-0-296" name="__codelineno-0-296"></a><span class="sd">                [0, 0, 1, 0, 0, 1, 0, 0, 1],</span>
-<a id="__codelineno-0-297" name="__codelineno-0-297"></a><span class="sd">            ]</span>
-<a id="__codelineno-0-298" name="__codelineno-0-298"></a><span class="sd">        )</span>
-<a id="__codelineno-0-299" name="__codelineno-0-299"></a><span class="sd">        print(check_perfect_commuting_strategy(magic_square, np.array([0, 0, 0, 0, 0, 1])))</span>
-<a id="__codelineno-0-300" name="__codelineno-0-300"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-301" name="__codelineno-0-301"></a>
-<a id="__codelineno-0-302" name="__codelineno-0-302"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-303" name="__codelineno-0-303"></a>    <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
-<a id="__codelineno-0-304" name="__codelineno-0-304"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
-<a id="__codelineno-0-305" name="__codelineno-0-305"></a>    <span class="k">if</span> <span class="n">_is_satisfiable_gf2</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
-<a id="__codelineno-0-306" name="__codelineno-0-306"></a>        <span class="k">return</span> <span class="kc">True</span>
-<a id="__codelineno-0-307" name="__codelineno-0-307"></a>
-<a id="__codelineno-0-308" name="__codelineno-0-308"></a>    <span class="c1"># Eliminating a private variable must preserve commutation between shared variables.</span>
-<a id="__codelineno-0-309" name="__codelineno-0-309"></a>    <span class="n">supports</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">set</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">M</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])}</span>
-<a id="__codelineno-0-310" name="__codelineno-0-310"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-<a id="__codelineno-0-311" name="__codelineno-0-311"></a>        <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">variable</span> <span class="k">for</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span>
-<a id="__codelineno-0-312" name="__codelineno-0-312"></a>        <span class="n">free_constraint</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
-<a id="__codelineno-0-313" name="__codelineno-0-313"></a>            <span class="p">(</span>
-<a id="__codelineno-0-314" name="__codelineno-0-314"></a>                <span class="n">i</span>
-<a id="__codelineno-0-315" name="__codelineno-0-315"></a>                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-<a id="__codelineno-0-316" name="__codelineno-0-316"></a>                <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">variable</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">min</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">support</span><span class="p">))</span>
-<a id="__codelineno-0-317" name="__codelineno-0-317"></a>            <span class="p">),</span>
-<a id="__codelineno-0-318" name="__codelineno-0-318"></a>            <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-319" name="__codelineno-0-319"></a>        <span class="p">)</span>
-<a id="__codelineno-0-320" name="__codelineno-0-320"></a>        <span class="k">if</span> <span class="n">free_constraint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-321" name="__codelineno-0-321"></a>            <span class="k">break</span>
-<a id="__codelineno-0-322" name="__codelineno-0-322"></a>        <span class="k">del</span> <span class="n">supports</span><span class="p">[</span><span class="n">free_constraint</span><span class="p">]</span>
-<a id="__codelineno-0-323" name="__codelineno-0-323"></a>
-<a id="__codelineno-0-324" name="__codelineno-0-324"></a>    <span class="c1"># A constraint with no variables left reads 0 = b_i; parity one is the relation J = e.</span>
-<a id="__codelineno-0-325" name="__codelineno-0-325"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">supports</span><span class="p">):</span>
-<a id="__codelineno-0-326" name="__codelineno-0-326"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
-<a id="__codelineno-0-327" name="__codelineno-0-327"></a>            <span class="k">if</span> <span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-<a id="__codelineno-0-328" name="__codelineno-0-328"></a>                <span class="k">return</span> <span class="kc">False</span>
-<a id="__codelineno-0-329" name="__codelineno-0-329"></a>            <span class="k">del</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-<a id="__codelineno-0-330" name="__codelineno-0-330"></a>
-<a id="__codelineno-0-331" name="__codelineno-0-331"></a>    <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">variable</span> <span class="k">for</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span>
-<a id="__codelineno-0-332" name="__codelineno-0-332"></a>    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">count</span> <span class="o">!=</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
-<a id="__codelineno-0-333" name="__codelineno-0-333"></a>        <span class="c1"># Not an incidence system: enumerate the solution group of the reduced system instead.</span>
-<a id="__codelineno-0-334" name="__codelineno-0-334"></a>        <span class="n">rows</span><span class="p">,</span> <span class="n">variables</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">supports</span><span class="p">),</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
-<a id="__codelineno-0-335" name="__codelineno-0-335"></a>        <span class="n">reduced</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="nb">int</span><span class="p">(</span><span class="n">variable</span> <span class="ow">in</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">variables</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
-<a id="__codelineno-0-336" name="__codelineno-0-336"></a>        <span class="n">enumeration</span> <span class="o">=</span> <span class="n">_enumerate_solution_group</span><span class="p">(</span><span class="n">reduced</span><span class="p">,</span> <span class="n">b</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">max_cosets</span><span class="p">)</span>
-<a id="__codelineno-0-337" name="__codelineno-0-337"></a>        <span class="k">if</span> <span class="n">enumeration</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-338" name="__codelineno-0-338"></a>            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-<a id="__codelineno-0-339" name="__codelineno-0-339"></a>                <span class="sa">f</span><span class="s2">&quot;The solution group of this system did not close within </span><span class="si">{</span><span class="n">max_cosets</span><span class="si">}</span><span class="s2"> cosets, so whether a perfect &quot;</span>
-<a id="__codelineno-0-340" name="__codelineno-0-340"></a>                <span class="s2">&quot;commuting-operator strategy exists could not be decided.&quot;</span>
-<a id="__codelineno-0-341" name="__codelineno-0-341"></a>            <span class="p">)</span>
-<a id="__codelineno-0-342" name="__codelineno-0-342"></a>        <span class="k">return</span> <span class="ow">not</span> <span class="n">enumeration</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-<a id="__codelineno-0-343" name="__codelineno-0-343"></a>
-<a id="__codelineno-0-344" name="__codelineno-0-344"></a>    <span class="n">graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">Graph</span><span class="p">()</span>
-<a id="__codelineno-0-345" name="__codelineno-0-345"></a>    <span class="n">graph</span><span class="o">.</span><span class="n">add_nodes_from</span><span class="p">(</span><span class="n">supports</span><span class="p">)</span>
-<a id="__codelineno-0-346" name="__codelineno-0-346"></a>    <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">:</span>
-<a id="__codelineno-0-347" name="__codelineno-0-347"></a>        <span class="n">endpoints</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">]</span>
-<a id="__codelineno-0-348" name="__codelineno-0-348"></a>        <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="o">*</span><span class="n">endpoints</span><span class="p">)</span>
-<a id="__codelineno-0-349" name="__codelineno-0-349"></a>
-<a id="__codelineno-0-350" name="__codelineno-0-350"></a>    <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">connected_components</span><span class="p">(</span><span class="n">graph</span><span class="p">):</span>
-<a id="__codelineno-0-351" name="__codelineno-0-351"></a>        <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">component</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">nx</span><span class="o">.</span><span class="n">check_planarity</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">component</span><span class="p">))[</span><span class="mi">0</span><span class="p">]:</span>
-<a id="__codelineno-0-352" name="__codelineno-0-352"></a>            <span class="k">return</span> <span class="kc">False</span>
-<a id="__codelineno-0-353" name="__codelineno-0-353"></a>    <span class="k">return</span> <span class="kc">True</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-246">246</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-247">247</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-248">248</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-249">249</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-250">250</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-251">251</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-252">252</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-253">253</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-254">254</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-255">255</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-256">256</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-257">257</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-258">258</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-259">259</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-260">260</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-261">261</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-262">262</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-263">263</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-264">264</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-265">265</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-266">266</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-267">267</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-268">268</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-269">269</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-270">270</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-271">271</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-272">272</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-273">273</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-274">274</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-275">275</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-276">276</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-277">277</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-278">278</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-279">279</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-280">280</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-281">281</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-282">282</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-283">283</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-284">284</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-285">285</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-286">286</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-287">287</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-288">288</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-289">289</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-290">290</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-291">291</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-292">292</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-293">293</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-294">294</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-295">295</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-296">296</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-297">297</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-298">298</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-299">299</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-300">300</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-301">301</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-302">302</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-303">303</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-304">304</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-305">305</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-306">306</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-307">307</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-308">308</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-309">309</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-310">310</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-311">311</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-312">312</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-313">313</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-314">314</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-315">315</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-316">316</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-317">317</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-318">318</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-319">319</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-320">320</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-321">321</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-322">322</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-323">323</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-324">324</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-325">325</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-326">326</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-327">327</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-328">328</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-329">329</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-330">330</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-331">331</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-332">332</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-333">333</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-334">334</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-335">335</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-336">336</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-337">337</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-338">338</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-339">339</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-340">340</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-341">341</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-342">342</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-343">343</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-344">344</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-345">345</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-346">346</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-347">347</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-348">348</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-349">349</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-350">350</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-351">351</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-352">352</a></span>
+<span class="normal"><a href="#toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-353">353</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-246" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-246"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_perfect_commuting_strategy</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">max_cosets</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100_000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-247" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-247"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Determine whether a perfect commuting-operator strategy exists for a linear BCS game.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-248" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-248"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-249" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-249"></a><span class="sd">    A linear binary constraint system ``Mx = b`` over \(\mathrm{GF}(2)\) has a perfect commuting-operator strategy</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-250" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-250"></a><span class="sd">    exactly when the element \(J\) of its solution group is nontrivial [@cleve2016perfect]. Three cases are decided</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-251" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-251"></a><span class="sd">    here.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-252" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-252"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-253" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-253"></a><span class="sd">    1. If the system has a classical solution, that solution is a perfect strategy.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-254" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-254"></a><span class="sd">    2. Otherwise, variables appearing in no constraint are dropped and a variable unique to a constraint</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-255" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-255"></a><span class="sd">       can be solved out when at most one other variable in that constraint occurs elsewhere.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-256" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-256"></a><span class="sd">       Otherwise, the constraint still imposes commutation relations between the shared variables. If every remaining</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-257" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-257"></a><span class="sd">       variable then appears in exactly two constraints, the system is an incidence system of the multigraph whose</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-258" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-258"></a><span class="sd">       vertices are the constraints and whose edges are the variables. For such systems a perfect strategy exists</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-259" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-259"></a><span class="sd">       if and only if every connected component with odd total parity is non-planar [@arkhipov2012extending].</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-260" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-260"></a><span class="sd">    3. If some remaining variable does not appear exactly twice, the solution group of the reduced system is</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-261" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-261"></a><span class="sd">       enumerated by the Todd-Coxeter procedure, which decides whether \(J\) is trivial whenever the group is</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-262" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-262"></a><span class="sd">       finite and small enough to enumerate within `max_cosets` cosets.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-263" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-263"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-264" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-264"></a><span class="sd">    The word problem for solution groups is undecidable in general, so a system whose enumeration does not close</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-265" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-265"></a><span class="sd">    within the cap raises `NotImplementedError`.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-266" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-266"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-267" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-267"></a><span class="sd">    Args:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-268" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-268"></a><span class="sd">        M: A binary matrix of shape ``(m, n)`` representing a system of parity constraints.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-269" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-269"></a><span class="sd">        b: A binary vector of length ``m`` giving the right-hand side of each constraint.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-270" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-270"></a><span class="sd">        max_cosets: The largest number of cosets the enumeration of the solution group may define (default is</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-271" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-271"></a><span class="sd">            100 000).</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-272" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-272"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-273" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-273"></a><span class="sd">    Raises:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-274" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-274"></a><span class="sd">        NotImplementedError: If the system is classically unsatisfiable, is not an incidence system of a multigraph</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-275" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-275"></a><span class="sd">            after reduction, and its solution group could not be enumerated within `max_cosets` cosets.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-276" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-276"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-277" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-277"></a><span class="sd">    Returns:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-278" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-278"></a><span class="sd">        ``True`` if a perfect commuting-operator strategy exists; otherwise, ``False``.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-279" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-279"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-280" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-280"></a><span class="sd">    Examples:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-281" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-281"></a><span class="sd">        The CHSH system ``x + y = 0``, ``x + y = 1`` has no perfect strategy, while the magic square does.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-282" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-282"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-283" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-283"></a><span class="sd">        ```python exec="1" source="above" result="text"</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-284" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-284"></a><span class="sd">        import numpy as np</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-285" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-285"></a><span class="sd">        from toqito.nonlocal_games.binary_constraint_system_game import check_perfect_commuting_strategy</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-286" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-286"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-287" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-287"></a><span class="sd">        print(check_perfect_commuting_strategy(np.array([[1, 1], [1, 1]]), np.array([0, 1])))</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-288" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-288"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-289" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-289"></a><span class="sd">        magic_square = np.array(</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-290" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-290"></a><span class="sd">            [</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-291" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-291"></a><span class="sd">                [1, 1, 1, 0, 0, 0, 0, 0, 0],</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-292" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-292"></a><span class="sd">                [0, 0, 0, 1, 1, 1, 0, 0, 0],</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-293" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-293"></a><span class="sd">                [0, 0, 0, 0, 0, 0, 1, 1, 1],</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-294" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-294"></a><span class="sd">                [1, 0, 0, 1, 0, 0, 1, 0, 0],</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-295" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-295"></a><span class="sd">                [0, 1, 0, 0, 1, 0, 0, 1, 0],</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-296" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-296"></a><span class="sd">                [0, 0, 1, 0, 0, 1, 0, 0, 1],</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-297" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-297"></a><span class="sd">            ]</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-298" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-298"></a><span class="sd">        )</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-299" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-299"></a><span class="sd">        print(check_perfect_commuting_strategy(magic_square, np.array([0, 0, 0, 0, 0, 1])))</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-300" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-300"></a><span class="sd">        ```</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-301" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-301"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-302" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-302"></a><span class="sd">    """</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-303" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-303"></a>    <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-304" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-304"></a>    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-305" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-305"></a>    <span class="k">if</span> <span class="n">_is_satisfiable_gf2</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-306" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-306"></a>        <span class="k">return</span> <span class="kc">True</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-307" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-307"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-308" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-308"></a>    <span class="c1"># Eliminating a private variable must preserve commutation between shared variables.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-309" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-309"></a>    <span class="n">supports</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">set</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">M</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])}</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-310" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-310"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-311" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-311"></a>        <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">variable</span> <span class="k">for</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-312" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-312"></a>        <span class="n">free_constraint</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-313" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-313"></a>            <span class="p">(</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-314" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-314"></a>                <span class="n">i</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-315" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-315"></a>                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-316" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-316"></a>                <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">variable</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">min</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">support</span><span class="p">))</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-317" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-317"></a>            <span class="p">),</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-318" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-318"></a>            <span class="kc">None</span><span class="p">,</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-319" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-319"></a>        <span class="p">)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-320" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-320"></a>        <span class="k">if</span> <span class="n">free_constraint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-321" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-321"></a>            <span class="k">break</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-322" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-322"></a>        <span class="k">del</span> <span class="n">supports</span><span class="p">[</span><span class="n">free_constraint</span><span class="p">]</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-323" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-323"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-324" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-324"></a>    <span class="c1"># A constraint with no variables left reads 0 = b_i; parity one is the relation J = e.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-325" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-325"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">supports</span><span class="p">):</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-326" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-326"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-327" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-327"></a>            <span class="k">if</span> <span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-328" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-328"></a>                <span class="k">return</span> <span class="kc">False</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-329" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-329"></a>            <span class="k">del</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-330" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-330"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-331" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-331"></a>    <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">variable</span> <span class="k">for</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-332" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-332"></a>    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">count</span> <span class="o">!=</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-333" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-333"></a>        <span class="c1"># Not an incidence system: enumerate the solution group of the reduced system instead.</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-334" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-334"></a>        <span class="n">rows</span><span class="p">,</span> <span class="n">variables</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">supports</span><span class="p">),</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-335" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-335"></a>        <span class="n">reduced</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="nb">int</span><span class="p">(</span><span class="n">variable</span> <span class="ow">in</span> <span class="n">supports</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">variables</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-336" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-336"></a>        <span class="n">enumeration</span> <span class="o">=</span> <span class="n">_enumerate_solution_group</span><span class="p">(</span><span class="n">reduced</span><span class="p">,</span> <span class="n">b</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">max_cosets</span><span class="p">)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-337" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-337"></a>        <span class="k">if</span> <span class="n">enumeration</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-338" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-338"></a>            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-339" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-339"></a>                <span class="sa">f</span><span class="s2">"The solution group of this system did not close within </span><span class="si">{</span><span class="n">max_cosets</span><span class="si">}</span><span class="s2"> cosets, so whether a perfect "</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-340" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-340"></a>                <span class="s2">"commuting-operator strategy exists could not be decided."</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-341" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-341"></a>            <span class="p">)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-342" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-342"></a>        <span class="k">return</span> <span class="ow">not</span> <span class="n">enumeration</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-343" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-343"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-344" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-344"></a>    <span class="n">graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">Graph</span><span class="p">()</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-345" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-345"></a>    <span class="n">graph</span><span class="o">.</span><span class="n">add_nodes_from</span><span class="p">(</span><span class="n">supports</span><span class="p">)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-346" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-346"></a>    <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-347" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-347"></a>        <span class="n">endpoints</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">support</span> <span class="ow">in</span> <span class="n">supports</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">support</span><span class="p">]</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-348" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-348"></a>        <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="o">*</span><span class="n">endpoints</span><span class="p">)</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-349" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-349"></a>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-350" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-350"></a>    <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">connected_components</span><span class="p">(</span><span class="n">graph</span><span class="p">):</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-351" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-351"></a>        <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">component</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">nx</span><span class="o">.</span><span class="n">check_planarity</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">component</span><span class="p">))[</span><span class="mi">0</span><span class="p">]:</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-352" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-352"></a>            <span class="k">return</span> <span class="kc">False</span>
+<a id="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-353" name="toqito.nonlocal_games.binary_constraint_system_game.check_perfect_commuting_strategy--source--__codelineno-0-353"></a>    <span class="k">return</span> <span class="kc">True</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -11811,10 +11811,10 @@ after reduction, and its solution group could not be enumerated within <code>max
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../../assets/_markdown_exec_pyodide.js"></script>
       

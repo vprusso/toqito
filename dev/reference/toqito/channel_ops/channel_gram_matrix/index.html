@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../../figures/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -69,7 +69,7 @@
     
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -11151,157 +11151,157 @@ is the identity, since the Pauli operators are orthogonal with respect to
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/channel_ops/channel_gram_matrix.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-8"> 8</a></span>
-<span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-0-10">10</a></span>
-<span class="normal"><a href="#__codelineno-0-11">11</a></span>
-<span class="normal"><a href="#__codelineno-0-12">12</a></span>
-<span class="normal"><a href="#__codelineno-0-13">13</a></span>
-<span class="normal"><a href="#__codelineno-0-14">14</a></span>
-<span class="normal"><a href="#__codelineno-0-15">15</a></span>
-<span class="normal"><a href="#__codelineno-0-16">16</a></span>
-<span class="normal"><a href="#__codelineno-0-17">17</a></span>
-<span class="normal"><a href="#__codelineno-0-18">18</a></span>
-<span class="normal"><a href="#__codelineno-0-19">19</a></span>
-<span class="normal"><a href="#__codelineno-0-20">20</a></span>
-<span class="normal"><a href="#__codelineno-0-21">21</a></span>
-<span class="normal"><a href="#__codelineno-0-22">22</a></span>
-<span class="normal"><a href="#__codelineno-0-23">23</a></span>
-<span class="normal"><a href="#__codelineno-0-24">24</a></span>
-<span class="normal"><a href="#__codelineno-0-25">25</a></span>
-<span class="normal"><a href="#__codelineno-0-26">26</a></span>
-<span class="normal"><a href="#__codelineno-0-27">27</a></span>
-<span class="normal"><a href="#__codelineno-0-28">28</a></span>
-<span class="normal"><a href="#__codelineno-0-29">29</a></span>
-<span class="normal"><a href="#__codelineno-0-30">30</a></span>
-<span class="normal"><a href="#__codelineno-0-31">31</a></span>
-<span class="normal"><a href="#__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#__codelineno-0-36">36</a></span>
-<span class="normal"><a href="#__codelineno-0-37">37</a></span>
-<span class="normal"><a href="#__codelineno-0-38">38</a></span>
-<span class="normal"><a href="#__codelineno-0-39">39</a></span>
-<span class="normal"><a href="#__codelineno-0-40">40</a></span>
-<span class="normal"><a href="#__codelineno-0-41">41</a></span>
-<span class="normal"><a href="#__codelineno-0-42">42</a></span>
-<span class="normal"><a href="#__codelineno-0-43">43</a></span>
-<span class="normal"><a href="#__codelineno-0-44">44</a></span>
-<span class="normal"><a href="#__codelineno-0-45">45</a></span>
-<span class="normal"><a href="#__codelineno-0-46">46</a></span>
-<span class="normal"><a href="#__codelineno-0-47">47</a></span>
-<span class="normal"><a href="#__codelineno-0-48">48</a></span>
-<span class="normal"><a href="#__codelineno-0-49">49</a></span>
-<span class="normal"><a href="#__codelineno-0-50">50</a></span>
-<span class="normal"><a href="#__codelineno-0-51">51</a></span>
-<span class="normal"><a href="#__codelineno-0-52">52</a></span>
-<span class="normal"><a href="#__codelineno-0-53">53</a></span>
-<span class="normal"><a href="#__codelineno-0-54">54</a></span>
-<span class="normal"><a href="#__codelineno-0-55">55</a></span>
-<span class="normal"><a href="#__codelineno-0-56">56</a></span>
-<span class="normal"><a href="#__codelineno-0-57">57</a></span>
-<span class="normal"><a href="#__codelineno-0-58">58</a></span>
-<span class="normal"><a href="#__codelineno-0-59">59</a></span>
-<span class="normal"><a href="#__codelineno-0-60">60</a></span>
-<span class="normal"><a href="#__codelineno-0-61">61</a></span>
-<span class="normal"><a href="#__codelineno-0-62">62</a></span>
-<span class="normal"><a href="#__codelineno-0-63">63</a></span>
-<span class="normal"><a href="#__codelineno-0-64">64</a></span>
-<span class="normal"><a href="#__codelineno-0-65">65</a></span>
-<span class="normal"><a href="#__codelineno-0-66">66</a></span>
-<span class="normal"><a href="#__codelineno-0-67">67</a></span>
-<span class="normal"><a href="#__codelineno-0-68">68</a></span>
-<span class="normal"><a href="#__codelineno-0-69">69</a></span>
-<span class="normal"><a href="#__codelineno-0-70">70</a></span>
-<span class="normal"><a href="#__codelineno-0-71">71</a></span>
-<span class="normal"><a href="#__codelineno-0-72">72</a></span>
-<span class="normal"><a href="#__codelineno-0-73">73</a></span>
-<span class="normal"><a href="#__codelineno-0-74">74</a></span>
-<span class="normal"><a href="#__codelineno-0-75">75</a></span>
-<span class="normal"><a href="#__codelineno-0-76">76</a></span>
-<span class="normal"><a href="#__codelineno-0-77">77</a></span>
-<span class="normal"><a href="#__codelineno-0-78">78</a></span>
-<span class="normal"><a href="#__codelineno-0-79">79</a></span>
-<span class="normal"><a href="#__codelineno-0-80">80</a></span>
-<span class="normal"><a href="#__codelineno-0-81">81</a></span>
-<span class="normal"><a href="#__codelineno-0-82">82</a></span>
-<span class="normal"><a href="#__codelineno-0-83">83</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">channel_gram_matrix</span><span class="p">(</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9"></a>    <span class="n">isometries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a>    <span class="n">sigma</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a>    <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-8</span><span class="p">,</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Compute the \(\sigma\)-weighted Gram matrix of a set of isometry channels.</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    For isometry channels \(\Xi_i(X) = V_i X V_i^*\) with \(V_i \in \text{U}(\mathcal{X}, \mathcal{Y})\)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    (that is, \(V_i^* V_i = \mathbb{I}_{\mathcal{X}}\)) and a density operator \(\sigma \in</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    \text{D}(\mathcal{X})\), the \(\sigma\)-weighted Gram matrix is</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    \[</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">        G(\sigma)_{i,j} = \text{Tr}(V_j^* V_i \sigma).</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    \]</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    This equals \(\langle \varphi_i | \varphi_j \rangle\) for the output states \(|\varphi_i\rangle =</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="sd">    (V_i \otimes \mathbb{I})|\psi\rangle\) obtained from any purification \(|\psi\rangle\) with</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    \(\text{Tr}_{\mathcal{Z}}(|\psi\rangle\langle\psi|) = \sigma\). The choice \(\sigma =</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    \mathbb{I}_{\mathcal{X}} / \dim(\mathcal{X})\) (the default) corresponds to the maximally</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">    entangled input, for which \(G(\sigma)\) is the Gram matrix of the pure Choi states. Unlike the</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">    Hilbert-Schmidt inner product \(\langle J(\Xi_i), J(\Xi_j) \rangle = |\text{Tr}(V_i^* V_j)|^2\) of</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    the Choi matrices, this weighted Gram matrix is linear in \(V_j^* V_i\) and carries no dimension</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    factors or squaring of overlaps.</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        isometries: A list of isometries \(V_i\), each a `(dim_out, dim_in)` array satisfying</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">            \(V_i^* V_i = \mathbb{I}\). A unitary channel is provided by its unitary. All isometries</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">            must share the same input and output dimensions.</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        sigma: A `(dim_in, dim_in)` density operator. If omitted, the maximally mixed state</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">            \(\mathbb{I} / \dim_{\text{in}}\) is used.</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">        tol: Tolerance for the isometry check \(V_i^* V_i = \mathbb{I}\). Default is `1e-8`.</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        The `(n, n)` complex weighted Gram matrix \(G(\sigma)\).</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        ValueError: If fewer than one isometry is provided.</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        ValueError: If the isometries have mismatched dimensions.</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">        ValueError: If any provided operator is not an isometry.</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        ValueError: If `sigma` does not match the input dimension.</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">        With the default maximally entangled input, the weighted Gram matrix of the Pauli unitaries</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        is the identity, since the Pauli operators are orthogonal with respect to</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">        \(\langle A, B \rangle = \text{Tr}(A^* B) / \dim\):</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        from toqito.channel_ops import channel_gram_matrix</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        paulis = [</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">            np.eye(2),</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">            np.array([[0, 1], [1, 0]]),</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">            np.array([[0, -1j], [1j, 0]]),</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">            np.array([[1, 0], [0, -1]]),</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        ]</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        print(np.round(channel_gram_matrix(paulis).real, 6))</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">isometries</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;At least one isometry is required.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a>    <span class="n">dim_out</span><span class="p">,</span> <span class="n">dim_in</span> <span class="o">=</span> <span class="n">isometries</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a>    <span class="k">for</span> <span class="n">mat</span> <span class="ow">in</span> <span class="n">isometries</span><span class="p">:</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a>        <span class="k">if</span> <span class="n">mat</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">dim_out</span><span class="p">,</span> <span class="n">dim_in</span><span class="p">):</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;All isometries must share the same input and output dimensions.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_isometry</span><span class="p">(</span><span class="n">mat</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">):</span>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Each operator must be an isometry (V^* V = I).&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a>    <span class="k">if</span> <span class="n">sigma</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a>        <span class="n">sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">dim_in</span><span class="p">)</span> <span class="o">/</span> <span class="n">dim_in</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a>    <span class="k">elif</span> <span class="n">sigma</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">dim_in</span><span class="p">,</span> <span class="n">dim_in</span><span class="p">):</span>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;sigma must be a (dim_in, dim_in) density operator.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a>
-<a id="__codelineno-0-82" name="__codelineno-0-82"></a>    <span class="n">mats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">isometries</span><span class="p">)</span>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">&quot;jab,iac,cb-&gt;ij&quot;</span><span class="p">,</span> <span class="n">mats</span><span class="o">.</span><span class="n">conj</span><span class="p">(),</span> <span class="n">mats</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">complex</span><span class="p">,</span> <span class="n">optimize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-8"> 8</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-9"> 9</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-10">10</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-11">11</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-12">12</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-13">13</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-14">14</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-15">15</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-16">16</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-17">17</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-18">18</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-19">19</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-20">20</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-21">21</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-22">22</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-23">23</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-24">24</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-25">25</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-26">26</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-27">27</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-28">28</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-29">29</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-30">30</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-31">31</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-32">32</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-33">33</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-34">34</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-35">35</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-36">36</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-43">43</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-44">44</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-45">45</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-46">46</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-47">47</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-48">48</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-49">49</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-51">51</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-52">52</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-53">53</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-56">56</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-60">60</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-61">61</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-65">65</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-70">70</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-71">71</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-72">72</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-73">73</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-74">74</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-75">75</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-76">76</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-77">77</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-78">78</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-79">79</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-80">80</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-82">82</a></span>
+<span class="normal"><a href="#toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-83">83</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-8" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">channel_gram_matrix</span><span class="p">(</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-9" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-9"></a>    <span class="n">isometries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-10" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-10"></a>    <span class="n">sigma</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-11" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-11"></a>    <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-8</span><span class="p">,</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-12" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-12"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-13" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-13"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Compute the \(\sigma\)-weighted Gram matrix of a set of isometry channels.</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-14" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-14"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-15" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-15"></a><span class="sd">    For isometry channels \(\Xi_i(X) = V_i X V_i^*\) with \(V_i \in \text{U}(\mathcal{X}, \mathcal{Y})\)</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-16" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-16"></a><span class="sd">    (that is, \(V_i^* V_i = \mathbb{I}_{\mathcal{X}}\)) and a density operator \(\sigma \in</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-17" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-17"></a><span class="sd">    \text{D}(\mathcal{X})\), the \(\sigma\)-weighted Gram matrix is</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-18" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-18"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-19" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-19"></a><span class="sd">    \[</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-20" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-20"></a><span class="sd">        G(\sigma)_{i,j} = \text{Tr}(V_j^* V_i \sigma).</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-21" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-21"></a><span class="sd">    \]</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-22" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-22"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-23" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-23"></a><span class="sd">    This equals \(\langle \varphi_i | \varphi_j \rangle\) for the output states \(|\varphi_i\rangle =</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-24" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-24"></a><span class="sd">    (V_i \otimes \mathbb{I})|\psi\rangle\) obtained from any purification \(|\psi\rangle\) with</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-25" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-25"></a><span class="sd">    \(\text{Tr}_{\mathcal{Z}}(|\psi\rangle\langle\psi|) = \sigma\). The choice \(\sigma =</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-26" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-26"></a><span class="sd">    \mathbb{I}_{\mathcal{X}} / \dim(\mathcal{X})\) (the default) corresponds to the maximally</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-27" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-27"></a><span class="sd">    entangled input, for which \(G(\sigma)\) is the Gram matrix of the pure Choi states. Unlike the</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-28" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-28"></a><span class="sd">    Hilbert-Schmidt inner product \(\langle J(\Xi_i), J(\Xi_j) \rangle = |\text{Tr}(V_i^* V_j)|^2\) of</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-29" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-29"></a><span class="sd">    the Choi matrices, this weighted Gram matrix is linear in \(V_j^* V_i\) and carries no dimension</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-30" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-30"></a><span class="sd">    factors or squaring of overlaps.</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-31" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-31"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-32" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-32"></a><span class="sd">    Args:</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-33" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-33"></a><span class="sd">        isometries: A list of isometries \(V_i\), each a `(dim_out, dim_in)` array satisfying</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-34" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-34"></a><span class="sd">            \(V_i^* V_i = \mathbb{I}\). A unitary channel is provided by its unitary. All isometries</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-35" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-35"></a><span class="sd">            must share the same input and output dimensions.</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-36" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-36"></a><span class="sd">        sigma: A `(dim_in, dim_in)` density operator. If omitted, the maximally mixed state</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-37" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-37"></a><span class="sd">            \(\mathbb{I} / \dim_{\text{in}}\) is used.</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-38" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-38"></a><span class="sd">        tol: Tolerance for the isometry check \(V_i^* V_i = \mathbb{I}\). Default is `1e-8`.</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-39" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-39"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-40" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-40"></a><span class="sd">    Returns:</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-41" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-41"></a><span class="sd">        The `(n, n)` complex weighted Gram matrix \(G(\sigma)\).</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-42" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-42"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-43" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-43"></a><span class="sd">    Raises:</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-44" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-44"></a><span class="sd">        ValueError: If fewer than one isometry is provided.</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-45" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-45"></a><span class="sd">        ValueError: If the isometries have mismatched dimensions.</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-46" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-46"></a><span class="sd">        ValueError: If any provided operator is not an isometry.</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-47" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-47"></a><span class="sd">        ValueError: If `sigma` does not match the input dimension.</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-48" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-48"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-49" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-49"></a><span class="sd">    Examples:</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-50" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-50"></a><span class="sd">        With the default maximally entangled input, the weighted Gram matrix of the Pauli unitaries</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-51" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-51"></a><span class="sd">        is the identity, since the Pauli operators are orthogonal with respect to</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-52" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-52"></a><span class="sd">        \(\langle A, B \rangle = \text{Tr}(A^* B) / \dim\):</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-53" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-53"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-54" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-54"></a><span class="sd">        ```python exec="1" source="above" result="text"</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-55" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-55"></a><span class="sd">        import numpy as np</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-56" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-56"></a><span class="sd">        from toqito.channel_ops import channel_gram_matrix</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-57" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-57"></a><span class="sd">        paulis = [</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-58" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-58"></a><span class="sd">            np.eye(2),</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-59" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-59"></a><span class="sd">            np.array([[0, 1], [1, 0]]),</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-60" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-60"></a><span class="sd">            np.array([[0, -1j], [1j, 0]]),</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-61" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-61"></a><span class="sd">            np.array([[1, 0], [0, -1]]),</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-62" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-62"></a><span class="sd">        ]</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-63" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-63"></a><span class="sd">        print(np.round(channel_gram_matrix(paulis).real, 6))</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-64" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-64"></a><span class="sd">        ```</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-65" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-65"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-66" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-66"></a><span class="sd">    """</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-67" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-67"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">isometries</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-68" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-68"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"At least one isometry is required."</span><span class="p">)</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-69" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-69"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-70" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-70"></a>    <span class="n">dim_out</span><span class="p">,</span> <span class="n">dim_in</span> <span class="o">=</span> <span class="n">isometries</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-71" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-71"></a>    <span class="k">for</span> <span class="n">mat</span> <span class="ow">in</span> <span class="n">isometries</span><span class="p">:</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-72" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-72"></a>        <span class="k">if</span> <span class="n">mat</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">dim_out</span><span class="p">,</span> <span class="n">dim_in</span><span class="p">):</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-73" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-73"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"All isometries must share the same input and output dimensions."</span><span class="p">)</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-74" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-74"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_isometry</span><span class="p">(</span><span class="n">mat</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">):</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-75" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-75"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Each operator must be an isometry (V^* V = I)."</span><span class="p">)</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-76" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-76"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-77" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-77"></a>    <span class="k">if</span> <span class="n">sigma</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-78" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-78"></a>        <span class="n">sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">dim_in</span><span class="p">)</span> <span class="o">/</span> <span class="n">dim_in</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-79" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-79"></a>    <span class="k">elif</span> <span class="n">sigma</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">dim_in</span><span class="p">,</span> <span class="n">dim_in</span><span class="p">):</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-80" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-80"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"sigma must be a (dim_in, dim_in) density operator."</span><span class="p">)</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-81" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-81"></a>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-82" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-82"></a>    <span class="n">mats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">isometries</span><span class="p">)</span>
+<a id="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-83" name="toqito.channel_ops.channel_gram_matrix.channel_gram_matrix--source--__codelineno-0-83"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"jab,iac,cb-&gt;ij"</span><span class="p">,</span> <span class="n">mats</span><span class="o">.</span><span class="n">conj</span><span class="p">(),</span> <span class="n">mats</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">complex</span><span class="p">,</span> <span class="n">optimize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -11389,10 +11389,10 @@ is the identity, since the Pauli operators are orthogonal with respect to
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../../assets/_markdown_exec_pyodide.js"></script>
       

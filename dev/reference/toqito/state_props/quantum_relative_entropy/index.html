@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../../figures/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -69,7 +69,7 @@
     
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -11148,7 +11148,7 @@ contained in <span class="arithmatex">\(\mathrm{im}(Y)\)</span>.</p>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">rho</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">quantum_relative_entropy</span><span class="p">(</span><span class="n">rho</span><span class="p">,</span><span class="w"> </span><span class="n">sigma</span><span class="p">)</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quantum_relative_entropy</span><span class="p">(</span><span class="n">rho</span><span class="p">,</span><span class="w"> </span><span class="n">sigma</span><span class="p">)</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>0.693147
 </code></pre></div>
@@ -11158,225 +11158,225 @@ contained in <span class="arithmatex">\(\mathrm{im}(Y)\)</span>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/state_props/quantum_relative_entropy.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-33"> 33</a></span>
-<span class="normal"><a href="#__codelineno-0-34"> 34</a></span>
-<span class="normal"><a href="#__codelineno-0-35"> 35</a></span>
-<span class="normal"><a href="#__codelineno-0-36"> 36</a></span>
-<span class="normal"><a href="#__codelineno-0-37"> 37</a></span>
-<span class="normal"><a href="#__codelineno-0-38"> 38</a></span>
-<span class="normal"><a href="#__codelineno-0-39"> 39</a></span>
-<span class="normal"><a href="#__codelineno-0-40"> 40</a></span>
-<span class="normal"><a href="#__codelineno-0-41"> 41</a></span>
-<span class="normal"><a href="#__codelineno-0-42"> 42</a></span>
-<span class="normal"><a href="#__codelineno-0-43"> 43</a></span>
-<span class="normal"><a href="#__codelineno-0-44"> 44</a></span>
-<span class="normal"><a href="#__codelineno-0-45"> 45</a></span>
-<span class="normal"><a href="#__codelineno-0-46"> 46</a></span>
-<span class="normal"><a href="#__codelineno-0-47"> 47</a></span>
-<span class="normal"><a href="#__codelineno-0-48"> 48</a></span>
-<span class="normal"><a href="#__codelineno-0-49"> 49</a></span>
-<span class="normal"><a href="#__codelineno-0-50"> 50</a></span>
-<span class="normal"><a href="#__codelineno-0-51"> 51</a></span>
-<span class="normal"><a href="#__codelineno-0-52"> 52</a></span>
-<span class="normal"><a href="#__codelineno-0-53"> 53</a></span>
-<span class="normal"><a href="#__codelineno-0-54"> 54</a></span>
-<span class="normal"><a href="#__codelineno-0-55"> 55</a></span>
-<span class="normal"><a href="#__codelineno-0-56"> 56</a></span>
-<span class="normal"><a href="#__codelineno-0-57"> 57</a></span>
-<span class="normal"><a href="#__codelineno-0-58"> 58</a></span>
-<span class="normal"><a href="#__codelineno-0-59"> 59</a></span>
-<span class="normal"><a href="#__codelineno-0-60"> 60</a></span>
-<span class="normal"><a href="#__codelineno-0-61"> 61</a></span>
-<span class="normal"><a href="#__codelineno-0-62"> 62</a></span>
-<span class="normal"><a href="#__codelineno-0-63"> 63</a></span>
-<span class="normal"><a href="#__codelineno-0-64"> 64</a></span>
-<span class="normal"><a href="#__codelineno-0-65"> 65</a></span>
-<span class="normal"><a href="#__codelineno-0-66"> 66</a></span>
-<span class="normal"><a href="#__codelineno-0-67"> 67</a></span>
-<span class="normal"><a href="#__codelineno-0-68"> 68</a></span>
-<span class="normal"><a href="#__codelineno-0-69"> 69</a></span>
-<span class="normal"><a href="#__codelineno-0-70"> 70</a></span>
-<span class="normal"><a href="#__codelineno-0-71"> 71</a></span>
-<span class="normal"><a href="#__codelineno-0-72"> 72</a></span>
-<span class="normal"><a href="#__codelineno-0-73"> 73</a></span>
-<span class="normal"><a href="#__codelineno-0-74"> 74</a></span>
-<span class="normal"><a href="#__codelineno-0-75"> 75</a></span>
-<span class="normal"><a href="#__codelineno-0-76"> 76</a></span>
-<span class="normal"><a href="#__codelineno-0-77"> 77</a></span>
-<span class="normal"><a href="#__codelineno-0-78"> 78</a></span>
-<span class="normal"><a href="#__codelineno-0-79"> 79</a></span>
-<span class="normal"><a href="#__codelineno-0-80"> 80</a></span>
-<span class="normal"><a href="#__codelineno-0-81"> 81</a></span>
-<span class="normal"><a href="#__codelineno-0-82"> 82</a></span>
-<span class="normal"><a href="#__codelineno-0-83"> 83</a></span>
-<span class="normal"><a href="#__codelineno-0-84"> 84</a></span>
-<span class="normal"><a href="#__codelineno-0-85"> 85</a></span>
-<span class="normal"><a href="#__codelineno-0-86"> 86</a></span>
-<span class="normal"><a href="#__codelineno-0-87"> 87</a></span>
-<span class="normal"><a href="#__codelineno-0-88"> 88</a></span>
-<span class="normal"><a href="#__codelineno-0-89"> 89</a></span>
-<span class="normal"><a href="#__codelineno-0-90"> 90</a></span>
-<span class="normal"><a href="#__codelineno-0-91"> 91</a></span>
-<span class="normal"><a href="#__codelineno-0-92"> 92</a></span>
-<span class="normal"><a href="#__codelineno-0-93"> 93</a></span>
-<span class="normal"><a href="#__codelineno-0-94"> 94</a></span>
-<span class="normal"><a href="#__codelineno-0-95"> 95</a></span>
-<span class="normal"><a href="#__codelineno-0-96"> 96</a></span>
-<span class="normal"><a href="#__codelineno-0-97"> 97</a></span>
-<span class="normal"><a href="#__codelineno-0-98"> 98</a></span>
-<span class="normal"><a href="#__codelineno-0-99"> 99</a></span>
-<span class="normal"><a href="#__codelineno-0-100">100</a></span>
-<span class="normal"><a href="#__codelineno-0-101">101</a></span>
-<span class="normal"><a href="#__codelineno-0-102">102</a></span>
-<span class="normal"><a href="#__codelineno-0-103">103</a></span>
-<span class="normal"><a href="#__codelineno-0-104">104</a></span>
-<span class="normal"><a href="#__codelineno-0-105">105</a></span>
-<span class="normal"><a href="#__codelineno-0-106">106</a></span>
-<span class="normal"><a href="#__codelineno-0-107">107</a></span>
-<span class="normal"><a href="#__codelineno-0-108">108</a></span>
-<span class="normal"><a href="#__codelineno-0-109">109</a></span>
-<span class="normal"><a href="#__codelineno-0-110">110</a></span>
-<span class="normal"><a href="#__codelineno-0-111">111</a></span>
-<span class="normal"><a href="#__codelineno-0-112">112</a></span>
-<span class="normal"><a href="#__codelineno-0-113">113</a></span>
-<span class="normal"><a href="#__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#__codelineno-0-115">115</a></span>
-<span class="normal"><a href="#__codelineno-0-116">116</a></span>
-<span class="normal"><a href="#__codelineno-0-117">117</a></span>
-<span class="normal"><a href="#__codelineno-0-118">118</a></span>
-<span class="normal"><a href="#__codelineno-0-119">119</a></span>
-<span class="normal"><a href="#__codelineno-0-120">120</a></span>
-<span class="normal"><a href="#__codelineno-0-121">121</a></span>
-<span class="normal"><a href="#__codelineno-0-122">122</a></span>
-<span class="normal"><a href="#__codelineno-0-123">123</a></span>
-<span class="normal"><a href="#__codelineno-0-124">124</a></span>
-<span class="normal"><a href="#__codelineno-0-125">125</a></span>
-<span class="normal"><a href="#__codelineno-0-126">126</a></span>
-<span class="normal"><a href="#__codelineno-0-127">127</a></span>
-<span class="normal"><a href="#__codelineno-0-128">128</a></span>
-<span class="normal"><a href="#__codelineno-0-129">129</a></span>
-<span class="normal"><a href="#__codelineno-0-130">130</a></span>
-<span class="normal"><a href="#__codelineno-0-131">131</a></span>
-<span class="normal"><a href="#__codelineno-0-132">132</a></span>
-<span class="normal"><a href="#__codelineno-0-133">133</a></span>
-<span class="normal"><a href="#__codelineno-0-134">134</a></span>
-<span class="normal"><a href="#__codelineno-0-135">135</a></span>
-<span class="normal"><a href="#__codelineno-0-136">136</a></span>
-<span class="normal"><a href="#__codelineno-0-137">137</a></span>
-<span class="normal"><a href="#__codelineno-0-138">138</a></span>
-<span class="normal"><a href="#__codelineno-0-139">139</a></span>
-<span class="normal"><a href="#__codelineno-0-140">140</a></span>
-<span class="normal"><a href="#__codelineno-0-141">141</a></span>
-<span class="normal"><a href="#__codelineno-0-142">142</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="k">def</span><span class="w"> </span><span class="nf">quantum_relative_entropy</span><span class="p">(</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a>    <span class="n">mat_x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a>    <span class="n">mat_y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Compute the quantum relative entropy \(D(X||Y)\) for PSD \(X\) and \(Y\).</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">    Note that this function uses the natural logarithm (base e) for the</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">    entropy calculation and not the base 2 logarithm.</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">    The quantum relative entropy is jointly convex in \(X\) and \(Y\), assuming</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">    that \(X\) and \(Y\) are positive semidefinite matrices.</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">    This function evaluates the formula numerically. Constant CVXPY expressions</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">    with a concrete ``.value`` are routed through the numeric path. Affine or</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">    variable CVXPY inputs are not supported; use</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">    ``quantum_relative_entropy_epi_cone`` for composition in a parent SDP.</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">    For the space-optimized integral SDP representation, use</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">    ``integral_relative_entropy_lower_cone`` /</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">    ``integral_relative_entropy_upper_cone``, or call</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">    ``evaluate_relative_entropy_integral`` for numeric bounds</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">    [@kossmann2024optimisingrelativeentropy].</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        mat_x: A numpy array or constant CVXPY expression for the first PSD matrix.</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        mat_y: A numpy array or constant CVXPY expression for the second PSD matrix.</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        ValueError: If ``mat_x`` or ``mat_y`` is not a numpy array or cvxpy expression.</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">        ValueError: If the input matrices are not square or 2D.</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">        ValueError: If the input matrices are not positive semidefinite.</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        ValueError: If the input matrices are not Hermitian.</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        ValueError: If ``mat_x`` and ``mat_y`` do not have the same shape.</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">        ValueError: If a constant CVXPY expression has no numeric ``.value``.</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a><span class="sd">        ValueError: If affine or variable CVXPY inputs are passed.</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">        ValueError: If \(D(X\|Y)\) is infinite because \(\mathrm{im}(X)\) is not</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a><span class="sd">            contained in \(\mathrm{im}(Y)\).</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        The quantum relative entropy \(D(X||Y)\) as a float.</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a><span class="sd">        Compute \(D(|0\rangle\langle 0| \parallel I / 2)\), which is</span>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="sd">        \(\ln(2)\) in nats.</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a><span class="sd">        from toqito.state_props import quantum_relative_entropy</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a>
-<a id="__codelineno-0-82" name="__codelineno-0-82"></a><span class="sd">        rho = np.array([[1.0, 0.0], [0.0, 0.0]])</span>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a><span class="sd">        sigma = np.identity(2) / 2</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a><span class="sd">        print(f&quot;{quantum_relative_entropy(rho, sigma):.6f}&quot;)</span>
-<a id="__codelineno-0-85" name="__codelineno-0-85"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-86" name="__codelineno-0-86"></a>
-<a id="__codelineno-0-87" name="__codelineno-0-87"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)):</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mat_x must be a numpy array or a cvxpy expression&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_y</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)):</span>
-<a id="__codelineno-0-91" name="__codelineno-0-91"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mat_y must be a numpy array or a cvxpy expression&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="s2">&quot;mat_x&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-93" name="__codelineno-0-93"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_y</span><span class="p">,</span> <span class="s2">&quot;mat_y&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-94" name="__codelineno-0-94"></a>    <span class="k">if</span> <span class="n">mat_x</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">mat_y</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
-<a id="__codelineno-0-95" name="__codelineno-0-95"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mat_x and mat_y must have the same shape&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-96" name="__codelineno-0-96"></a>
-<a id="__codelineno-0-97" name="__codelineno-0-97"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)</span> <span class="ow">and</span> <span class="n">mat_x</span><span class="o">.</span><span class="n">is_constant</span><span class="p">():</span>
-<a id="__codelineno-0-98" name="__codelineno-0-98"></a>        <span class="n">x_val</span> <span class="o">=</span> <span class="n">mat_x</span><span class="o">.</span><span class="n">value</span>
-<a id="__codelineno-0-99" name="__codelineno-0-99"></a>        <span class="k">if</span> <span class="n">x_val</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-100" name="__codelineno-0-100"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-<a id="__codelineno-0-101" name="__codelineno-0-101"></a>                <span class="s2">&quot;Constant CVXPY expression has no numeric value; set parameter `.value` &quot;</span>
-<a id="__codelineno-0-102" name="__codelineno-0-102"></a>                <span class="s2">&quot;or pass mat_x as a numpy.ndarray.&quot;</span>
-<a id="__codelineno-0-103" name="__codelineno-0-103"></a>            <span class="p">)</span>
-<a id="__codelineno-0-104" name="__codelineno-0-104"></a>        <span class="k">return</span> <span class="n">quantum_relative_entropy</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x_val</span><span class="p">),</span> <span class="n">mat_y</span><span class="p">)</span>
-<a id="__codelineno-0-105" name="__codelineno-0-105"></a>
-<a id="__codelineno-0-106" name="__codelineno-0-106"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_y</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)</span> <span class="ow">and</span> <span class="n">mat_y</span><span class="o">.</span><span class="n">is_constant</span><span class="p">():</span>
-<a id="__codelineno-0-107" name="__codelineno-0-107"></a>        <span class="n">y_val</span> <span class="o">=</span> <span class="n">mat_y</span><span class="o">.</span><span class="n">value</span>
-<a id="__codelineno-0-108" name="__codelineno-0-108"></a>        <span class="k">if</span> <span class="n">y_val</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-109" name="__codelineno-0-109"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-<a id="__codelineno-0-110" name="__codelineno-0-110"></a>                <span class="s2">&quot;Constant CVXPY expression has no numeric value; set parameter `.value` &quot;</span>
-<a id="__codelineno-0-111" name="__codelineno-0-111"></a>                <span class="s2">&quot;or pass mat_y as a numpy.ndarray.&quot;</span>
-<a id="__codelineno-0-112" name="__codelineno-0-112"></a>            <span class="p">)</span>
-<a id="__codelineno-0-113" name="__codelineno-0-113"></a>        <span class="k">return</span> <span class="n">quantum_relative_entropy</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_val</span><span class="p">))</span>
-<a id="__codelineno-0-114" name="__codelineno-0-114"></a>
-<a id="__codelineno-0-115" name="__codelineno-0-115"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_y</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-<a id="__codelineno-0-116" name="__codelineno-0-116"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_hermitian</span><span class="p">(</span><span class="n">mat_x</span><span class="p">):</span>
-<a id="__codelineno-0-117" name="__codelineno-0-117"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mat_x must be a Hermitian matrix&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-118" name="__codelineno-0-118"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_hermitian</span><span class="p">(</span><span class="n">mat_y</span><span class="p">):</span>
-<a id="__codelineno-0-119" name="__codelineno-0-119"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mat_y must be a Hermitian matrix&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-120" name="__codelineno-0-120"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_positive_semidefinite</span><span class="p">(</span><span class="n">mat_x</span><span class="p">):</span>
-<a id="__codelineno-0-121" name="__codelineno-0-121"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mat_x must be a positive semidefinite matrix&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-122" name="__codelineno-0-122"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_positive_semidefinite</span><span class="p">(</span><span class="n">mat_y</span><span class="p">):</span>
-<a id="__codelineno-0-123" name="__codelineno-0-123"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mat_y must be a positive semidefinite matrix&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-124" name="__codelineno-0-124"></a>
-<a id="__codelineno-0-125" name="__codelineno-0-125"></a>        <span class="n">mat_x</span> <span class="o">=</span> <span class="p">(</span><span class="n">mat_x</span> <span class="o">+</span> <span class="n">mat_x</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
-<a id="__codelineno-0-126" name="__codelineno-0-126"></a>        <span class="n">mat_y</span> <span class="o">=</span> <span class="p">(</span><span class="n">mat_y</span> <span class="o">+</span> <span class="n">mat_y</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
-<a id="__codelineno-0-127" name="__codelineno-0-127"></a>        <span class="k">with</span> <span class="n">_silence_singular_logm_warning</span><span class="p">():</span>
-<a id="__codelineno-0-128" name="__codelineno-0-128"></a>            <span class="n">eig_x</span><span class="p">,</span> <span class="n">vec_x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">mat_x</span><span class="p">)</span>
-<a id="__codelineno-0-129" name="__codelineno-0-129"></a>            <span class="n">eig_y</span><span class="p">,</span> <span class="n">vec_y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">mat_y</span><span class="p">)</span>
-<a id="__codelineno-0-130" name="__codelineno-0-130"></a>            <span class="c1"># Rank tolerances must scale with each operator, including unnormalized inputs.</span>
-<a id="__codelineno-0-131" name="__codelineno-0-131"></a>            <span class="n">tol_x</span> <span class="o">=</span> <span class="n">mat_x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">eig_x</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">eig_x</span><span class="p">))</span>
-<a id="__codelineno-0-132" name="__codelineno-0-132"></a>            <span class="n">tol_y</span> <span class="o">=</span> <span class="n">mat_y</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">eig_y</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">eig_y</span><span class="p">))</span>
-<a id="__codelineno-0-133" name="__codelineno-0-133"></a>            <span class="n">overlaps</span> <span class="o">=</span> <span class="n">vec_x</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">vec_y</span>
-<a id="__codelineno-0-134" name="__codelineno-0-134"></a>            <span class="n">u</span> <span class="o">=</span> <span class="n">eig_x</span> <span class="o">@</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">overlaps</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-0-135" name="__codelineno-0-135"></a>
-<a id="__codelineno-0-136" name="__codelineno-0-136"></a>            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">u</span><span class="p">[</span><span class="n">eig_y</span> <span class="o">&lt;=</span> <span class="n">tol_y</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">tol_x</span><span class="p">):</span>
-<a id="__codelineno-0-137" name="__codelineno-0-137"></a>                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;D(X||Y) is infinity because im(X) is not contained in im(Y)&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-138" name="__codelineno-0-138"></a>            <span class="n">r1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">eig_x</span><span class="p">[</span><span class="n">eig_x</span> <span class="o">&gt;</span> <span class="n">tol_x</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">eig_x</span><span class="p">[</span><span class="n">eig_x</span> <span class="o">&gt;</span> <span class="n">tol_x</span><span class="p">]))</span>
-<a id="__codelineno-0-139" name="__codelineno-0-139"></a>            <span class="n">r2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">u</span><span class="p">[</span><span class="n">eig_y</span> <span class="o">&gt;</span> <span class="n">tol_y</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">eig_y</span><span class="p">[</span><span class="n">eig_y</span> <span class="o">&gt;</span> <span class="n">tol_y</span><span class="p">]))</span>
-<a id="__codelineno-0-140" name="__codelineno-0-140"></a>            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">r1</span> <span class="o">-</span> <span class="n">r2</span><span class="p">)</span>
-<a id="__codelineno-0-141" name="__codelineno-0-141"></a>
-<a id="__codelineno-0-142" name="__codelineno-0-142"></a>    <span class="n">_reject_nonconstant_cvxpy</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="n">mat_y</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-33"> 33</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-34"> 34</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-35"> 35</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-36"> 36</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-37"> 37</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-38"> 38</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-39"> 39</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-40"> 40</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-41"> 41</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-42"> 42</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-43"> 43</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-44"> 44</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-45"> 45</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-46"> 46</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-47"> 47</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-48"> 48</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-49"> 49</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-50"> 50</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-51"> 51</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-52"> 52</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-53"> 53</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-54"> 54</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-55"> 55</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-56"> 56</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-57"> 57</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-58"> 58</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-59"> 59</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-60"> 60</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-61"> 61</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-62"> 62</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-63"> 63</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-64"> 64</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-65"> 65</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-66"> 66</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-67"> 67</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-68"> 68</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-69"> 69</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-70"> 70</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-71"> 71</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-72"> 72</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-73"> 73</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-74"> 74</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-75"> 75</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-76"> 76</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-77"> 77</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-78"> 78</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-104">104</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-105">105</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-106">106</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-107">107</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-108">108</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-109">109</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-110">110</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-111">111</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-112">112</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-113">113</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-114">114</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-120">120</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-121">121</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-122">122</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-131">131</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-132">132</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-133">133</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-134">134</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-135">135</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-136">136</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-137">137</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-138">138</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-139">139</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-140">140</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-141">141</a></span>
+<span class="normal"><a href="#toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-142">142</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-33" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-33"></a><span class="k">def</span><span class="w"> </span><span class="nf">quantum_relative_entropy</span><span class="p">(</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-34" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-34"></a>    <span class="n">mat_x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-35" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-35"></a>    <span class="n">mat_y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-36" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-36"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-37" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-37"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Compute the quantum relative entropy \(D(X||Y)\) for PSD \(X\) and \(Y\).</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-38" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-38"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-39" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-39"></a><span class="sd">    Note that this function uses the natural logarithm (base e) for the</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-40" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-40"></a><span class="sd">    entropy calculation and not the base 2 logarithm.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-41" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-41"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-42" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-42"></a><span class="sd">    The quantum relative entropy is jointly convex in \(X\) and \(Y\), assuming</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-43" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-43"></a><span class="sd">    that \(X\) and \(Y\) are positive semidefinite matrices.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-44" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-44"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-45" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-45"></a><span class="sd">    This function evaluates the formula numerically. Constant CVXPY expressions</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-46" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-46"></a><span class="sd">    with a concrete ``.value`` are routed through the numeric path. Affine or</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-47" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-47"></a><span class="sd">    variable CVXPY inputs are not supported; use</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-48" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-48"></a><span class="sd">    ``quantum_relative_entropy_epi_cone`` for composition in a parent SDP.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-49" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-49"></a><span class="sd">    For the space-optimized integral SDP representation, use</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-50" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-50"></a><span class="sd">    ``integral_relative_entropy_lower_cone`` /</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-51" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-51"></a><span class="sd">    ``integral_relative_entropy_upper_cone``, or call</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-52" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-52"></a><span class="sd">    ``evaluate_relative_entropy_integral`` for numeric bounds</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-53" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-53"></a><span class="sd">    [@kossmann2024optimisingrelativeentropy].</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-54" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-54"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-55" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-55"></a><span class="sd">    Args:</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-56" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-56"></a><span class="sd">        mat_x: A numpy array or constant CVXPY expression for the first PSD matrix.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-57" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-57"></a><span class="sd">        mat_y: A numpy array or constant CVXPY expression for the second PSD matrix.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-58" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-58"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-59" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-59"></a><span class="sd">    Raises:</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-60" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-60"></a><span class="sd">        ValueError: If ``mat_x`` or ``mat_y`` is not a numpy array or cvxpy expression.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-61" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-61"></a><span class="sd">        ValueError: If the input matrices are not square or 2D.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-62" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-62"></a><span class="sd">        ValueError: If the input matrices are not positive semidefinite.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-63" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-63"></a><span class="sd">        ValueError: If the input matrices are not Hermitian.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-64" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-64"></a><span class="sd">        ValueError: If ``mat_x`` and ``mat_y`` do not have the same shape.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-65" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-65"></a><span class="sd">        ValueError: If a constant CVXPY expression has no numeric ``.value``.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-66" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-66"></a><span class="sd">        ValueError: If affine or variable CVXPY inputs are passed.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-67" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-67"></a><span class="sd">        ValueError: If \(D(X\|Y)\) is infinite because \(\mathrm{im}(X)\) is not</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-68" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-68"></a><span class="sd">            contained in \(\mathrm{im}(Y)\).</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-69" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-69"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-70" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-70"></a><span class="sd">    Returns:</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-71" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-71"></a><span class="sd">        The quantum relative entropy \(D(X||Y)\) as a float.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-72" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-72"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-73" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-73"></a><span class="sd">    Examples:</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-74" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-74"></a><span class="sd">        Compute \(D(|0\rangle\langle 0| \parallel I / 2)\), which is</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-75" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-75"></a><span class="sd">        \(\ln(2)\) in nats.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-76" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-76"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-77" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-77"></a><span class="sd">        ```python exec="1" source="above" result="text"</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-78" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-78"></a><span class="sd">        import numpy as np</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-79" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-79"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-80" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-80"></a><span class="sd">        from toqito.state_props import quantum_relative_entropy</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-81" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-81"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-82" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-82"></a><span class="sd">        rho = np.array([[1.0, 0.0], [0.0, 0.0]])</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-83" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-83"></a><span class="sd">        sigma = np.identity(2) / 2</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-84" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-84"></a><span class="sd">        print(f"{quantum_relative_entropy(rho, sigma):.6f}")</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-85" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-85"></a><span class="sd">        ```</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-86" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-86"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-87" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-87"></a><span class="sd">    """</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-88" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-88"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)):</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-89" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-89"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mat_x must be a numpy array or a cvxpy expression"</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-90" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-90"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_y</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)):</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-91" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-91"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mat_y must be a numpy array or a cvxpy expression"</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-92" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-92"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="s2">"mat_x"</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-93" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-93"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_y</span><span class="p">,</span> <span class="s2">"mat_y"</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-94" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-94"></a>    <span class="k">if</span> <span class="n">mat_x</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">mat_y</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-95" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-95"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mat_x and mat_y must have the same shape"</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-96" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-96"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-97" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-97"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)</span> <span class="ow">and</span> <span class="n">mat_x</span><span class="o">.</span><span class="n">is_constant</span><span class="p">():</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-98" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-98"></a>        <span class="n">x_val</span> <span class="o">=</span> <span class="n">mat_x</span><span class="o">.</span><span class="n">value</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-99" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-99"></a>        <span class="k">if</span> <span class="n">x_val</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-100" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-100"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-101" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-101"></a>                <span class="s2">"Constant CVXPY expression has no numeric value; set parameter `.value` "</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-102" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-102"></a>                <span class="s2">"or pass mat_x as a numpy.ndarray."</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-103" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-103"></a>            <span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-104" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-104"></a>        <span class="k">return</span> <span class="n">quantum_relative_entropy</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x_val</span><span class="p">),</span> <span class="n">mat_y</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-105" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-105"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-106" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-106"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_y</span><span class="p">,</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">)</span> <span class="ow">and</span> <span class="n">mat_y</span><span class="o">.</span><span class="n">is_constant</span><span class="p">():</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-107" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-107"></a>        <span class="n">y_val</span> <span class="o">=</span> <span class="n">mat_y</span><span class="o">.</span><span class="n">value</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-108" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-108"></a>        <span class="k">if</span> <span class="n">y_val</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-109" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-109"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-110" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-110"></a>                <span class="s2">"Constant CVXPY expression has no numeric value; set parameter `.value` "</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-111" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-111"></a>                <span class="s2">"or pass mat_y as a numpy.ndarray."</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-112" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-112"></a>            <span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-113" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-113"></a>        <span class="k">return</span> <span class="n">quantum_relative_entropy</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_val</span><span class="p">))</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-114" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-114"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-115" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-115"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_y</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-116" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-116"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_hermitian</span><span class="p">(</span><span class="n">mat_x</span><span class="p">):</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-117" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-117"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mat_x must be a Hermitian matrix"</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-118" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-118"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_hermitian</span><span class="p">(</span><span class="n">mat_y</span><span class="p">):</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-119" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-119"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mat_y must be a Hermitian matrix"</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-120" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-120"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_positive_semidefinite</span><span class="p">(</span><span class="n">mat_x</span><span class="p">):</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-121" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-121"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mat_x must be a positive semidefinite matrix"</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-122" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-122"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_positive_semidefinite</span><span class="p">(</span><span class="n">mat_y</span><span class="p">):</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-123" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-123"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mat_y must be a positive semidefinite matrix"</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-124" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-124"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-125" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-125"></a>        <span class="n">mat_x</span> <span class="o">=</span> <span class="p">(</span><span class="n">mat_x</span> <span class="o">+</span> <span class="n">mat_x</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-126" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-126"></a>        <span class="n">mat_y</span> <span class="o">=</span> <span class="p">(</span><span class="n">mat_y</span> <span class="o">+</span> <span class="n">mat_y</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-127" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-127"></a>        <span class="k">with</span> <span class="n">_silence_singular_logm_warning</span><span class="p">():</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-128" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-128"></a>            <span class="n">eig_x</span><span class="p">,</span> <span class="n">vec_x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">mat_x</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-129" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-129"></a>            <span class="n">eig_y</span><span class="p">,</span> <span class="n">vec_y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">mat_y</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-130" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-130"></a>            <span class="c1"># Rank tolerances must scale with each operator, including unnormalized inputs.</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-131" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-131"></a>            <span class="n">tol_x</span> <span class="o">=</span> <span class="n">mat_x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">eig_x</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">eig_x</span><span class="p">))</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-132" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-132"></a>            <span class="n">tol_y</span> <span class="o">=</span> <span class="n">mat_y</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">eig_y</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">eig_y</span><span class="p">))</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-133" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-133"></a>            <span class="n">overlaps</span> <span class="o">=</span> <span class="n">vec_x</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">vec_y</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-134" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-134"></a>            <span class="n">u</span> <span class="o">=</span> <span class="n">eig_x</span> <span class="o">@</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">overlaps</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-135" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-135"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-136" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-136"></a>            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">u</span><span class="p">[</span><span class="n">eig_y</span> <span class="o">&lt;=</span> <span class="n">tol_y</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">tol_x</span><span class="p">):</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-137" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-137"></a>                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"D(X||Y) is infinity because im(X) is not contained in im(Y)"</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-138" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-138"></a>            <span class="n">r1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">eig_x</span><span class="p">[</span><span class="n">eig_x</span> <span class="o">&gt;</span> <span class="n">tol_x</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">eig_x</span><span class="p">[</span><span class="n">eig_x</span> <span class="o">&gt;</span> <span class="n">tol_x</span><span class="p">]))</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-139" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-139"></a>            <span class="n">r2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">u</span><span class="p">[</span><span class="n">eig_y</span> <span class="o">&gt;</span> <span class="n">tol_y</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">eig_y</span><span class="p">[</span><span class="n">eig_y</span> <span class="o">&gt;</span> <span class="n">tol_y</span><span class="p">]))</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-140" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-140"></a>            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">r1</span> <span class="o">-</span> <span class="n">r2</span><span class="p">)</span>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-141" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-141"></a>
+<a id="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-142" name="toqito.state_props.quantum_relative_entropy.quantum_relative_entropy--source--__codelineno-0-142"></a>    <span class="n">_reject_nonconstant_cvxpy</span><span class="p">(</span><span class="n">mat_x</span><span class="p">,</span> <span class="n">mat_y</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -11464,10 +11464,10 @@ contained in <span class="arithmatex">\(\mathrm{im}(Y)\)</span>.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../../assets/_markdown_exec_pyodide.js"></script>
       

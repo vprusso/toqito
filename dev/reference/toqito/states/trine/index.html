@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../../figures/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -69,7 +69,7 @@
     
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -11063,63 +11063,63 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/states/trine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-8"> 8</a></span>
-<span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-0-10">10</a></span>
-<span class="normal"><a href="#__codelineno-0-11">11</a></span>
-<span class="normal"><a href="#__codelineno-0-12">12</a></span>
-<span class="normal"><a href="#__codelineno-0-13">13</a></span>
-<span class="normal"><a href="#__codelineno-0-14">14</a></span>
-<span class="normal"><a href="#__codelineno-0-15">15</a></span>
-<span class="normal"><a href="#__codelineno-0-16">16</a></span>
-<span class="normal"><a href="#__codelineno-0-17">17</a></span>
-<span class="normal"><a href="#__codelineno-0-18">18</a></span>
-<span class="normal"><a href="#__codelineno-0-19">19</a></span>
-<span class="normal"><a href="#__codelineno-0-20">20</a></span>
-<span class="normal"><a href="#__codelineno-0-21">21</a></span>
-<span class="normal"><a href="#__codelineno-0-22">22</a></span>
-<span class="normal"><a href="#__codelineno-0-23">23</a></span>
-<span class="normal"><a href="#__codelineno-0-24">24</a></span>
-<span class="normal"><a href="#__codelineno-0-25">25</a></span>
-<span class="normal"><a href="#__codelineno-0-26">26</a></span>
-<span class="normal"><a href="#__codelineno-0-27">27</a></span>
-<span class="normal"><a href="#__codelineno-0-28">28</a></span>
-<span class="normal"><a href="#__codelineno-0-29">29</a></span>
-<span class="normal"><a href="#__codelineno-0-30">30</a></span>
-<span class="normal"><a href="#__codelineno-0-31">31</a></span>
-<span class="normal"><a href="#__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#__codelineno-0-36">36</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">trine</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Produce the set of trine states (Slide 6 of [@yard2017lecture]).</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="sd">    The trine states are formally defined as:</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="sd">    \[</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">        u_1 = |0\rangle, \quad</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">        u_2 = -\frac{1}{2}\left(|0\rangle + \sqrt{3}|1\rangle\right), \quad \text{and} \quad</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">        u_3 = -\frac{1}{2}\left(|0\rangle - \sqrt{3}|1\rangle\right).</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    \]</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a><span class="sd">        Vector of trine states.</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">        Generating the trine states can be done by simply invoking the function:</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        from toqito.states import trine</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        print(trine())</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a>    <span class="n">e_0</span><span class="p">,</span> <span class="n">e_1</span> <span class="o">=</span> <span class="n">basis</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">basis</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a>    <span class="k">return</span> <span class="p">[</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a>        <span class="n">e_0</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a>        <span class="o">-</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">e_0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="n">e_1</span><span class="p">),</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a>        <span class="o">-</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">e_0</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="n">e_1</span><span class="p">),</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a>    <span class="p">]</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-8"> 8</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-9"> 9</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-10">10</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-11">11</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-12">12</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-13">13</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-14">14</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-15">15</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-16">16</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-17">17</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-18">18</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-19">19</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-20">20</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-21">21</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-22">22</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-23">23</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-24">24</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-25">25</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-26">26</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-27">27</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-28">28</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-29">29</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-30">30</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-31">31</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-32">32</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-33">33</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-34">34</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-35">35</a></span>
+<span class="normal"><a href="#toqito.states.trine.trine--source--__codelineno-0-36">36</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="toqito.states.trine.trine--source--__codelineno-0-8" name="toqito.states.trine.trine--source--__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">trine</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-9" name="toqito.states.trine.trine--source--__codelineno-0-9"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Produce the set of trine states (Slide 6 of [@yard2017lecture]).</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-10" name="toqito.states.trine.trine--source--__codelineno-0-10"></a>
+<a id="toqito.states.trine.trine--source--__codelineno-0-11" name="toqito.states.trine.trine--source--__codelineno-0-11"></a><span class="sd">    The trine states are formally defined as:</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-12" name="toqito.states.trine.trine--source--__codelineno-0-12"></a>
+<a id="toqito.states.trine.trine--source--__codelineno-0-13" name="toqito.states.trine.trine--source--__codelineno-0-13"></a><span class="sd">    \[</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-14" name="toqito.states.trine.trine--source--__codelineno-0-14"></a><span class="sd">        u_1 = |0\rangle, \quad</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-15" name="toqito.states.trine.trine--source--__codelineno-0-15"></a><span class="sd">        u_2 = -\frac{1}{2}\left(|0\rangle + \sqrt{3}|1\rangle\right), \quad \text{and} \quad</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-16" name="toqito.states.trine.trine--source--__codelineno-0-16"></a><span class="sd">        u_3 = -\frac{1}{2}\left(|0\rangle - \sqrt{3}|1\rangle\right).</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-17" name="toqito.states.trine.trine--source--__codelineno-0-17"></a><span class="sd">    \]</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-18" name="toqito.states.trine.trine--source--__codelineno-0-18"></a>
+<a id="toqito.states.trine.trine--source--__codelineno-0-19" name="toqito.states.trine.trine--source--__codelineno-0-19"></a><span class="sd">    Returns:</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-20" name="toqito.states.trine.trine--source--__codelineno-0-20"></a><span class="sd">        Vector of trine states.</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-21" name="toqito.states.trine.trine--source--__codelineno-0-21"></a>
+<a id="toqito.states.trine.trine--source--__codelineno-0-22" name="toqito.states.trine.trine--source--__codelineno-0-22"></a><span class="sd">    Examples:</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-23" name="toqito.states.trine.trine--source--__codelineno-0-23"></a><span class="sd">        Generating the trine states can be done by simply invoking the function:</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-24" name="toqito.states.trine.trine--source--__codelineno-0-24"></a>
+<a id="toqito.states.trine.trine--source--__codelineno-0-25" name="toqito.states.trine.trine--source--__codelineno-0-25"></a><span class="sd">        ```python exec="1" source="above" result="text"</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-26" name="toqito.states.trine.trine--source--__codelineno-0-26"></a><span class="sd">        from toqito.states import trine</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-27" name="toqito.states.trine.trine--source--__codelineno-0-27"></a><span class="sd">        print(trine())</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-28" name="toqito.states.trine.trine--source--__codelineno-0-28"></a><span class="sd">        ```</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-29" name="toqito.states.trine.trine--source--__codelineno-0-29"></a>
+<a id="toqito.states.trine.trine--source--__codelineno-0-30" name="toqito.states.trine.trine--source--__codelineno-0-30"></a><span class="sd">    """</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-31" name="toqito.states.trine.trine--source--__codelineno-0-31"></a>    <span class="n">e_0</span><span class="p">,</span> <span class="n">e_1</span> <span class="o">=</span> <span class="n">basis</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">basis</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-32" name="toqito.states.trine.trine--source--__codelineno-0-32"></a>    <span class="k">return</span> <span class="p">[</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-33" name="toqito.states.trine.trine--source--__codelineno-0-33"></a>        <span class="n">e_0</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-34" name="toqito.states.trine.trine--source--__codelineno-0-34"></a>        <span class="o">-</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">e_0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="n">e_1</span><span class="p">),</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-35" name="toqito.states.trine.trine--source--__codelineno-0-35"></a>        <span class="o">-</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">e_0</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="n">e_1</span><span class="p">),</span>
+<a id="toqito.states.trine.trine--source--__codelineno-0-36" name="toqito.states.trine.trine--source--__codelineno-0-36"></a>    <span class="p">]</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -11207,10 +11207,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../../assets/_markdown_exec_pyodide.js"></script>
       

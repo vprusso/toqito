@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../../figures/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -69,7 +69,7 @@
     
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -11131,115 +11131,115 @@ rejection step is only practical on small systems such as <span class="arithmate
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/rand/random_ppt_boundary_state.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-0-10">10</a></span>
-<span class="normal"><a href="#__codelineno-0-11">11</a></span>
-<span class="normal"><a href="#__codelineno-0-12">12</a></span>
-<span class="normal"><a href="#__codelineno-0-13">13</a></span>
-<span class="normal"><a href="#__codelineno-0-14">14</a></span>
-<span class="normal"><a href="#__codelineno-0-15">15</a></span>
-<span class="normal"><a href="#__codelineno-0-16">16</a></span>
-<span class="normal"><a href="#__codelineno-0-17">17</a></span>
-<span class="normal"><a href="#__codelineno-0-18">18</a></span>
-<span class="normal"><a href="#__codelineno-0-19">19</a></span>
-<span class="normal"><a href="#__codelineno-0-20">20</a></span>
-<span class="normal"><a href="#__codelineno-0-21">21</a></span>
-<span class="normal"><a href="#__codelineno-0-22">22</a></span>
-<span class="normal"><a href="#__codelineno-0-23">23</a></span>
-<span class="normal"><a href="#__codelineno-0-24">24</a></span>
-<span class="normal"><a href="#__codelineno-0-25">25</a></span>
-<span class="normal"><a href="#__codelineno-0-26">26</a></span>
-<span class="normal"><a href="#__codelineno-0-27">27</a></span>
-<span class="normal"><a href="#__codelineno-0-28">28</a></span>
-<span class="normal"><a href="#__codelineno-0-29">29</a></span>
-<span class="normal"><a href="#__codelineno-0-30">30</a></span>
-<span class="normal"><a href="#__codelineno-0-31">31</a></span>
-<span class="normal"><a href="#__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#__codelineno-0-36">36</a></span>
-<span class="normal"><a href="#__codelineno-0-37">37</a></span>
-<span class="normal"><a href="#__codelineno-0-38">38</a></span>
-<span class="normal"><a href="#__codelineno-0-39">39</a></span>
-<span class="normal"><a href="#__codelineno-0-40">40</a></span>
-<span class="normal"><a href="#__codelineno-0-41">41</a></span>
-<span class="normal"><a href="#__codelineno-0-42">42</a></span>
-<span class="normal"><a href="#__codelineno-0-43">43</a></span>
-<span class="normal"><a href="#__codelineno-0-44">44</a></span>
-<span class="normal"><a href="#__codelineno-0-45">45</a></span>
-<span class="normal"><a href="#__codelineno-0-46">46</a></span>
-<span class="normal"><a href="#__codelineno-0-47">47</a></span>
-<span class="normal"><a href="#__codelineno-0-48">48</a></span>
-<span class="normal"><a href="#__codelineno-0-49">49</a></span>
-<span class="normal"><a href="#__codelineno-0-50">50</a></span>
-<span class="normal"><a href="#__codelineno-0-51">51</a></span>
-<span class="normal"><a href="#__codelineno-0-52">52</a></span>
-<span class="normal"><a href="#__codelineno-0-53">53</a></span>
-<span class="normal"><a href="#__codelineno-0-54">54</a></span>
-<span class="normal"><a href="#__codelineno-0-55">55</a></span>
-<span class="normal"><a href="#__codelineno-0-56">56</a></span>
-<span class="normal"><a href="#__codelineno-0-57">57</a></span>
-<span class="normal"><a href="#__codelineno-0-58">58</a></span>
-<span class="normal"><a href="#__codelineno-0-59">59</a></span>
-<span class="normal"><a href="#__codelineno-0-60">60</a></span>
-<span class="normal"><a href="#__codelineno-0-61">61</a></span>
-<span class="normal"><a href="#__codelineno-0-62">62</a></span>
-<span class="normal"><a href="#__codelineno-0-63">63</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">random_ppt_boundary_state</span><span class="p">(</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a>    <span class="n">dims</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">num_steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span> <span class="n">max_draws</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100_000</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Generate a random PPT density matrix close to the boundary of the PPT set.</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="sd">    A PPT state and an NPT state are drawn from the Hilbert-Schmidt measure by rejection, as in</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="sd">    `toqito.rand.random_ppt_state` and `toqito.rand.random_npt_state`. The segment between them is then</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="sd">    bisected `num_steps` times, each time replacing the endpoint that lies on the same side of the</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="sd">    PPT boundary as the midpoint. The PPT endpoint is returned, so the result is PPT for every draw, and</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="sd">    the smallest eigenvalue of its partial transpose is of order \(2^{-\text{num\_steps}}\): about</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="sd">    \(10^{-7}\) after 20 steps.</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a><span class="sd">    Every convex combination of two density matrices is a density matrix, so no renormalization is</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="sd">    needed. As for `toqito.rand.random_ppt_state`, a PPT draw is not a bound entangled state, and the</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="sd">    rejection step is only practical on small systems such as \(2 \otimes 2\) and \(2 \otimes 3\).</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">        dims: The local dimensions \([d_A, d_B]\).</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        num_steps: Number of bisection steps.</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">        max_draws: Maximum number of draws for each of the two rejection-sampled endpoints.</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        seed: A seed used to instantiate numpy&#39;s random number generator.</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        A \(d_A d_B\)-by-\(d_A d_B\) PPT density matrix near the PPT boundary.</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">        ValueError: If `dims` is not a list of two positive integers or `num_steps` is negative.</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        RuntimeError: If no PPT or no NPT state is found within `max_draws` draws.</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        The smallest eigenvalue of the partial transpose is positive but tiny.</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">        from toqito.matrix_ops import partial_transpose</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a><span class="sd">        from toqito.rand import random_ppt_boundary_state</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">        rho = random_ppt_boundary_state([2, 2], num_steps=20, seed=42)</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="sd">        print(0 &lt;= np.linalg.eigvalsh(partial_transpose(rho, [1], [2, 2])).min() &lt; 1e-5)</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a>    <span class="n">dim_a</span><span class="p">,</span> <span class="n">dim_b</span> <span class="o">=</span> <span class="n">_check_dims</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a>    <span class="k">if</span> <span class="n">num_steps</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;num_steps must be non-negative.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a>    <span class="n">gen</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a>    <span class="n">ppt_state</span> <span class="o">=</span> <span class="n">_rejection_sample</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">max_draws</span><span class="p">,</span> <span class="n">gen</span><span class="p">)</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a>    <span class="n">npt_state</span> <span class="o">=</span> <span class="n">_rejection_sample</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">max_draws</span><span class="p">,</span> <span class="n">gen</span><span class="p">)</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_steps</span><span class="p">):</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a>        <span class="n">midpoint</span> <span class="o">=</span> <span class="p">(</span><span class="n">ppt_state</span> <span class="o">+</span> <span class="n">npt_state</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a>        <span class="c1"># is_ppt accepts slightly negative eigenvalues, and the bisection would converge to that tolerance instead of 0.</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a>        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvalsh</span><span class="p">(</span><span class="n">partial_transpose</span><span class="p">(</span><span class="n">midpoint</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="n">dim_a</span><span class="p">,</span> <span class="n">dim_b</span><span class="p">]))</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a>            <span class="n">ppt_state</span> <span class="o">=</span> <span class="n">midpoint</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a>        <span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a>            <span class="n">npt_state</span> <span class="o">=</span> <span class="n">midpoint</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a>    <span class="k">return</span> <span class="n">ppt_state</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-9"> 9</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-10">10</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-11">11</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-12">12</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-13">13</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-14">14</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-15">15</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-16">16</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-17">17</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-18">18</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-19">19</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-20">20</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-21">21</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-22">22</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-23">23</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-24">24</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-25">25</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-26">26</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-27">27</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-28">28</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-29">29</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-30">30</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-31">31</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-32">32</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-33">33</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-34">34</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-35">35</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-36">36</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-43">43</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-44">44</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-45">45</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-46">46</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-47">47</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-48">48</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-49">49</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-51">51</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-52">52</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-53">53</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-56">56</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-60">60</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-61">61</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-63">63</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-9" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">random_ppt_boundary_state</span><span class="p">(</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-10" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-10"></a>    <span class="n">dims</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">num_steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span> <span class="n">max_draws</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100_000</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-11" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-11"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-12" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-12"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Generate a random PPT density matrix close to the boundary of the PPT set.</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-13" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-13"></a>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-14" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-14"></a><span class="sd">    A PPT state and an NPT state are drawn from the Hilbert-Schmidt measure by rejection, as in</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-15" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-15"></a><span class="sd">    `toqito.rand.random_ppt_state` and `toqito.rand.random_npt_state`. The segment between them is then</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-16" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-16"></a><span class="sd">    bisected `num_steps` times, each time replacing the endpoint that lies on the same side of the</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-17" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-17"></a><span class="sd">    PPT boundary as the midpoint. The PPT endpoint is returned, so the result is PPT for every draw, and</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-18" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-18"></a><span class="sd">    the smallest eigenvalue of its partial transpose is of order \(2^{-\text{num\_steps}}\): about</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-19" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-19"></a><span class="sd">    \(10^{-7}\) after 20 steps.</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-20" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-20"></a>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-21" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-21"></a><span class="sd">    Every convex combination of two density matrices is a density matrix, so no renormalization is</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-22" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-22"></a><span class="sd">    needed. As for `toqito.rand.random_ppt_state`, a PPT draw is not a bound entangled state, and the</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-23" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-23"></a><span class="sd">    rejection step is only practical on small systems such as \(2 \otimes 2\) and \(2 \otimes 3\).</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-24" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-24"></a>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-25" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-25"></a><span class="sd">    Args:</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-26" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-26"></a><span class="sd">        dims: The local dimensions \([d_A, d_B]\).</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-27" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-27"></a><span class="sd">        num_steps: Number of bisection steps.</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-28" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-28"></a><span class="sd">        max_draws: Maximum number of draws for each of the two rejection-sampled endpoints.</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-29" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-29"></a><span class="sd">        seed: A seed used to instantiate numpy's random number generator.</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-30" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-30"></a>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-31" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-31"></a><span class="sd">    Returns:</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-32" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-32"></a><span class="sd">        A \(d_A d_B\)-by-\(d_A d_B\) PPT density matrix near the PPT boundary.</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-33" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-33"></a>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-34" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-34"></a><span class="sd">    Raises:</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-35" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-35"></a><span class="sd">        ValueError: If `dims` is not a list of two positive integers or `num_steps` is negative.</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-36" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-36"></a><span class="sd">        RuntimeError: If no PPT or no NPT state is found within `max_draws` draws.</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-37" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-37"></a>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-38" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-38"></a><span class="sd">    Examples:</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-39" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-39"></a><span class="sd">        The smallest eigenvalue of the partial transpose is positive but tiny.</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-40" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-40"></a>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-41" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-41"></a><span class="sd">        ```python exec="1" source="above" result="text"</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-42" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-42"></a><span class="sd">        import numpy as np</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-43" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-43"></a><span class="sd">        from toqito.matrix_ops import partial_transpose</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-44" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-44"></a><span class="sd">        from toqito.rand import random_ppt_boundary_state</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-45" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-45"></a><span class="sd">        rho = random_ppt_boundary_state([2, 2], num_steps=20, seed=42)</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-46" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-46"></a><span class="sd">        print(0 &lt;= np.linalg.eigvalsh(partial_transpose(rho, [1], [2, 2])).min() &lt; 1e-5)</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-47" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-47"></a><span class="sd">        ```</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-48" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-48"></a>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-49" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-49"></a><span class="sd">    """</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-50" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-50"></a>    <span class="n">dim_a</span><span class="p">,</span> <span class="n">dim_b</span> <span class="o">=</span> <span class="n">_check_dims</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-51" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-51"></a>    <span class="k">if</span> <span class="n">num_steps</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-52" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-52"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"num_steps must be non-negative."</span><span class="p">)</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-53" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-53"></a>    <span class="n">gen</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-54" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-54"></a>    <span class="n">ppt_state</span> <span class="o">=</span> <span class="n">_rejection_sample</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">max_draws</span><span class="p">,</span> <span class="n">gen</span><span class="p">)</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-55" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-55"></a>    <span class="n">npt_state</span> <span class="o">=</span> <span class="n">_rejection_sample</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">max_draws</span><span class="p">,</span> <span class="n">gen</span><span class="p">)</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-56" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-56"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_steps</span><span class="p">):</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-57" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-57"></a>        <span class="n">midpoint</span> <span class="o">=</span> <span class="p">(</span><span class="n">ppt_state</span> <span class="o">+</span> <span class="n">npt_state</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-58" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-58"></a>        <span class="c1"># is_ppt accepts slightly negative eigenvalues, and the bisection would converge to that tolerance instead of 0.</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-59" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-59"></a>        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvalsh</span><span class="p">(</span><span class="n">partial_transpose</span><span class="p">(</span><span class="n">midpoint</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="n">dim_a</span><span class="p">,</span> <span class="n">dim_b</span><span class="p">]))</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-60" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-60"></a>            <span class="n">ppt_state</span> <span class="o">=</span> <span class="n">midpoint</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-61" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-61"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-62" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-62"></a>            <span class="n">npt_state</span> <span class="o">=</span> <span class="n">midpoint</span>
+<a id="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-63" name="toqito.rand.random_ppt_boundary_state.random_ppt_boundary_state--source--__codelineno-0-63"></a>    <span class="k">return</span> <span class="n">ppt_state</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -11327,10 +11327,10 @@ rejection step is only practical on small systems such as <span class="arithmate
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../../assets/_markdown_exec_pyodide.js"></script>
       

@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../../figures/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -69,7 +69,7 @@
     
       <link rel="stylesheet" href="../../../../sg_gallery-binder.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -11154,7 +11154,7 @@ derivatives through the parameter.</p>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">t</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Variable</span><span class="p">()</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">cons</span> <span class="o">=</span> <span class="n">trace_matrix_power_hypo_cone</span><span class="p">(</span><span class="n">a_c</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">prob</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span><span class="n">cvxpy</span><span class="o">.</span><span class="n">Maximize</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">cons</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">prob</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">solver</span><span class="o">=</span><span class="n">cvxpy</span><span class="o">.</span><span class="n">CLARABEL</span><span class="p">,</span><span class="w"> </span><span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prob</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">solver</span><span class="o">=</span><span class="n">cvxpy</span><span class="o">.</span><span class="n">CLARABEL</span><span class="p">,</span><span class="w"> </span><span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>2.7321
 </code></pre></div>
@@ -11164,239 +11164,239 @@ derivatives through the parameter.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>toqito/cones/trace_matrix_power_hypo_cone.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-19"> 19</a></span>
-<span class="normal"><a href="#__codelineno-0-20"> 20</a></span>
-<span class="normal"><a href="#__codelineno-0-21"> 21</a></span>
-<span class="normal"><a href="#__codelineno-0-22"> 22</a></span>
-<span class="normal"><a href="#__codelineno-0-23"> 23</a></span>
-<span class="normal"><a href="#__codelineno-0-24"> 24</a></span>
-<span class="normal"><a href="#__codelineno-0-25"> 25</a></span>
-<span class="normal"><a href="#__codelineno-0-26"> 26</a></span>
-<span class="normal"><a href="#__codelineno-0-27"> 27</a></span>
-<span class="normal"><a href="#__codelineno-0-28"> 28</a></span>
-<span class="normal"><a href="#__codelineno-0-29"> 29</a></span>
-<span class="normal"><a href="#__codelineno-0-30"> 30</a></span>
-<span class="normal"><a href="#__codelineno-0-31"> 31</a></span>
-<span class="normal"><a href="#__codelineno-0-32"> 32</a></span>
-<span class="normal"><a href="#__codelineno-0-33"> 33</a></span>
-<span class="normal"><a href="#__codelineno-0-34"> 34</a></span>
-<span class="normal"><a href="#__codelineno-0-35"> 35</a></span>
-<span class="normal"><a href="#__codelineno-0-36"> 36</a></span>
-<span class="normal"><a href="#__codelineno-0-37"> 37</a></span>
-<span class="normal"><a href="#__codelineno-0-38"> 38</a></span>
-<span class="normal"><a href="#__codelineno-0-39"> 39</a></span>
-<span class="normal"><a href="#__codelineno-0-40"> 40</a></span>
-<span class="normal"><a href="#__codelineno-0-41"> 41</a></span>
-<span class="normal"><a href="#__codelineno-0-42"> 42</a></span>
-<span class="normal"><a href="#__codelineno-0-43"> 43</a></span>
-<span class="normal"><a href="#__codelineno-0-44"> 44</a></span>
-<span class="normal"><a href="#__codelineno-0-45"> 45</a></span>
-<span class="normal"><a href="#__codelineno-0-46"> 46</a></span>
-<span class="normal"><a href="#__codelineno-0-47"> 47</a></span>
-<span class="normal"><a href="#__codelineno-0-48"> 48</a></span>
-<span class="normal"><a href="#__codelineno-0-49"> 49</a></span>
-<span class="normal"><a href="#__codelineno-0-50"> 50</a></span>
-<span class="normal"><a href="#__codelineno-0-51"> 51</a></span>
-<span class="normal"><a href="#__codelineno-0-52"> 52</a></span>
-<span class="normal"><a href="#__codelineno-0-53"> 53</a></span>
-<span class="normal"><a href="#__codelineno-0-54"> 54</a></span>
-<span class="normal"><a href="#__codelineno-0-55"> 55</a></span>
-<span class="normal"><a href="#__codelineno-0-56"> 56</a></span>
-<span class="normal"><a href="#__codelineno-0-57"> 57</a></span>
-<span class="normal"><a href="#__codelineno-0-58"> 58</a></span>
-<span class="normal"><a href="#__codelineno-0-59"> 59</a></span>
-<span class="normal"><a href="#__codelineno-0-60"> 60</a></span>
-<span class="normal"><a href="#__codelineno-0-61"> 61</a></span>
-<span class="normal"><a href="#__codelineno-0-62"> 62</a></span>
-<span class="normal"><a href="#__codelineno-0-63"> 63</a></span>
-<span class="normal"><a href="#__codelineno-0-64"> 64</a></span>
-<span class="normal"><a href="#__codelineno-0-65"> 65</a></span>
-<span class="normal"><a href="#__codelineno-0-66"> 66</a></span>
-<span class="normal"><a href="#__codelineno-0-67"> 67</a></span>
-<span class="normal"><a href="#__codelineno-0-68"> 68</a></span>
-<span class="normal"><a href="#__codelineno-0-69"> 69</a></span>
-<span class="normal"><a href="#__codelineno-0-70"> 70</a></span>
-<span class="normal"><a href="#__codelineno-0-71"> 71</a></span>
-<span class="normal"><a href="#__codelineno-0-72"> 72</a></span>
-<span class="normal"><a href="#__codelineno-0-73"> 73</a></span>
-<span class="normal"><a href="#__codelineno-0-74"> 74</a></span>
-<span class="normal"><a href="#__codelineno-0-75"> 75</a></span>
-<span class="normal"><a href="#__codelineno-0-76"> 76</a></span>
-<span class="normal"><a href="#__codelineno-0-77"> 77</a></span>
-<span class="normal"><a href="#__codelineno-0-78"> 78</a></span>
-<span class="normal"><a href="#__codelineno-0-79"> 79</a></span>
-<span class="normal"><a href="#__codelineno-0-80"> 80</a></span>
-<span class="normal"><a href="#__codelineno-0-81"> 81</a></span>
-<span class="normal"><a href="#__codelineno-0-82"> 82</a></span>
-<span class="normal"><a href="#__codelineno-0-83"> 83</a></span>
-<span class="normal"><a href="#__codelineno-0-84"> 84</a></span>
-<span class="normal"><a href="#__codelineno-0-85"> 85</a></span>
-<span class="normal"><a href="#__codelineno-0-86"> 86</a></span>
-<span class="normal"><a href="#__codelineno-0-87"> 87</a></span>
-<span class="normal"><a href="#__codelineno-0-88"> 88</a></span>
-<span class="normal"><a href="#__codelineno-0-89"> 89</a></span>
-<span class="normal"><a href="#__codelineno-0-90"> 90</a></span>
-<span class="normal"><a href="#__codelineno-0-91"> 91</a></span>
-<span class="normal"><a href="#__codelineno-0-92"> 92</a></span>
-<span class="normal"><a href="#__codelineno-0-93"> 93</a></span>
-<span class="normal"><a href="#__codelineno-0-94"> 94</a></span>
-<span class="normal"><a href="#__codelineno-0-95"> 95</a></span>
-<span class="normal"><a href="#__codelineno-0-96"> 96</a></span>
-<span class="normal"><a href="#__codelineno-0-97"> 97</a></span>
-<span class="normal"><a href="#__codelineno-0-98"> 98</a></span>
-<span class="normal"><a href="#__codelineno-0-99"> 99</a></span>
-<span class="normal"><a href="#__codelineno-0-100">100</a></span>
-<span class="normal"><a href="#__codelineno-0-101">101</a></span>
-<span class="normal"><a href="#__codelineno-0-102">102</a></span>
-<span class="normal"><a href="#__codelineno-0-103">103</a></span>
-<span class="normal"><a href="#__codelineno-0-104">104</a></span>
-<span class="normal"><a href="#__codelineno-0-105">105</a></span>
-<span class="normal"><a href="#__codelineno-0-106">106</a></span>
-<span class="normal"><a href="#__codelineno-0-107">107</a></span>
-<span class="normal"><a href="#__codelineno-0-108">108</a></span>
-<span class="normal"><a href="#__codelineno-0-109">109</a></span>
-<span class="normal"><a href="#__codelineno-0-110">110</a></span>
-<span class="normal"><a href="#__codelineno-0-111">111</a></span>
-<span class="normal"><a href="#__codelineno-0-112">112</a></span>
-<span class="normal"><a href="#__codelineno-0-113">113</a></span>
-<span class="normal"><a href="#__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#__codelineno-0-115">115</a></span>
-<span class="normal"><a href="#__codelineno-0-116">116</a></span>
-<span class="normal"><a href="#__codelineno-0-117">117</a></span>
-<span class="normal"><a href="#__codelineno-0-118">118</a></span>
-<span class="normal"><a href="#__codelineno-0-119">119</a></span>
-<span class="normal"><a href="#__codelineno-0-120">120</a></span>
-<span class="normal"><a href="#__codelineno-0-121">121</a></span>
-<span class="normal"><a href="#__codelineno-0-122">122</a></span>
-<span class="normal"><a href="#__codelineno-0-123">123</a></span>
-<span class="normal"><a href="#__codelineno-0-124">124</a></span>
-<span class="normal"><a href="#__codelineno-0-125">125</a></span>
-<span class="normal"><a href="#__codelineno-0-126">126</a></span>
-<span class="normal"><a href="#__codelineno-0-127">127</a></span>
-<span class="normal"><a href="#__codelineno-0-128">128</a></span>
-<span class="normal"><a href="#__codelineno-0-129">129</a></span>
-<span class="normal"><a href="#__codelineno-0-130">130</a></span>
-<span class="normal"><a href="#__codelineno-0-131">131</a></span>
-<span class="normal"><a href="#__codelineno-0-132">132</a></span>
-<span class="normal"><a href="#__codelineno-0-133">133</a></span>
-<span class="normal"><a href="#__codelineno-0-134">134</a></span>
-<span class="normal"><a href="#__codelineno-0-135">135</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="k">def</span><span class="w"> </span><span class="nf">trace_matrix_power_hypo_cone</span><span class="p">(</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20"></a>    <span class="n">mat_a</span><span class="p">:</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21"></a>    <span class="n">t</span><span class="p">:</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22"></a>    <span class="n">power</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23"></a>    <span class="n">mat_c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24"></a>    <span class="o">*</span><span class="p">,</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25"></a>    <span class="n">hermitian</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">cvxpy</span><span class="o">.</span><span class="n">Constraint</span><span class="p">]:</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return CVXPY constraints for the hypograph of \(\operatorname{tr}(C A^{p})\).</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">    For ``power`` \(p \in [0, 1]\) the map \(A \mapsto \operatorname{tr}(C A^{p})\)</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">    is concave in \(A\) (with fixed PSD weight \(C\)). The constraints enforce</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">    \[</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">        t \leqslant \operatorname{tr}(C A^{p})</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">    \]</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">    approximately via the matrix geometric mean identity</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">    \(A^{p} = G_{p}(I, A)\). An auxiliary matrix ``T`` is introduced internally with</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">    \[</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a><span class="sd">        G_{p}(I, A) \succeq T,</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">        \qquad</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a><span class="sd">        t \leqslant \operatorname{tr}(C\, T)</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a><span class="sd">    \]</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a><span class="sd">    using the restricted hypograph (`fullhyp=False`) [@fawzi2015matrixgeometric].</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="sd">    If ``mat_c`` is omitted, it defaults to the identity. A constant ``mat_a`` is</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">    evaluated with ``trace_matrix_power``, because the constraints above are inexact</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">    when it is singular. At ``power == 0`` this gives the projector onto the support</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">    of ``mat_a``, while a variable ``mat_a`` gives the identity. For a</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">    parameter expression at power zero, the support is evaluated each time</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a><span class="sd">    the problem is solved. This support calculation does not propagate</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a><span class="sd">    derivatives through the parameter.</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">        mat_a: A CVXPY expression for a positive semidefinite matrix.</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">        t: A CVXPY scalar (or ``1 x 1``) hypograph variable.</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">        power: The matrix power \(p \in [0, 1]\).</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">        mat_c: A fixed positive semidefinite weight matrix (default: identity).</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61"></a>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">        ValueError: If ``mat_a`` is not a square 2D expression, or is a constant that is not positive semidefinite.</span>
-<a id="__codelineno-0-64" name="__codelineno-0-64"></a><span class="sd">        ValueError: If ``mat_c`` is not a square PSD numpy array of matching shape.</span>
-<a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">        ValueError: If ``power`` is not in ``[0, 1]``.</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66"></a>
-<a id="__codelineno-0-67" name="__codelineno-0-67"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68"></a><span class="sd">        A list of CVXPY constraints.</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69"></a>
-<a id="__codelineno-0-70" name="__codelineno-0-70"></a><span class="sd">    Examples:</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71"></a><span class="sd">        ```python exec=&quot;1&quot; source=&quot;above&quot; result=&quot;text&quot;</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72"></a><span class="sd">        import cvxpy</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73"></a><span class="sd">        import numpy as np</span>
-<a id="__codelineno-0-74" name="__codelineno-0-74"></a><span class="sd">        from toqito.cones import trace_matrix_power_hypo_cone</span>
-<a id="__codelineno-0-75" name="__codelineno-0-75"></a>
-<a id="__codelineno-0-76" name="__codelineno-0-76"></a><span class="sd">        n = 2</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77"></a><span class="sd">        mat_a = np.array([[2.0, 1.0], [1.0, 2.0]])</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78"></a><span class="sd">        a_c = cvxpy.Constant(mat_a)</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a><span class="sd">        t = cvxpy.Variable()</span>
-<a id="__codelineno-0-80" name="__codelineno-0-80"></a><span class="sd">        cons = trace_matrix_power_hypo_cone(a_c, t, 0.5)</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81"></a><span class="sd">        prob = cvxpy.Problem(cvxpy.Maximize(t), cons)</span>
-<a id="__codelineno-0-82" name="__codelineno-0-82"></a><span class="sd">        print(f&quot;{prob.solve(solver=cvxpy.CLARABEL, verbose=False):.4f}&quot;)</span>
-<a id="__codelineno-0-83" name="__codelineno-0-83"></a><span class="sd">        ```</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84"></a>
-<a id="__codelineno-0-85" name="__codelineno-0-85"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-86" name="__codelineno-0-86"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="s2">&quot;mat_a&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-87" name="__codelineno-0-87"></a>    <span class="k">if</span> <span class="n">power</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">power</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-<a id="__codelineno-0-88" name="__codelineno-0-88"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;power must be in the range [0, 1]&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89"></a>    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">mat_a</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90"></a>    <span class="k">if</span> <span class="n">mat_c</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-91" name="__codelineno-0-91"></a>        <span class="n">mat_c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
-<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-0-93" name="__codelineno-0-93"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_c</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-<a id="__codelineno-0-94" name="__codelineno-0-94"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mat_c must be a numpy array&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-95" name="__codelineno-0-95"></a>        <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_c</span><span class="p">,</span> <span class="s2">&quot;mat_c&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-96" name="__codelineno-0-96"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_psd_matrix</span><span class="p">(</span><span class="n">mat_c</span><span class="p">):</span>
-<a id="__codelineno-0-97" name="__codelineno-0-97"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mat_c must be a positive semidefinite matrix&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-98" name="__codelineno-0-98"></a>    <span class="k">if</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">mat_c</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
-<a id="__codelineno-0-99" name="__codelineno-0-99"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mat_a and mat_c must have the same shape&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-100" name="__codelineno-0-100"></a>
-<a id="__codelineno-0-101" name="__codelineno-0-101"></a>    <span class="n">hermitian</span> <span class="o">=</span> <span class="n">_infer_hermitian</span><span class="p">(</span><span class="n">hermitian</span><span class="p">,</span> <span class="n">mat_a</span><span class="p">,</span> <span class="n">mat_c</span><span class="p">)</span>
-<a id="__codelineno-0-102" name="__codelineno-0-102"></a>    <span class="n">value</span> <span class="o">=</span> <span class="n">_constant_value</span><span class="p">(</span><span class="n">mat_a</span><span class="p">)</span>
-<a id="__codelineno-0-103" name="__codelineno-0-103"></a>    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-104" name="__codelineno-0-104"></a>        <span class="kn">from</span><span class="w"> </span><span class="nn">toqito.matrix_props</span><span class="w"> </span><span class="kn">import</span> <span class="n">trace_matrix_power</span>  <span class="c1"># noqa: PLC0415</span>
-<a id="__codelineno-0-105" name="__codelineno-0-105"></a>
-<a id="__codelineno-0-106" name="__codelineno-0-106"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">t</span> <span class="o">&lt;=</span> <span class="n">trace_matrix_power</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">mat_c</span><span class="p">)]</span>
-<a id="__codelineno-0-107" name="__codelineno-0-107"></a>    <span class="k">if</span> <span class="n">power</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">is_constant</span><span class="p">()</span> <span class="ow">and</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">parameters</span><span class="p">():</span>
-<a id="__codelineno-0-108" name="__codelineno-0-108"></a>        <span class="kn">from</span><span class="w"> </span><span class="nn">toqito.matrix_props</span><span class="w"> </span><span class="kn">import</span> <span class="n">trace_matrix_power</span>  <span class="c1"># noqa: PLC0415</span>
-<a id="__codelineno-0-109" name="__codelineno-0-109"></a>
-<a id="__codelineno-0-110" name="__codelineno-0-110"></a>        <span class="k">def</span><span class="w"> </span><span class="nf">evaluate_support_trace</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<a id="__codelineno-0-111" name="__codelineno-0-111"></a>            <span class="n">value</span> <span class="o">=</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">value</span>
-<a id="__codelineno-0-112" name="__codelineno-0-112"></a>            <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-113" name="__codelineno-0-113"></a>                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Set the values of the parameters in mat_a before solving.&quot;</span><span class="p">)</span>
-<a id="__codelineno-0-114" name="__codelineno-0-114"></a>            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">&quot;toarray&quot;</span><span class="p">):</span>
-<a id="__codelineno-0-115" name="__codelineno-0-115"></a>                <span class="n">value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
-<a id="__codelineno-0-116" name="__codelineno-0-116"></a>            <span class="k">return</span> <span class="n">trace_matrix_power</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">value</span><span class="p">),</span> <span class="n">power</span><span class="p">,</span> <span class="n">mat_c</span><span class="p">)</span>
-<a id="__codelineno-0-117" name="__codelineno-0-117"></a>
-<a id="__codelineno-0-118" name="__codelineno-0-118"></a>        <span class="c1"># Recompute the support when parameter values change between solves.</span>
-<a id="__codelineno-0-119" name="__codelineno-0-119"></a>        <span class="n">support_trace</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">CallbackParam</span><span class="p">(</span><span class="n">callback</span><span class="o">=</span><span class="n">evaluate_support_trace</span><span class="p">)</span>
-<a id="__codelineno-0-120" name="__codelineno-0-120"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">mat_a</span> <span class="o">&gt;&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="n">support_trace</span><span class="p">]</span>
-<a id="__codelineno-0-121" name="__codelineno-0-121"></a>    <span class="n">tau</span> <span class="o">=</span> <span class="n">_symmetric_like_variable</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">hermitian</span><span class="o">=</span><span class="n">hermitian</span><span class="p">)</span>
-<a id="__codelineno-0-122" name="__codelineno-0-122"></a>    <span class="n">eye_n</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
-<a id="__codelineno-0-123" name="__codelineno-0-123"></a>    <span class="n">constraints</span> <span class="o">=</span> <span class="n">geometric_mean_hypo_cone</span><span class="p">(</span>
-<a id="__codelineno-0-124" name="__codelineno-0-124"></a>        <span class="n">eye_n</span><span class="p">,</span>
-<a id="__codelineno-0-125" name="__codelineno-0-125"></a>        <span class="n">mat_a</span><span class="p">,</span>
-<a id="__codelineno-0-126" name="__codelineno-0-126"></a>        <span class="n">tau</span><span class="p">,</span>
-<a id="__codelineno-0-127" name="__codelineno-0-127"></a>        <span class="n">power</span><span class="p">,</span>
-<a id="__codelineno-0-128" name="__codelineno-0-128"></a>        <span class="n">fullhyp</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-<a id="__codelineno-0-129" name="__codelineno-0-129"></a>        <span class="n">hermitian</span><span class="o">=</span><span class="n">hermitian</span><span class="p">,</span>
-<a id="__codelineno-0-130" name="__codelineno-0-130"></a>    <span class="p">)</span>
-<a id="__codelineno-0-131" name="__codelineno-0-131"></a>    <span class="n">weighted_trace</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">cvxpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">(</span><span class="n">mat_c</span><span class="p">)</span> <span class="o">@</span> <span class="n">tau</span><span class="p">)</span>
-<a id="__codelineno-0-132" name="__codelineno-0-132"></a>    <span class="k">if</span> <span class="n">hermitian</span><span class="p">:</span>
-<a id="__codelineno-0-133" name="__codelineno-0-133"></a>        <span class="n">weighted_trace</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">weighted_trace</span><span class="p">)</span>
-<a id="__codelineno-0-134" name="__codelineno-0-134"></a>    <span class="n">constraints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">t</span> <span class="o">&lt;=</span> <span class="n">weighted_trace</span><span class="p">)</span>
-<a id="__codelineno-0-135" name="__codelineno-0-135"></a>    <span class="k">return</span> <span class="n">constraints</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-19"> 19</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-20"> 20</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-21"> 21</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-22"> 22</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-23"> 23</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-24"> 24</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-25"> 25</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-26"> 26</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-27"> 27</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-28"> 28</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-29"> 29</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-30"> 30</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-31"> 31</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-32"> 32</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-33"> 33</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-34"> 34</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-35"> 35</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-36"> 36</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-37"> 37</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-38"> 38</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-39"> 39</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-40"> 40</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-41"> 41</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-42"> 42</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-43"> 43</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-44"> 44</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-45"> 45</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-46"> 46</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-47"> 47</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-48"> 48</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-49"> 49</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-50"> 50</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-51"> 51</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-52"> 52</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-53"> 53</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-54"> 54</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-55"> 55</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-56"> 56</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-57"> 57</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-58"> 58</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-59"> 59</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-60"> 60</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-61"> 61</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-62"> 62</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-63"> 63</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-64"> 64</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-65"> 65</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-66"> 66</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-67"> 67</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-68"> 68</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-69"> 69</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-70"> 70</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-71"> 71</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-72"> 72</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-73"> 73</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-74"> 74</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-75"> 75</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-76"> 76</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-77"> 77</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-78"> 78</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-104">104</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-105">105</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-106">106</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-107">107</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-108">108</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-109">109</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-110">110</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-111">111</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-112">112</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-113">113</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-114">114</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-120">120</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-121">121</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-122">122</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-131">131</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-132">132</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-133">133</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-134">134</a></span>
+<span class="normal"><a href="#toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-135">135</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-19" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-19"></a><span class="k">def</span><span class="w"> </span><span class="nf">trace_matrix_power_hypo_cone</span><span class="p">(</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-20" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-20"></a>    <span class="n">mat_a</span><span class="p">:</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-21" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-21"></a>    <span class="n">t</span><span class="p">:</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Expression</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-22" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-22"></a>    <span class="n">power</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-23" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-23"></a>    <span class="n">mat_c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-24" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-24"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-25" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-25"></a>    <span class="n">hermitian</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-26" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-26"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">cvxpy</span><span class="o">.</span><span class="n">Constraint</span><span class="p">]:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-27" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-27"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Return CVXPY constraints for the hypograph of \(\operatorname{tr}(C A^{p})\).</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-28" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-28"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-29" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-29"></a><span class="sd">    For ``power`` \(p \in [0, 1]\) the map \(A \mapsto \operatorname{tr}(C A^{p})\)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-30" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-30"></a><span class="sd">    is concave in \(A\) (with fixed PSD weight \(C\)). The constraints enforce</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-31" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-31"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-32" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-32"></a><span class="sd">    \[</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-33" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-33"></a><span class="sd">        t \leqslant \operatorname{tr}(C A^{p})</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-34" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-34"></a><span class="sd">    \]</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-35" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-35"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-36" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-36"></a><span class="sd">    approximately via the matrix geometric mean identity</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-37" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-37"></a><span class="sd">    \(A^{p} = G_{p}(I, A)\). An auxiliary matrix ``T`` is introduced internally with</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-38" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-38"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-39" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-39"></a><span class="sd">    \[</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-40" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-40"></a><span class="sd">        G_{p}(I, A) \succeq T,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-41" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-41"></a><span class="sd">        \qquad</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-42" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-42"></a><span class="sd">        t \leqslant \operatorname{tr}(C\, T)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-43" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-43"></a><span class="sd">    \]</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-44" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-44"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-45" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-45"></a><span class="sd">    using the restricted hypograph (`fullhyp=False`) [@fawzi2015matrixgeometric].</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-46" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-46"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-47" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-47"></a><span class="sd">    If ``mat_c`` is omitted, it defaults to the identity. A constant ``mat_a`` is</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-48" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-48"></a><span class="sd">    evaluated with ``trace_matrix_power``, because the constraints above are inexact</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-49" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-49"></a><span class="sd">    when it is singular. At ``power == 0`` this gives the projector onto the support</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-50" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-50"></a><span class="sd">    of ``mat_a``, while a variable ``mat_a`` gives the identity. For a</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-51" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-51"></a><span class="sd">    parameter expression at power zero, the support is evaluated each time</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-52" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-52"></a><span class="sd">    the problem is solved. This support calculation does not propagate</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-53" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-53"></a><span class="sd">    derivatives through the parameter.</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-54" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-54"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-55" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-55"></a><span class="sd">    Args:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-56" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-56"></a><span class="sd">        mat_a: A CVXPY expression for a positive semidefinite matrix.</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-57" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-57"></a><span class="sd">        t: A CVXPY scalar (or ``1 x 1``) hypograph variable.</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-58" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-58"></a><span class="sd">        power: The matrix power \(p \in [0, 1]\).</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-59" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-59"></a><span class="sd">        mat_c: A fixed positive semidefinite weight matrix (default: identity).</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-60" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-60"></a><span class="sd">        hermitian: Whether to use Hermitian variables instead of symmetric ones. Always on when an input is complex.</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-61" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-61"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-62" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-62"></a><span class="sd">    Raises:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-63" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-63"></a><span class="sd">        ValueError: If ``mat_a`` is not a square 2D expression, or is a constant that is not positive semidefinite.</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-64" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-64"></a><span class="sd">        ValueError: If ``mat_c`` is not a square PSD numpy array of matching shape.</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-65" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-65"></a><span class="sd">        ValueError: If ``power`` is not in ``[0, 1]``.</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-66" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-66"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-67" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-67"></a><span class="sd">    Returns:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-68" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-68"></a><span class="sd">        A list of CVXPY constraints.</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-69" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-69"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-70" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-70"></a><span class="sd">    Examples:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-71" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-71"></a><span class="sd">        ```python exec="1" source="above" result="text"</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-72" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-72"></a><span class="sd">        import cvxpy</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-73" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-73"></a><span class="sd">        import numpy as np</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-74" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-74"></a><span class="sd">        from toqito.cones import trace_matrix_power_hypo_cone</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-75" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-75"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-76" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-76"></a><span class="sd">        n = 2</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-77" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-77"></a><span class="sd">        mat_a = np.array([[2.0, 1.0], [1.0, 2.0]])</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-78" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-78"></a><span class="sd">        a_c = cvxpy.Constant(mat_a)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-79" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-79"></a><span class="sd">        t = cvxpy.Variable()</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-80" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-80"></a><span class="sd">        cons = trace_matrix_power_hypo_cone(a_c, t, 0.5)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-81" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-81"></a><span class="sd">        prob = cvxpy.Problem(cvxpy.Maximize(t), cons)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-82" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-82"></a><span class="sd">        print(f"{prob.solve(solver=cvxpy.CLARABEL, verbose=False):.4f}")</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-83" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-83"></a><span class="sd">        ```</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-84" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-84"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-85" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-85"></a><span class="sd">    """</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-86" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-86"></a>    <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_a</span><span class="p">,</span> <span class="s2">"mat_a"</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-87" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-87"></a>    <span class="k">if</span> <span class="n">power</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">power</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-88" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-88"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"power must be in the range [0, 1]"</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-89" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-89"></a>    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">mat_a</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-90" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-90"></a>    <span class="k">if</span> <span class="n">mat_c</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-91" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-91"></a>        <span class="n">mat_c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-92" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-92"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-93" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-93"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mat_c</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-94" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-94"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mat_c must be a numpy array"</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-95" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-95"></a>        <span class="n">_require_square_2d</span><span class="p">(</span><span class="n">mat_c</span><span class="p">,</span> <span class="s2">"mat_c"</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-96" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-96"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_psd_matrix</span><span class="p">(</span><span class="n">mat_c</span><span class="p">):</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-97" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-97"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mat_c must be a positive semidefinite matrix"</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-98" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-98"></a>    <span class="k">if</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">mat_c</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-99" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-99"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mat_a and mat_c must have the same shape"</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-100" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-100"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-101" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-101"></a>    <span class="n">hermitian</span> <span class="o">=</span> <span class="n">_infer_hermitian</span><span class="p">(</span><span class="n">hermitian</span><span class="p">,</span> <span class="n">mat_a</span><span class="p">,</span> <span class="n">mat_c</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-102" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-102"></a>    <span class="n">value</span> <span class="o">=</span> <span class="n">_constant_value</span><span class="p">(</span><span class="n">mat_a</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-103" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-103"></a>    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-104" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-104"></a>        <span class="kn">from</span><span class="w"> </span><span class="nn">toqito.matrix_props</span><span class="w"> </span><span class="kn">import</span> <span class="n">trace_matrix_power</span>  <span class="c1"># noqa: PLC0415</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-105" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-105"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-106" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-106"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">t</span> <span class="o">&lt;=</span> <span class="n">trace_matrix_power</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">mat_c</span><span class="p">)]</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-107" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-107"></a>    <span class="k">if</span> <span class="n">power</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">is_constant</span><span class="p">()</span> <span class="ow">and</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">parameters</span><span class="p">():</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-108" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-108"></a>        <span class="kn">from</span><span class="w"> </span><span class="nn">toqito.matrix_props</span><span class="w"> </span><span class="kn">import</span> <span class="n">trace_matrix_power</span>  <span class="c1"># noqa: PLC0415</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-109" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-109"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-110" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-110"></a>        <span class="k">def</span><span class="w"> </span><span class="nf">evaluate_support_trace</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-111" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-111"></a>            <span class="n">value</span> <span class="o">=</span> <span class="n">mat_a</span><span class="o">.</span><span class="n">value</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-112" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-112"></a>            <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-113" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-113"></a>                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Set the values of the parameters in mat_a before solving."</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-114" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-114"></a>            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"toarray"</span><span class="p">):</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-115" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-115"></a>                <span class="n">value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-116" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-116"></a>            <span class="k">return</span> <span class="n">trace_matrix_power</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">value</span><span class="p">),</span> <span class="n">power</span><span class="p">,</span> <span class="n">mat_c</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-117" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-117"></a>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-118" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-118"></a>        <span class="c1"># Recompute the support when parameter values change between solves.</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-119" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-119"></a>        <span class="n">support_trace</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">CallbackParam</span><span class="p">(</span><span class="n">callback</span><span class="o">=</span><span class="n">evaluate_support_trace</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-120" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-120"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">mat_a</span> <span class="o">&gt;&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="n">support_trace</span><span class="p">]</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-121" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-121"></a>    <span class="n">tau</span> <span class="o">=</span> <span class="n">_symmetric_like_variable</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">hermitian</span><span class="o">=</span><span class="n">hermitian</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-122" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-122"></a>    <span class="n">eye_n</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-123" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-123"></a>    <span class="n">constraints</span> <span class="o">=</span> <span class="n">geometric_mean_hypo_cone</span><span class="p">(</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-124" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-124"></a>        <span class="n">eye_n</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-125" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-125"></a>        <span class="n">mat_a</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-126" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-126"></a>        <span class="n">tau</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-127" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-127"></a>        <span class="n">power</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-128" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-128"></a>        <span class="n">fullhyp</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-129" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-129"></a>        <span class="n">hermitian</span><span class="o">=</span><span class="n">hermitian</span><span class="p">,</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-130" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-130"></a>    <span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-131" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-131"></a>    <span class="n">weighted_trace</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">cvxpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">(</span><span class="n">mat_c</span><span class="p">)</span> <span class="o">@</span> <span class="n">tau</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-132" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-132"></a>    <span class="k">if</span> <span class="n">hermitian</span><span class="p">:</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-133" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-133"></a>        <span class="n">weighted_trace</span> <span class="o">=</span> <span class="n">cvxpy</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">weighted_trace</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-134" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-134"></a>    <span class="n">constraints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">t</span> <span class="o">&lt;=</span> <span class="n">weighted_trace</span><span class="p">)</span>
+<a id="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-135" name="toqito.cones.trace_matrix_power_hypo_cone.trace_matrix_power_hypo_cone--source--__codelineno-0-135"></a>    <span class="k">return</span> <span class="n">constraints</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -11484,10 +11484,10 @@ derivatives through the parameter.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../../assets/_markdown_exec_pyodide.js"></script>
       
