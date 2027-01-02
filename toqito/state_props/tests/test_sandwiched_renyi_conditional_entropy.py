@@ -1,5 +1,7 @@
 """Tests for sandwiched_renyi_conditional_entropy."""
 
+import importlib
+
 import numpy as np
 import pytest
 
@@ -12,6 +14,8 @@ from toqito.state_props.sandwiched_renyi_conditional_entropy import (
     _sandwiched_renyi_conditional_entropy_downarrow,
 )
 from toqito.states import bell, max_mixed
+
+_srce_mod = importlib.import_module("toqito.state_props.sandwiched_renyi_conditional_entropy")
 
 RHO_A = np.array([[0.8, 0.0], [0.0, 0.2]])
 RHO_B = np.array([[0.3, 0.0], [0.0, 0.7]])
@@ -171,3 +175,22 @@ def test_sandwiched_renyi_conditional_entropy_rejects_non_finite_alpha(alpha: fl
     """Non-finite orders raise ValueError (#2144)."""
     with pytest.raises(ValueError, match="finite positive orders"):
         sandwiched_renyi_conditional_entropy(PRODUCT_STATE, alpha, dim=[2, 2])
+
+
+def test_sandwiched_uparrow_zero_trace_fallback_uses_maximally_mixed_state(monkeypatch: pytest.MonkeyPatch):
+    """Zero optimizer parameters should fall back to the maximally mixed marginal state."""
+    real_minimize = _srce_mod.minimize
+    zero_trace_values: list[float] = []
+
+    def fake_minimize(fun, x0, *args, **kwargs):
+        zero_trace_values.append(float(fun(np.zeros_like(x0))))
+        return real_minimize(fun, x0, *args, **kwargs)
+
+    monkeypatch.setattr(_srce_mod, "minimize", fake_minimize)
+    sandwiched_renyi_conditional_entropy(PRODUCT_STATE, 2.0, dim=[2, 2], variant="uparrow")
+
+    expected_divergence = -_sandwiched_renyi_conditional_entropy_downarrow(
+        PRODUCT_STATE, np.eye(2) / 2, alpha=2.0, dim_a=2
+    )
+    assert len(zero_trace_values) == 1
+    np.testing.assert_allclose(zero_trace_values[0], expected_divergence, atol=1e-12)

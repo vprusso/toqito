@@ -1253,9 +1253,8 @@ def _qubit_qudit_ppt_criteria(
         try:
             eig_a_real = np.real(np.linalg.eigvals(a_block))
             eig_c_real = np.real(np.linalg.eigvals(c_block))
-            if eig_a_real.size > 0 and eig_c_real.size > 0 and b_block.size > 0:
-                if np.linalg.norm(b_block, 2) ** 2 <= np.min(eig_a_real) * np.min(eig_c_real) + tol**2:
-                    return True, "Johnston Lemma 1 for 2xN PPT states: ||B||^2 <= lambda_min(A) * lambda_min(C)"
+            if np.linalg.norm(b_block, 2) ** 2 <= np.min(eig_a_real) * np.min(eig_c_real) + tol**2:
+                return True, "Johnston Lemma 1 for 2xN PPT states: ||B||^2 <= lambda_min(A) * lambda_min(C)"
         except np.linalg.LinAlgError:
             return None
 
