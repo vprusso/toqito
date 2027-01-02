@@ -437,6 +437,16 @@ def test_singular_second_choi_matrix_with_same_support():
     assert upper == pytest.approx(exact, abs=1e-2)
 
 
+def test_singular_first_choi_matrix_bounds_enclose_exact_value():
+    """The upper bound holds when the first Choi matrix is singular."""
+    prob_1, prob_2 = np.array([0.4, 0.0, 0.0, 0.6]), np.array([0.25, 0.25, 0.25, 0.25])
+    lower, upper = channel_relative_entropy(_dense(pauli_channel(prob_1)), _dense(pauli_channel(prob_2)), in_dim=2)
+    # The maximally entangled input is optimal for Pauli channels.
+    exact = 0.4 * np.log(0.4 / 0.25) + 0.6 * np.log(0.6 / 0.25)
+    assert lower - 1e-6 <= exact <= upper + 1e-6
+    assert upper - lower <= 2e-2
+
+
 def test_raises_when_channel_support_is_not_contained_in_channel_2():
     """Supports outside the second channel's support should raise ValueError."""
     with pytest.raises(ValueError, match="support of channel_1"):

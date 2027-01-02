@@ -77,9 +77,14 @@ def _make_grid(mu: float, lam: float, epsilon: float) -> np.ndarray:
 
 
 def _make_delta(t: np.ndarray) -> np.ndarray:
-    r"""Make the delta coefficients for the integral representation."""
+    r"""Make the delta coefficients for the integral representation.
+
+    The first coefficient also covers \([0, t_0]\), so that the upper bound holds for a singular \(X\). There,
+    \(\mathrm{tr}^+(sY - X)\) is convex in \(s\) and zero at \(s = 0\), so its integral against \(ds/s\) is at most
+    \(\mathrm{tr}^+(t_0 Y - X)\). This is zero when \(t_0 Y \leq X\).
+    """
     delta = np.zeros(len(t))
-    delta[0] = t[0] * ((1 + t[0] / (t[1] - t[0])) * np.log(t[1] / t[0]) - 1)
+    delta[0] = t[0] * (1 + t[0] / (t[1] - t[0])) * np.log(t[1] / t[0])
     delta[-1] = t[-1] * (1 - (np.log(t[-1] / t[-2]) * t[-2] / (t[-1] - t[-2])))
     for i in range(1, len(t) - 1):
         delta[i] = t[i] * (
@@ -90,9 +95,9 @@ def _make_delta(t: np.ndarray) -> np.ndarray:
 
 
 def _make_gamma(t: np.ndarray) -> np.ndarray:
-    r"""Make the gamma coefficients for the integral representation."""
+    r"""Make the gamma coefficients for the integral representation, equal to \(-\delta_k / t_k\)."""
     gamma = np.zeros(len(t))
-    gamma[0] = -1 * ((1 + t[0] / (t[1] - t[0])) * np.log(t[1] / t[0]) - 1)
+    gamma[0] = -1 * (1 + t[0] / (t[1] - t[0])) * np.log(t[1] / t[0])
     gamma[-1] = -1 * (1 - t[-2] * np.log(t[-1] / t[-2]) / (t[-1] - t[-2]))
     for i in range(1, len(t) - 1):
         gamma[i] = -1 * (
